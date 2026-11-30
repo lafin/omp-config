@@ -10,7 +10,7 @@ extension package; files here are the source of truth.
 | `agents/*.md` | Task agents (`deep-verifier`, `fixer`, `designer`; `designer` runs on the `designer` role: Fable in `kessel-claude-*2`, Opus elsewhere) |
 | `commands/*.md` | Slash commands (`/review-and-fix`) |
 | `hooks/pre/*.ts` | Hooks (`leancode`) |
-| `extensions/*.ts` | Extensions listed in `package.json#omp.extensions` (`dir-context`, `kessel-refusal`) |
+| `extensions/*.ts` | Extensions listed in `package.json#omp.extensions` (`dir-context`, `kessel-refusal`, `agterm-status`) |
 | `presets/*.yml` | `--config` overlays (`claude`, `kessel-codex-home`, `kessel-claude-home`, `kessel-claude-work`, `kessel-claude-home2`, `kessel-claude-work2`) |
 
 ## OMP
@@ -62,6 +62,17 @@ a profile using normal package discovery, set
 `disabledExtensions: [extension-module:kessel-refusal]`. Explicit CLI
 `-e extensions/kessel-refusal.ts` loading overrides that disablement in omp 18.20.0.
 
+`extensions/agterm-status.ts` reports the session's state on its
+[agterm](https://agterm.com/) sidebar row through `agtermctl`: active while the
+agent works, blocked on `ask`, tool approvals, plan reviews and errored turns,
+completed (auto-reset) when the turn settles, idle on exit. Subagents and non-TUI
+runs never write, and it does nothing outside agterm or in an omp started from an
+agent's tool shell. Once the transcript exists it pins
+`omp <profile/config/model flags> --restore <session file>` as the pane's restore
+command, so agterm's **Re-run commands** restore mode (`agtermctl restore mode
+rerun`) reopens each pane's own conversation and continues an interrupted turn;
+`/exit` clears the pin. Requires `agtermctl` on `PATH`.
+
 ## Validation
 
 ```sh
@@ -72,7 +83,7 @@ python3 evals/validate.py
 python3 -m unittest discover -s tests
 python3 -m unittest discover -s skills/context-compression/tests
 python3 -m unittest discover -s skills/autoresearch/tests
-bun test tests/leancode_hook.test.ts tests/autoresearch_hook.test.ts tests/dir_context.test.ts tests/kessel_refusal.test.ts
+bun test tests/leancode_hook.test.ts tests/autoresearch_hook.test.ts tests/dir_context.test.ts tests/kessel_refusal.test.ts tests/agterm_status.test.ts
 ```
 
 The validators check skill metadata, provenance, links, license notices, Python

@@ -38,4 +38,4 @@ jobs:
           python3 -m unittest discover -s skills/context-compression/tests
           python3 -m unittest discover -s skills/autoresearch/tests
       - name: Run hook and extension tests
-        run: bun test tests/leancode_hook.test.ts tests/autoresearch_hook.test.ts tests/dir_context.test.ts
+        run: bun test tests/leancode_hook.test.ts tests/autoresearch_hook.test.ts tests/dir_context.test.ts tests/agterm_status.test.ts

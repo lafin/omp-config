@@ -97,7 +97,7 @@ Before requesting review:
    python3 -m unittest discover -s tests
    python3 -m unittest discover -s skills/context-compression/tests
    python3 -m unittest discover -s skills/autoresearch/tests
-   bun test tests/leancode_hook.test.ts tests/autoresearch_hook.test.ts tests/dir_context.test.ts
+   bun test tests/leancode_hook.test.ts tests/autoresearch_hook.test.ts tests/dir_context.test.ts tests/agterm_status.test.ts
    ```
 
 2. Review the eight anatomy concepts and any script fields in [Skill anatomy](docs/skill-anatomy.md).
