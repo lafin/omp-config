@@ -71,7 +71,9 @@ agent's tool shell. Once the transcript exists it pins
 `omp <profile/config/model flags> --restore <session file>` as the pane's restore
 command, so agterm's **Re-run commands** restore mode (`agtermctl restore mode
 rerun`) reopens each pane's own conversation and continues an interrupted turn;
-`/exit` clears the pin. Requires `agtermctl` on `PATH`.
+`/exit` clears the pin. Under the row it keeps the repo's git state as the session
+info line (`🌿 main ● 3 ↑2`, agterm's `claude-git-info` recipe format), refreshed
+each turn and cleared on exit. Requires `agtermctl` on `PATH`.
 
 ## Validation
 

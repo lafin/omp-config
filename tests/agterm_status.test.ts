@@ -2,10 +2,10 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import agtermStatus, { restoreCommand } from "../extensions/agterm-status";
+import agtermStatus, { gitLine, restoreCommand } from "../extensions/agterm-status";
 
 type Callback = (event: unknown, ctx: unknown) => unknown;
-const ENV = ["AGTERM_SESSION_ID", "AGTERM_SOCKET", "AGTERM_PANE_ID", "OMPCODE"] as const;
+const ENV = ["AGTERM_SESSION_ID", "AGTERM_SOCKET", "AGTERM_PANE", "AGTERM_PANE_ID", "OMPCODE"] as const;
 const saved = Object.fromEntries(ENV.map(k => [k, process.env[k]]));
 const dirs: string[] = [];
 
@@ -17,7 +17,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function load(env: Partial<Record<(typeof ENV)[number], string>>) {
+function load(env: Partial<Record<(typeof ENV)[number], string>>, git = "") {
   for (const k of ENV) delete process.env[k];
   Object.assign(process.env, env);
   const handlers: Record<string, Callback> = {};
@@ -28,17 +28,18 @@ function load(env: Partial<Record<(typeof ENV)[number], string>>) {
       handlers[name] = handler;
     },
     async exec(command: string, args: string[]) {
+      if (command === "git") return { code: 0, stdout: git, stderr: "" };
       calls.push([command, ...args]);
       return { code: 0, stdout: "", stderr: "" };
     },
   } as unknown as Parameters<typeof agtermStatus>[0]);
   let file: string | undefined;
-  const ctx = (kind = "main", mode = "tui") => ({ mode, agent: { kind }, sessionManager: { getSessionFile: () => file } });
+  const ctx = (kind = "main", mode = "tui") => ({ mode, cwd: "/repo", agent: { kind }, sessionManager: { getSessionFile: () => file } });
   // Handlers push through one serial queue; shutdown handlers return it, so awaiting them drains it.
   return { handlers, calls, ctx, setFile: (f?: string) => (file = f) };
 }
 
-const TARGET = ["--target", "S1", "--socket", "/tmp/sock", "--pane-id", "P1"];
+const TARGET = ["--target", "S1", "--socket", "/tmp/sock", "--pane", "left", "--pane-id", "P1"];
 
 describe("agterm status extension", () => {
   test("stays unregistered outside agterm and under another agent's tool shell", () => {
@@ -47,9 +48,10 @@ describe("agterm status extension", () => {
   });
 
   test("maps the main session's run to agterm statuses in order", async () => {
-    const ext = load({ AGTERM_SESSION_ID: "S1", AGTERM_SOCKET: "/tmp/sock", AGTERM_PANE_ID: "P1" });
+    const ext = load({ AGTERM_SESSION_ID: "S1", AGTERM_SOCKET: "/tmp/sock", AGTERM_PANE: "left", AGTERM_PANE_ID: "P1" });
     const { handlers: h, ctx } = ext;
     h.agent_start({}, ctx());
+    h.turn_start({}, ctx());
     h.tool_call({ toolName: "read" }, ctx());
     h.tool_call({ toolName: "ask" }, ctx());
     h.tool_result({ toolName: "ask" }, ctx());
@@ -59,7 +61,7 @@ describe("agterm status extension", () => {
     h.agent_end({ messages: [{ role: "assistant", stopReason: "error" }] }, ctx());
     await h.session_shutdown({}, ctx());
     expect(ext.calls).toEqual(
-      [["active"], ["blocked"], ["active"], ["blocked"], ["active"], ["completed", "--auto-reset"], ["blocked"], ["idle"]].map(
+      [["active"], ["active"], ["blocked"], ["active"], ["blocked"], ["active"], ["completed", "--auto-reset"], ["blocked"], ["idle"]].map(
         s => ["agtermctl", "session", "status", ...s, ...TARGET],
       ),
     );
@@ -69,6 +71,7 @@ describe("agterm status extension", () => {
     const ext = load({ AGTERM_SESSION_ID: "S1" });
     for (const c of [ext.ctx("sub"), ext.ctx("main", "rpc")]) {
       ext.handlers.agent_start({}, c);
+      ext.handlers.turn_start({}, c);
       ext.handlers.tool_call({ toolName: "ask" }, c);
       ext.handlers.session_stop({}, c);
       await ext.handlers.session_shutdown({}, c);
@@ -124,11 +127,41 @@ describe("agterm status extension", () => {
     ]);
   });
 
+  test("keeps the git line under the row, writes only changes, clears it on exit", async () => {
+    const ext = load({ AGTERM_SESSION_ID: "S1", AGTERM_PANE: "left" }, "# branch.oid abc1234def\n# branch.head main\n? new.ts\n");
+    ext.handlers.session_start({}, ext.ctx());
+    ext.handlers.turn_end({}, ext.ctx()); // unchanged: no second write
+    ext.handlers.turn_end({}, ext.ctx("sub"));
+    await ext.handlers.session_shutdown({}, ext.ctx());
+    expect(ext.calls).toEqual([
+      ["agtermctl", "session", "info", "--markdown", "--hide-after", "86400", gitLine("# branch.head main\n? x\n")!, "--target", "S1"],
+      ["agtermctl", "session", "status", "idle", "--target", "S1", "--pane", "left"],
+      ["agtermctl", "session", "info", "--clear", "--target", "S1"],
+    ]);
+  });
+
   test("an aborted turn returns the row to idle", async () => {
     const ext = load({ AGTERM_SESSION_ID: "S1" });
     ext.handlers.agent_end({ messages: [{ role: "assistant", stopReason: "aborted" }] }, ext.ctx());
     await ext.handlers.session_shutdown({}, ext.ctx());
     expect(ext.calls[0]).toEqual(["agtermctl", "session", "status", "idle", "--target", "S1"]);
+  });
+});
+
+describe("gitLine", () => {
+  test("renders branch, changes, ahead/behind, upstream and detached states like the agterm recipe", () => {
+    const up = "# branch.oid 1234567890\n# branch.head feat_x\n# branch.upstream origin/feat_x\n";
+    expect(gitLine(`${up}# branch.ab +2 -0\n1 .M N... a\n1 M. N... b\n? c\n`)).toBe(
+      '🌿 **feat\\_x** ^[● 3](color: "orange") ^[↑2](color: "blue")',
+    );
+    expect(gitLine(`${up}# branch.ab +0 -4\n`)).toBe('🌿 **feat\\_x** ^[✓ clean](color: "green") ^[↓4](color: "purple")');
+    expect(gitLine("# branch.oid 1234567890\n# branch.head spike\n")).toBe(
+      '🌱 **spike** ^[✓ clean](color: "green") ^[local only](dim: true)',
+    );
+    expect(gitLine("# branch.oid b64de22aaaa\n# branch.head (detached)\n")).toBe(
+      '📍 **b64de22** ^[detached](dim: true) ^[✓ clean](color: "green")',
+    );
+    expect(gitLine("")).toBeUndefined();
   });
 });
 
