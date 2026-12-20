@@ -15,6 +15,7 @@ Every subcommand reference points here for the blocks that used to be repeated p
 3. No stale lock files, no detached HEAD.
 4. Commit-signing check: `[ "$(git config --bool commit.gpgsign)" != true ] || git commit-tree -S "HEAD^{tree}" -m probe >/dev/null`. It writes no ref and leaves the tree unchanged. If it fails (signing required, no usable key), stop and ask the user before starting; do not disable signing yourself. Do not use `git commit --dry-run`: it exits 1 on every clean tree.
 5. If `Guard:` is set, run it once to establish the guard baseline. A failing baseline guard is a critical failure.
+   Metric loops also run the known-bad check (`skill://autoresearch/references/loop.md`, Baseline): a Verify and Guard pair that does not reject one deliberately bad change is a critical failure.
 6. Stale marker check (see Active marker below).
 7. Fail fast on any critical issue; warn on non-critical ones.
 
@@ -51,13 +52,13 @@ Lifecycle:
 4. **Delete on abort**: user interrupt, unrecoverable error, or `ERROR` status also delete the marker, after the handoff is written.
 5. **Inside an orchestrator run**: a hop started by the orchestrator neither writes nor deletes the marker; only the orchestrator does. The orchestrator deletes it before invoking `ship`.
 
-Stale-marker rule: when `autoresearch/.active` exists at start, read the run directory it names. If the directory is missing, or its newest `*-results.tsv` was last modified more than 30 minutes ago, the marker is stale: refuse to start and offer to delete it (delete only on the user's confirmation). If the TSV is newer than 30 minutes, another run is active: stop and report the run directory. A stale marker only keeps the git guard on; the block message names the file to delete.
+Stale-marker rule: when `autoresearch/.active` exists at start, read the run directory it names. If the directory is missing, or its newest `*-results.tsv` was last modified more than 30 minutes ago, the marker is stale: refuse to start and offer to delete it (delete only on the user's confirmation), or, for a core loop whose run directory exists, to continue it with `--resume` (`skill://autoresearch/references/loop.md`). If the TSV is newer than 30 minutes, another run is active: stop and report the run directory. A stale marker only keeps the git guard on; the block message names the file to delete.
 
 ## Results TSV
 
 Tab-separated, UTF-8, one row per iteration. Layout:
 
-1. Optional `#` comment lines. Direction-bearing commands put `# metric_direction: higher_is_better` or `# metric_direction: lower_is_better` first. `scenario` omits it (exploration, not optimization).
+1. Optional `#` comment lines. Direction-bearing commands put `# metric_direction: higher_is_better` or `# metric_direction: lower_is_better` first. `scenario` omits it (exploration, not optimization). The core loop adds `# plan_sha256: <hash>` of its frozen `plan.md`.
 2. Header row.
 3. Row for iteration 0 (`baseline`) where a baseline exists, then one row per iteration.
 
@@ -79,9 +80,9 @@ Extension columns follow the common ones. Every command except `regression` has 
 
 | Command | Extension columns after `timestamp` | `metric` is | Direction |
 |---|---|---|---|
-| loop (core) | `guard_metric` | the Verify number | `Direction:` flag |
-| `fix` | `error_type`, `error_fixed` | error count | lower |
-| `debug` | `hypothesis`, `technique`, `evidence`, `file_line` | cumulative confirmed findings | higher |
+| loop (core) | `guard_metric`, `noise`, `denominator`, `rival` | the Verify number (median of `Repeats` runs) | `Direction:` flag |
+| `fix` | `error_type`, `error_fixed`, `denominator` | error count | lower |
+| `debug` | `hypothesis`, `technique`, `evidence`, `file_line`, `repro` | distinct confirmed root causes | higher |
 | `security` | `boundary`, `severity`, `file_line`, `exploit_path` | boundaries checked | higher |
 | `scenario` | `scenario`, `dimension`, `classification`, `severity` | cumulative logged scenarios | none (no direction comment) |
 | `learn` | `file_documented`, `validation_status`, `issues_found`, `issues_fixed` | files with valid documentation (wiki mode: `pages_generated / pages_planned × 100`) | higher |
@@ -93,8 +94,8 @@ Extension columns follow the common ones. Every command except `regression` has 
 
 Status vocabulary:
 
-- Loop family (`loop`, `fix`, orchestrator hop outcomes aside): `baseline`, `keep`, `keep (reworked)` (`fix` only), `discard`, `crash`, `no-op`, `hook-blocked`, `metric-error`; fork-and-flush rounds add `fork-{k}` (one per branch) and `fork-select`.
-- Findings family: `debug` uses `confirmed`, `disproven`, `inconclusive`; `security` uses the severity as the status; `scenario` and `improve` use `new` or `extension`; `reason` uses `incumbent-kept`, `incumbent-replaced`, `converged`; `probe` uses `ok` or `saturated`; `learn` uses `pass` or `fail`; `ship` uses `pass`, `fail`, `warn`, `skipped`.
+- Loop family (`loop`, `fix`, orchestrator hop outcomes aside): `baseline`, `keep`, `keep (reworked)` (`fix` only), `discard`, `inconclusive` (gain within `Min-delta`, reverted; core loop only), `coverage-loss` (fewer cases scored than the incumbent, reverted), `fragile` (gain rests on one group, reverted; core loop with `Cases:` only), `crash`, `no-op`, `hook-blocked`, `metric-error`; fork-and-flush rounds add `fork-{k}` (one per branch) and `fork-select`.
+- Findings family: `debug` uses `confirmed`, `duplicate`, `disproven`, `inconclusive`; `security` uses the severity, `clean`, or `inconclusive` as the status; `scenario` and `improve` use `new` or `extension`; `reason` uses `incumbent-kept`, `incumbent-replaced`, `converged`; `probe` uses `ok` or `saturated`; `learn` uses `pass` or `fail`; `ship` uses `pass`, `fail`, `warn`, `skipped`.
 - Orchestrator rows: `progressed`, `no-op`, `failed`, `blocked`.
 
 `regression` keeps its own 15-column schema, defined in `skill://autoresearch/references/regression.md`, because `scripts/score_regression.py verdict` consumes it by position.
@@ -122,6 +123,8 @@ Status vocabulary:
 - `findings`: command-specific list; each reference names its contents (unfixed errors, confirmed bugs, constraints, and so on).
 - `config`: the inputs the next command needs (goal, scope, metric, direction, verify, and so on).
 - `regression` adds `verdict` (`STABLE`, `UNSTABLE`, `BASELINE_UNAVAILABLE`) and `regression_state` (`REGRESSION_FOUND`, `REGRESSION_FIXED`, `none`).
+- `holdout_spent`: array of held-out set ids already scored, copied from the previous handoff and extended; omit when no held-out set was scored. No run, chained or not, scores an id listed in any run's ledger: before scoring, `python3 scripts/orchestrate.py spent autoresearch <id>` must print `ok`.
+- Core loop `config` also carries `limitation` (strongest reason the result may not hold) and `next_test` (the measurement that would most change the verdict).
 
 ## Orchestrator state
 
@@ -139,9 +142,10 @@ Status vocabulary:
 | `errors_remaining` | integer | optional | `next-hop` |
 | `regression_verdict` | string (`UNSTABLE` routes to `regression`) | optional | `next-hop` |
 | `untested_gaps` | integer | optional | `next-hop` |
-| `pending_verify` | boolean | optional | `next-hop` |
-| `plateau` | boolean | optional | `verdict` |
-| `ceiling` | boolean | optional | `verdict` |
+| `pending_verify` | boolean | optional | `next-hop`, `verdict` (true blocks `CONVERGED`); a non-boolean is malformed |
+| `holdout_spent` | array of non-empty strings, ids of held-out sets already scored | optional | `validate-state`; never score a listed set again |
+| `plateau` | boolean | optional | `verdict` (a non-boolean is `BLOCKED`) |
+| `ceiling` | boolean | optional | `verdict` (a non-boolean is `BLOCKED`) |
 | `fork_rounds_since_progress` | integer ≥ 0, reset when units improve | optional | `verdict` (`FORK` below 2, then `PLATEAU`) |
 
 A `pipeline_log` record is `{ "cycle": N, "hop": "fix", "outcome": "progressed|no-op|failed|blocked", "units": N-or-"unknown" }`.
@@ -153,7 +157,8 @@ A `pipeline_log` record is `{ "cycle": N, "hop": "fix", "outcome": "progressed|n
 | `Iterations: N` | looping commands | Loop iteration count. Always means loop iterations |
 | `Iterations: unlimited` | looping commands | Opt-in unbounded |
 | `Rounds: N` | `reason` | Debate rounds (the loop iterations of `reason`) |
-| `Repeats: N` | `regression` | Repeat-axis count for repeat sweeps |
+| `Repeats: N` | `regression`, core loop | `regression`: repeat-axis count for repeat sweeps. Core loop: Verify runs per measurement, median taken (baseline uses at least 3) |
+| `Min-delta: X` | core loop | Smallest gain kept; default is the baseline noise. Smaller gains log `inconclusive` and revert |
 | `--evals` | looping commands | Mid-loop checkpoints and final summary |
 | `--evals-interval N` | looping commands | Override checkpoint frequency |
 | `--chain <targets>` | all | Comma-separated sequential handoff after completion |

@@ -151,9 +151,15 @@ that commit. The upstream MIT notice is preserved in [LICENSE-ecc](LICENSE-ecc).
 
 Source: https://github.com/uditgoenka/autoresearch
 
-Pinned commit: `7bddd056dfd0b0ded8360588d8101b1ecb5c0baa` (upstream v2.3.0,
-reviewed 2026-11-07; originally imported at
+Pinned commit: `e3504cd43ba326393b8f273adad8093e0d53d234` (upstream v2.3.01,
+reviewed 2026-12-20; originally imported at
 `050e30dc4ba0974b03f2873111b9901ec3211390`, v2.2.2).
+
+v2.3.01 review: adopted #135: `verdict` reports `BLOCKED` while
+`pending_verify` is true and on non-boolean `plateau`, `ceiling`, or
+`pending_verify`; `next-hop` and `validate-state` reject a non-boolean
+`pending_verify` (upstream fixtures imported). Declined: the README banner and
+the internal CI file cleanup (dropped surfaces).
 
 v2.3.0 review: adopted the `classify` word-start matching (#131), the
 `screen-cmd` hardening (shell-view reading of quotes, `$IFS`, brace lists,
@@ -167,6 +173,60 @@ screen-cmd cases pass against the Python port), strict `plateau` state input
 through `skill://` references), the pi extension, Muse support, and hook
 changes (dropped surfaces), and the `score-regression.sh` prompts-path lookup
 (the Python port resolves its spec next to the script).
+
+2026-12-20 evidence rules (repository-original, prompted by the whales2human
+adaptation of upstream v2.2.2 at
+`DenisSergeevitch/whales2human@b97006fdce07f7216b0df52837241671efb828f9`,
+`.agents/skills/autoresearch/`; no text imported): frozen `plan.md` before
+the baseline, `denominator` and the `coverage-loss` status, paired incumbent
+and candidate measurement, the per-case `Cases:` file with `fragile`
+(leave-one-group-out) and `split-check` helpers, `tune:` rescue limit, a
+fresh-worktree final check, verdict/limitation/next-test summary lines, and
+`--resume`. Declined: its headless setup that infers missing fields (the
+fail-fast rule stays).
+
+2026-12-20 second pass (repository-original, same whales2human pin; skill
+unchanged upstream since): `orchestrate.py spent` reads `holdout_spent` from
+every run, not only chained ones ("spent dates"); prior runs' ruled-out
+findings seed Review; the plan hash is committed to git before the first
+Verify ("commit the plan before examining outcomes"); `debug` counts distinct
+root causes with a failing repro ("never optimize the number of positive
+findings"); a hand recount of decisive cases before the summary ("recount
+from source locators"); the leakage rule and `rival` column; local-path and
+third-party-data checks in `ship`.
+
+2026-12-20 third pass (repository-original): re-reviewed at
+`DenisSergeevitch/whales2human@7c6f777ab0ecb2875a3bea5b431db00707782e93`;
+`.agents/skills/autoresearch/` unchanged since the pin above. Adopted:
+"record previously viewed data as exploratory" (`seen.txt`,
+`split-check --seen`) and "a control that breaks the proposed link" (loop
+mechanism control with a placebo variant). Declined: the upstream OpenAI
+agent interface file (another harness's metadata).
+
+2026-12-20 fourth pass (repository-original, same pin): "what can each whale
+have heard by prediction time" generalized to lookahead leakage (inputs must
+exist before the predicted outcome), and "missing annotations cannot
+establish silence" to missing-is-unknown in the coverage rule. Declined: the
+newcomer-readable report (the four summary lines cover it).
+
+2026-12-20 fifth pass (repository-original): re-reviewed at
+`DenisSergeevitch/whales2human@b3081bf12222bbb6cfeb080c0b281602a1f22b9f`;
+`.agents/skills/autoresearch/` unchanged, but the project rules it cites
+changed. Adopted: "a missed positive control keeps the boundary open" as the
+null-result positive control (`debug` `disproven`, `security` `clean`),
+`inputs.sha256` plus pinned versions as an input pin checked by Verify and
+the final check, and the result without each eligibility filter plus "a 0/0
+means no opportunity" in the loop summary. Declined: the
+`DISCOVERY_REVIEWS.md` ledger split (that project's record-keeping).
+
+2026-12-20 sixth pass (repository-original): re-reviewed at
+`DenisSergeevitch/whales2human@1b6c84ba47a557f5330b63f98032f8d5e29c96a4`;
+`.agents/skills/autoresearch/` unchanged; `experiments/README.md` grew.
+Adopted: the `--plant` control ("no measurements from injected signals enter
+the field test") as the loop's known-good check, and "lines after
+`EXPLORATORY` were added afterwards" as the `post hoc` label in the summary.
+Declined: "no manual decisions", reverse views, and one-implementation
+notes (covered by leakage, recount-vs-replication, and the hand recount).
 
 Copyright (c) 2026 Udit Goenka. Imported material is provided under the MIT
 License; see [LICENSE-autoresearch](LICENSE-autoresearch).

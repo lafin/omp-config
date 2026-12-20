@@ -27,6 +27,10 @@ Print a banner on every invocation: `[autoresearch] mode: classic | orchestrator
 - `Verify:` — shell command that outputs a number.
 - `Guard:` — optional safety command that must always pass.
 - `Iterations:` or `--iterations` — integer N (default 25), or `unlimited`.
+- `Repeats:` — Verify runs per measurement (default 3 at baseline, 1 per iteration); the metric is their median.
+- `Min-delta:` — smallest gain worth keeping (default: the baseline noise, max minus min of the baseline repeats).
+- `Cases:` — optional path Verify writes on every run: one row per scored case, `case<TAB>group<TAB>pass|fail|number`. `group` is the unit that shares a cause (source file, fixture family, data source, date). It gives the miss table, the denominator, and the fragility check.
+- `--resume` — continue a stopped run (Resume below).
 - `--evals`, `--evals-interval N`, `--chain <targets>`, `--no-fork`, `Forks: K`, `Guided: R` (contracts: Flags).
 
 ### Setup (if Goal, Scope, Metric, or Verify is missing)
@@ -48,36 +52,56 @@ Performance, latency, throughput, runtime, CPU, memory, allocations, binary size
 
 ### Baseline (iteration 0)
 
-1. Run Verify and extract the numeric metric.
-2. Create `autoresearch/loop-<YYMMDD>-<HHMM>/` and write `loop-results.tsv`: the `# metric_direction:` line, the header (common columns, then `timestamp`, `guard_metric`), and the iteration-0 row with status `baseline`, delta `0`.
-3. Write the active marker (contracts).
+1. **Freeze the plan** before the first Verify run. Create `autoresearch/loop-<YYMMDD>-<HHMM>/` and write `plan.md`: Goal, Scope, Metric, Direction, Verify, Guard, Cases, Repeats, Min-delta, the result that would mean the goal failed, and the result that counts as inconclusive. Its `sha256` goes in the TSV as `# plan_sha256: <hash>`, and into git before the first Verify run: `git commit --allow-empty -m "autoresearch: plan <sha256>"` (the run directory is gitignored, so the commit is the only tamper-evident record of when the plan was fixed). A changed plan is a new run. Inputs outside git (datasets, downloaded fixtures, model files) are pinned in `plan.md`: their `shasum -a 256` lines, and the tool and package versions Verify uses. When Verify reads inputs outside git, save the lines with absolute paths as `inputs.sha256` in the run directory, and have Verify read the inputs by those same absolute paths (a worktree has no untracked or gitignored files); before each Verify run, in any worktree (incumbent and candidate too), run `shasum -a 256 -s -c <absolute path of run dir>/inputs.sha256` (silent on success); a mismatch is `crash`. With no such inputs, create no file and skip the check. Name each eligibility filter (a case excluded before scoring) in `plan.md`. A setting chosen after reading Verify output on the same cases is `exploratory`: only a held-out set can confirm it. List every group or case id inspected before the freeze (read outputs, debugged, used as examples) in `seen.txt` in the run directory and name it in `plan.md` as `Seen:`; those cases are exploratory too and never join a held-out set.
+   **Prior runs.** Read every `autoresearch/*/handoff.json` whose `config` has the same Metric and Verify. Their `findings` (ruled-out ideas, open failing cases) seed Review, and an idea one of them ruled out is retried only with a stated reason it may now differ. `python3 scripts/orchestrate.py spent autoresearch` lists the held-out set ids every earlier run has spent, whether or not it was chained.
+2. Run Verify `Repeats` times (at least 3) and take the median as the metric. Record `noise` = max minus min; it sets the `Min-delta` default. Record `denominator`: the number of rows in `Cases:`, else the count of scored items Verify or Guard reports (tests collected, files scored, requests sent). With neither, log `-` and say in the summary that coverage was unchecked.
+3. **Known-bad check.** Make one deliberately bad change inside `Scope:` (break the code path the metric measures), run Verify and Guard, then `git restore .`. Verify must move in the wrong direction by more than `Min-delta`, or Guard must fail. A check pair that stays green on a known-bad change cannot catch a regression: fix the commands before the baseline counts.
+   **Known-good check**, when the metric counts things found (detections, matches, bugs, recovered items): plant one known positive outside `Scope:` (a fixture, an injected signal, a seeded fault), run Verify, then remove it. Verify must recover it; a search that misses a planted positive cannot support a zero or a null. The planted case never enters the score or `Cases:`.
+4. Write `loop-results.tsv`: the `# metric_direction:` and `# plan_sha256:` lines, the header (common columns, then `timestamp`, `guard_metric`, `noise`, `denominator`, `rival`), and the iteration-0 row with status `baseline`, delta `0`. Copy the baseline `Cases:` file to `cases-0.tsv` in the run directory.
+5. When `noise` is above 0, add a git worktree outside the project tree at the baseline commit and tag that commit `autoresearch/incumbent`. Verify measures it there for paired runs (step 4 of the loop).
+6. Write the active marker (contracts).
 
 ### Iteration loop (1 to N, or unbounded)
 
-1. **Review.** Read the last 10-20 TSV lines and `git log --oneline -20`. After a `keep`, read `git diff HEAD~1` to see what moved the metric. Note what worked, what failed, what is untried.
-2. **Modify.** Make ONE focused, atomic change toward the metric, inside `Scope:`.
-3. **Commit.** Stage and commit with the prefix `experiment: <description>`. Record the SHA.
-4. **Verify.** Run Verify, extract the new metric, compute delta against the previous kept metric. Improvement in the configured direction makes it a keep candidate.
+1. **Review.** Read the last 10-20 TSV lines, the prior runs' findings, and `git log --oneline -20`. After a `keep`, read `git diff HEAD~1` to see what moved the metric. With `Cases:`, pick one failing case and the explanation it rules in or out; aim the change at it. Name the strongest rival explanation for that miss (the `rival` column). Note what worked, what failed, what is untried.
+2. **Modify.** Make ONE focused, atomic change toward the metric, inside `Scope:`. The change must not read the `Cases:` file, expected outputs, or fixtures that hold the answers, and must not branch on a case id or name: that is leakage, logged `discard` whatever the metric says. Lookahead is leakage too: every input the change adds must exist before the outcome it predicts (no later rows, post-outcome fields, or labels computed after the event). A change that only moves a constant, threshold, or cutoff starts its description with `tune: <name>`. After 2 `discard` or `inconclusive` rows tuning one name, stop tuning it: the next change must come from another idea, not another cutoff for the same failed one.
+3. **Commit.** Stage and commit with the prefix `experiment: <description>`. Record the SHA. With `Cases:`, `git diff HEAD~1 | grep -Fwf <(cut -f1 <cases file> | grep -v '^#')` lists diff lines naming a case id; read each hit for leakage before Verify.
+4. **Verify.** When `noise` is 0, run Verify once and compute delta against the previous kept metric. Otherwise measure in pairs: run Verify on the incumbent worktree, then on the candidate, `Repeats` times (at least 3) alternating; delta is the median of the per-pair differences, so drift and load hit both sides. Improvement in the configured direction by more than `Min-delta` makes it a keep candidate. When the improvement is positive but at most `Min-delta`, add pairs until 3 exist; keep only if their median still clears `Min-delta`.
+   - **Coverage.** A `denominator` below the incumbent's means cases stopped being scored (collection error, skipped tests, a narrowed glob): status `coverage-loss`, whatever the metric says. An unscored or unannotated case is unknown, never a pass or a negative, and a `0/0` (no eligible case) is no opportunity, never a pass or a fail.
+   - **Fragility.** With `Cases:`, run `python3 scripts/orchestrate.py fragile --direction <Direction> <incumbent cases> <candidate cases>` on a keep candidate. `fragile <group>` means the gain disappears when one group is left out: status `fragile`.
 5. **Guard** (if configured). Run Guard. A failure reverts the change regardless of the metric.
 6. **Decide.**
-   - `keep` — metric improved and guard passed; the commit stays.
+   - `keep` — metric improved, coverage held, the gain is `robust` (with `Cases:`), and guard passed; the commit stays. Move the incumbent worktree and tag to it.
    - `discard` — metric worsened or did not improve; `git revert HEAD --no-edit`.
+   - `inconclusive` — metric improved by no more than `Min-delta` (within noise); `git revert HEAD --no-edit`. Counts as no `keep` for fork-and-flush and plateau.
+   - `coverage-loss` — fewer cases scored than the incumbent; `git revert HEAD --no-edit`.
+   - `fragile` — the gain rests on one group; `git revert HEAD --no-edit`. Log the group in the description.
    - `crash` — Verify or Guard failed to run; `git revert HEAD --no-edit`.
    - `no-op` — no change was made this iteration.
    - `hook-blocked` — a git hook blocked the commit.
    - `metric-error` — Verify output was not a valid number; `git revert HEAD --no-edit`.
-7. **Log.** Append the TSV row (common columns plus `timestamp`, `guard_metric`).
+7. **Log.** Append the TSV row (common columns plus `timestamp`, `guard_metric`, `noise`, `denominator`, `rival`). With `Cases:`, copy the candidate file to `cases-<iteration>.tsv`.
 8. **Eval checkpoint.** With `--evals`, run the checkpoint when `iteration % interval == 0` (contracts).
    - **Fork-and-flush.** Unless `--no-fork`, at a scheduled round or after 5 iterations with no `keep`, run one round from the incumbent per `skill://autoresearch/references/fork-and-flush.md` before the next iteration.
 9. **Bounded check.** When bounded and `iteration >= N`, exit the loop.
 
 ### Summary
 
-Print: total iterations, kept and discarded counts, starting metric → best metric reached by any branch or the leader, improvement percentage, the top 3 most effective changes, fork rounds run and which moved the incumbent, wins by kind (random vs guided).
+**Final check** before the summary, when any change was kept: re-run Verify from a fresh worktree at the final commit (no build cache, no incumbent state), with `shasum -a 256 -s -c <absolute path of run dir>/inputs.sha256` passing first (when inputs outside git are pinned): changed inputs mean the result is not reproduced. A result that misses the kept metric by more than `Min-delta` is reported as not reproduced, and the run status is `BOUNDED`. A fresh run on the same cases is a recount, not a replication; only a held-out set gives new evidence.
+
+**Mechanism control** before the summary, when any change was kept and the summary names why it worked: make one placebo variant at the final commit, the same kind and size of change with the named mechanism removed or scrambled (an instruction block of the same length with irrelevant content, a shuffled table, the lookup with its keys permuted), and measure it against the baseline the same way. A placebo gain within `Min-delta` of the kept gain means the gain is real but its cause is not the named one: report it as `cause unsupported` and drop the mechanism from the verdict. Revert the placebo; log it as a `discard` row with `control:` in the description.
+
+**Hand recount** before the summary, when any change was kept and `Cases:` is set: pick 1 to 3 decisive rows (the cases the kept changes turned from fail to pass, or moved most) and re-derive each verdict without Verify, by running the case directly or reading its source. A disagreement means the scorer, not the change, may have moved the metric: report the run as not reproduced, status `BOUNDED`, and name the case.
+
+Print: total iterations, kept and discarded counts, starting metric → best metric reached by any branch or the leader, improvement percentage, the top 3 most effective changes, fork rounds run and which moved the incumbent, wins by kind (random vs guided). Then four lines: **verdict** (goal met, disproved per `plan.md`, or inconclusive), **observed vs baseline** with the denominator, and the result with each `plan.md` eligibility filter removed in turn (a verdict that flips without one filter names it in the limitation), **limitation** (the strongest reason the result may not hold: exploratory settings, a small group count, coverage unchecked, not reproduced), and **next test** (the one measurement that would most change the verdict). A run with no `keep` is a result: report which ideas were ruled out. Label every check not frozen in `plan.md` (added after seeing results or after review) `post hoc`: it may qualify the verdict, never support it.
 
 ### Finish
 
-Write `handoff.json` (`source: "loop"`, `findings: []`, `config`: goal, scope, metric, direction, verify), delete the active marker, then run any chain (contracts).
+Write `handoff.json` (`source: "loop"`, `findings`: the ruled-out ideas and open failing cases, `config`: goal, scope, metric, direction, verify, cases, `limitation`, `next_test`), remove the incumbent worktree and tag, delete the active marker, then run any chain (contracts).
+
+### Resume (`--resume`)
+
+Only for a stale marker (contracts: stale-marker rule) whose run directory still exists. Read `plan.md` and check its hash against `# plan_sha256:` and against an `autoresearch: plan <sha256>` commit reachable from `HEAD` (`git log --format=%s | grep -Fx "autoresearch: plan <sha256>"`); either mismatch refuses. Re-screen Verify and Guard. Check out the last `keep` row's commit (or the baseline commit); an `experiment:` commit after it with no TSV row is reverted first. Rebuild the incumbent worktree, rewrite the marker, and continue numbering from the last TSV row. Count earlier hypotheses as stale: re-read the TSV and `git log` before the next change.
 
 ## Orchestrator
 
@@ -144,7 +168,7 @@ Fields absent from the state count as zero or false. `next-hop` vocabulary: `fix
 
 ### Independent verify and overfit guard
 
-Never optimize and accept against the same signal. For `optimize-metric` and `build-feature`, the acceptance check runs on a held-out set (a fresh scenario set or holdout assertions) separate from the `units` signal used to choose the change. When a high-impact change is accepted on the working signal, set `pending_verify` in the state; `next-hop` then routes to a `verify` hop, dispatched to `reason` or `predict` as an independent adversarial check, before `DONE` or ship. The verify hop is advisory input to convergence and never approves ship.
+Never optimize and accept against the same signal. For `optimize-metric` and `build-feature`, the acceptance check runs on a held-out set (a fresh scenario set or holdout assertions) separate from the `units` signal used to choose the change. Name each held-out set with a stable id. Before its first score, `python3 scripts/orchestrate.py split-check --seen <run dir>/seen.txt <development cases> <held-out cases>` must print `ok`: a shared group or case id makes the set a recount, not a test, and a seen one makes it exploratory. `python3 scripts/orchestrate.py spent autoresearch <id>` must also print `ok`: it reads every earlier run's ledger, chained or not. Freeze the candidate before scoring it, score a held-out set once, then append its id to `holdout_spent` in the state (and in `handoff.json`). A set whose id is in `holdout_spent` is never scored again, in this run or a chained one: a retry after a failure needs a new held-out set with a new id. When a high-impact change is accepted on the working signal, set `pending_verify` in the state; `next-hop` then routes to a `verify` hop, dispatched to `reason` or `predict` as an independent adversarial check, before `DONE` or ship. The verify hop is advisory input to convergence and never approves ship.
 
 ### Build-feature: TDD ladder
 
@@ -172,7 +196,7 @@ Never optimize and accept against the same signal. For `optimize-metric` and `bu
 | Orchestration loop | The cycle-bounded assess → route → run → record loop for predicate-bearing archetypes |
 | Single-pass dispatch | One-shot routing to a self-terminating subcommand; no loop, plateau, ceiling, or ship gate |
 | Independent verify hop | A `verify` step (`reason` or `predict`) that checks an accepted high-impact change against a fresh signal; gated by `pending_verify` |
-| Holdout-verify | Acceptance check on a held-out set, separate from the `units` signal, to prevent overfitting the metric |
+| Holdout-verify | Acceptance check on a held-out set, separate from the `units` signal, to prevent overfitting the metric; it shares no group with the development cases (`split-check`), is scored once, then listed in `holdout_spent` |
 
 ### Orchestrator finish
 

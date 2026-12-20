@@ -222,7 +222,7 @@ def cmd_next_hop(a):
         return 2
     errors, regression, gaps = s.get("errors_remaining"), s.get("regression_verdict"), s.get("untested_gaps")
     if not (_isint(errors) and errors >= 0 and isinstance(regression, str) and regression
-            and _isint(gaps) and gaps >= 0):
+            and _isint(gaps) and gaps >= 0 and isinstance(s.get("pending_verify", False), bool)):
         _err("ERROR: malformed state file")
         return 2
     if errors > 0:
@@ -310,7 +310,7 @@ def cmd_verdict(a):
     if isinstance(s, dict) and isinstance(s.get("units_remaining"), list):
         nums = [u for u in s["units_remaining"] if _isnum(u)]
         units = nums[-1] if nums else None
-    if units is None:
+    if units is None or not all(isinstance(s.get(k, False), bool) for k in ("plateau", "ceiling", "pending_verify")):
         print("BLOCKED\nship=no")
         return 2
     if s.get("ceiling") is True:  # checked first: fork rounds never extend a reached ceiling
@@ -322,7 +322,7 @@ def cmd_verdict(a):
         word = "FORK" if _isint(forks) and forks < FORK_ROUNDS_BEFORE_PLATEAU else "PLATEAU"
         print(f"{word}\nship=no")
         return 1
-    if units == 0:
+    if units == 0 and not s.get("pending_verify"):  # a pending independent verify blocks convergence
         print("CONVERGED\nship=yes")
         return 0
     print("BLOCKED\nship=no")
@@ -338,6 +338,11 @@ def _valid_state(s):
         return False
     units = s.get("units_remaining")
     if not isinstance(units, list) or not all(_isnum(u) or u == "unknown" for u in units):
+        return False
+    if not isinstance(s.get("pending_verify", False), bool):
+        return False
+    spent = s.get("holdout_spent", [])
+    if not isinstance(spent, list) or not all(isinstance(h, str) and h for h in spent):
         return False
     return isinstance(s.get("pipeline_log"), list)
 
@@ -355,6 +360,102 @@ def cmd_screen_state_predicate(a):
         print("invalid")
         return 2
     return cmd_screen_cmd(argparse.Namespace(command=pred))
+
+
+def _cases(path):
+    """{case: (group, value)} from a Cases TSV (case<TAB>group<TAB>pass|fail|number); None if unusable."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return None
+    out = {}
+    for line in lines:
+        if not line.strip() or line.startswith("#"):
+            continue
+        f = line.split("\t")
+        if len(f) != 3 or not f[0] or not f[1] or f[0] in out:
+            return None
+        v = {"pass": 1.0, "fail": 0.0}.get(f[2].strip())
+        if v is None:
+            try:
+                v = float(f[2])
+            except ValueError:
+                return None
+            if not math.isfinite(v):
+                return None
+        out[f[0]] = (f[1], v)
+    return out or None
+
+
+def cmd_fragile(a):
+    base, cand = _cases(a.baseline), _cases(a.candidate)
+    if base is None or cand is None:
+        print("invalid")
+        return 2
+    lost = set(base) - set(cand)
+    if lost:  # a case that stopped being scored is not a win
+        print(f"coverage-loss {len(lost)}")
+        return 1
+    sign = 1 if a.direction == "higher_is_better" else -1
+
+    def gain(skip=None):  # mean per-case gain over baseline cases outside `skip`
+        keys = [k for k, (g, _) in base.items() if g != skip]
+        return sum(sign * (cand[k][1] - base[k][1]) for k in keys) / len(keys) if keys else 0.0
+
+    if gain() <= 0:
+        print("no-gain")
+        return 1
+    for g in sorted({g for g, _ in base.values()}):
+        if gain(g) <= 0:  # the gain disappears without this one group
+            print(f"fragile {g}")
+            return 1
+    print("robust")
+    return 0
+
+
+def cmd_split_check(a):
+    dev, held = _cases(a.dev), _cases(a.holdout)
+    if dev is None or held is None:
+        print("invalid")
+        return 2
+    shared = sorted(({g for g, _ in dev.values()} & {g for g, _ in held.values()}) | (set(dev) & set(held)))
+    if shared:
+        print("overlap " + ",".join(shared))
+        return 1
+    if a.seen:  # groups or cases inspected before the plan froze are exploratory, never held out
+        try:
+            lines = Path(a.seen).read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError):
+            print("invalid")
+            return 2
+        seen = {s.strip() for s in lines if s.strip() and not s.startswith("#")}
+        hit = sorted(seen & ({g for g, _ in held.values()} | set(held)))
+        if hit:
+            print("seen " + ",".join(hit))
+            return 1
+    print("ok")
+    return 0
+
+
+def cmd_spent(a):
+    """Union of holdout_spent over every run under root; with ids, report any already spent."""
+    root = Path(a.root)  # a missing root (first run in a project) has spent nothing
+    spent = set()
+    for f in sorted(root.glob("*/handoff.json")) + sorted(root.glob("*/orchestrator-state.json")):
+        s = _load(f)
+        ids = s.get("holdout_spent", []) if isinstance(s, dict) else None
+        if not isinstance(ids, list) or not all(isinstance(h, str) and h for h in ids):
+            _err(f"ERROR: malformed ledger {f}")  # an unreadable ledger never reads as "nothing spent"
+            print("invalid")
+            return 2
+        spent.update(ids)
+    if not a.ids:
+        if spent:
+            print("\n".join(sorted(spent)))
+        return 0
+    hit = sorted(spent.intersection(a.ids))
+    print("spent " + ",".join(hit) if hit else "ok")
+    return 1 if hit else 0
 
 
 class _Parser(argparse.ArgumentParser):
@@ -383,11 +484,24 @@ def build_parser():
         ("verdict", cmd_verdict, "state", "state.json -> CONVERGED|PLATEAU|CEILING|BLOCKED + ship=yes|no"),
         ("validate-state", cmd_validate_state, "state", "state.json schema gate -> valid exit 0 | invalid exit 2"),
         ("screen-state-predicate", cmd_screen_state_predicate, "state", "re-screen the pinned predicate in state.json"),
+        ("fragile", cmd_fragile, "baseline candidate",
+         "two Cases files -> robust exit 0 | fragile <group>|no-gain|coverage-loss <n> exit 1 | invalid exit 2"),
+        ("split-check", cmd_split_check, "dev holdout",
+         "two Cases files -> ok exit 0 | overlap|seen <groups/cases> exit 1 | invalid exit 2"),
+        ("spent", cmd_spent, "root",
+         "run root [ids] -> spent ids, or ok exit 0 | spent <ids> exit 1 | invalid exit 2"),
     ):
         sp = sub.add_parser(name, help=doc, description=doc)
-        sp.add_argument(arg)
+        for positional in arg.split():
+            sp.add_argument(positional)
         if name == "plateau":
             sp.add_argument("--window", type=_window, default=5, help="trailing computed values compared (default 5)")
+        if name == "spent":
+            sp.add_argument("ids", nargs="*", help="held-out set ids about to be scored")
+        if name == "split-check":
+            sp.add_argument("--seen", help="file of group or case ids inspected before the plan froze, one per line")
+        if name == "fragile":
+            sp.add_argument("--direction", choices=("higher_is_better", "lower_is_better"), default="higher_is_better")
         sp.set_defaults(func=fn)
     return p
 

@@ -47,7 +47,7 @@ Run `git diff --numstat` against the ship base (skip binary rows, whose counts a
 
 Generate the domain checklist:
 
-- **Code PR:** tests pass, types check, lint clean, no secrets, PR description, reviewers assigned.
+- **Code PR:** tests pass, types check, lint clean, no secrets, no absolute local paths or third-party data without its terms, PR description, reviewers assigned.
 - **Release:** version bumped, changelog updated, migration tested, rollback plan.
 - **Deployment:** env vars set, health checks configured, rollback ready, monitoring active.
 - **Content:** links valid, images optimized, SEO metadata, spell check.
@@ -57,7 +57,7 @@ With `--checklist-only`, output the checklist and stop.
 
 ## Phase 4: Prepare
 
-Execute the pre-ship tasks: run the test suite, type checker, and linter; check the diff for secrets; validate configs. Flag blockers (must fix) versus warnings (can ship with). If blockers exist, STOP, report them, and ask the user to fix.
+Execute the pre-ship tasks: run the test suite, type checker, and linter; check the diff for secrets, absolute local paths (`/Users/`, `/home/`, `C:\`), and third-party data shipped without its license terms; validate configs. Flag blockers (must fix) versus warnings (can ship with). If blockers exist, STOP, report them, and ask the user to fix.
 
 ## Phase 5: Dry-run
 

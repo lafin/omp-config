@@ -25,13 +25,13 @@ If Scope is missing and there is no `--diff`, scan routes, handlers, jobs, CLIs,
 2. Order the map: unauthenticated entry points first, then money and irreversible actions, then authorization on object or tenant IDs, then the rest.
 3. Agent prompt injection, tool authority, and sandbox boundaries are out of scope; list them in `boundaries.md` as routed to `hosted-agents`, `harness-engineering`, or `tool-design`.
 
-Create `autoresearch/security-<YYMMDD>-<HHMM>/`; write `boundaries.md` (the ordered map) and the active marker (contracts). TSV: `# metric_direction: higher_is_better`, then the common columns plus `timestamp`, `boundary`, `severity`, `file_line`, `exploit_path`. `metric` is boundaries checked; `status` is the highest severity found at that boundary, or `clean`; `commit` is `-` (the audit does not commit).
+Create `autoresearch/security-<YYMMDD>-<HHMM>/`; write `boundaries.md` (the ordered map) and the active marker (contracts). TSV: `# metric_direction: higher_is_better`, then the common columns plus `timestamp`, `boundary`, `severity`, `file_line`, `exploit_path`. `metric` is the count of boundaries with a severity or `clean` row; `status` is the highest severity found at that boundary, `clean`, or `inconclusive`; `commit` is `-` (the audit does not commit).
 
 ## Iteration loop
 
-1. **Pick** the next unchecked boundary from the map (with `--diff`, only changed ones). If none remain, exit the loop (SUCCESS).
+1. **Pick** the next boundary with no TSV row yet (with `--diff`, only changed ones), so an attempted `inconclusive` boundary is not re-picked. If no such boundary remains, exit the loop (SUCCESS).
 2. **Review** it with `security-review` steps 2-6: trace controlled data to sinks, check authorization at the operation, secrets and sensitive output, abuse limits. Read callers and guards before reporting.
-3. **Log** one TSV row per boundary. A boundary with several findings gets one row per finding; a clean boundary gets one row with status `clean`. Every finding carries the `security-review` output fields.
+3. **Log** one TSV row per boundary. A boundary with several findings gets one row per finding; a clean boundary gets one row with status `clean`. `clean` needs a positive control: name one vulnerable variant of this boundary (the authorization check removed, the sink unescaped) and confirm the review would flag it; if it would not, log `inconclusive`: the boundary is not re-picked, does not count toward `metric`, and is reported with the unchecked boundaries at the end. Every finding carries the `security-review` output fields.
 4. **Eval checkpoint.** Stats line from the contracts.
 5. **Bounded check.** At the bound, exit the loop and list the unchecked boundaries.
 

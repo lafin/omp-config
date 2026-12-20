@@ -235,6 +235,33 @@ class OrchestrateTests(Cases):
                 with self.subTest(extra):
                     self.assertEqual((f"{word}\nship=no", 1), run("verdict", str(p)))
 
+    def test_verdict_pending_verify(self):  # upstream v2.3.01 (#135): pending verify blocks ship
+        for name in ("state-pending-verify-ship.json", "state-pending-verify-nested-history.json"):
+            with self.subTest(name):
+                self.assertEqual(("BLOCKED\nship=no", 1), run("verdict", str(FIX / name)))
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d, "s.json")
+            for extra, expected in (({"pending_verify": False}, ("CONVERGED\nship=yes", 0)),
+                                    ({"pending_verify": "true"}, ("BLOCKED\nship=no", 2)),
+                                    ({"plateau": None}, ("BLOCKED\nship=no", 2)),
+                                    ({"ceiling": "false"}, ("BLOCKED\nship=no", 2))):
+                p.write_text(json.dumps({"units_remaining": [0], **extra}))
+                with self.subTest(extra):
+                    self.assertEqual(expected, run("verdict", str(p)))
+        self.check("next-hop", [
+            ("nested history cannot override pending verify", "state-pending-verify-nested-history.json", "verify", 0),
+            ("non-boolean pending_verify -> no route", "state-invalid-pending-verify.json", "", 2),
+        ], fixture=True)
+
+    def test_validate_state_holdout_spent(self):  # new: spent held-out sets are a typed ledger
+        base = json.loads((FIX / "state-valid.json").read_text())
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d, "s.json")
+            for spent, out in ((["fixtures-v1"], "valid"), ("fixtures-v1", "invalid"), ([""], "invalid")):
+                p.write_text(json.dumps({**base, "holdout_spent": spent}))
+                with self.subTest(spent):
+                    self.assertEqual(out, run("validate-state", str(p))[0])
+
     def test_upstream_v230_bypasses(self):  # each was "ok" or misrouted before the port
         self.check("classify", [
             ("prefix is not fix", "rename the prefix in config", "explore", None),
@@ -265,7 +292,7 @@ class OrchestrateTests(Cases):
 
     def test_every_real_state_fixture_validates(self):  # new: plan §2.3
         invalid = {"state-malformed.json", "state-bad-type.json", "state-missing-predicate.json",
-                   "state-numeric-predicate.json"}
+                   "state-numeric-predicate.json", "state-invalid-pending-verify.json"}
         for p in sorted(FIX.glob("state-*.json")):
             with self.subTest(p.name):
                 self.assertEqual(("invalid", 2) if p.name in invalid else ("valid", 0),
@@ -281,6 +308,71 @@ class OrchestrateTests(Cases):
             ("no pinned predicate", "state-missing-predicate.json", "invalid", 2),
             ("missing file", "does-not-exist.json", None, 2),
         ], fixture=True)
+
+    def test_fragile(self):  # leave-one-group-out: a gain carried by one group is not robust
+        base = "a\tg1\tfail\nb\tg1\tfail\nc\tg2\tfail\nd\tg2\tpass\n"
+        with tempfile.TemporaryDirectory() as d:
+            b = Path(d, "base.tsv")
+            b.write_text(base)
+            c = Path(d, "cand.tsv")
+            for label, cand, args, expected in (
+                ("gain in both groups", "a\tg1\tpass\nb\tg1\tfail\nc\tg2\tpass\nd\tg2\tpass\n", (), ("robust", 0)),
+                ("gain only in g1", "a\tg1\tpass\nb\tg1\tpass\nc\tg2\tfail\nd\tg2\tpass\n", (), ("fragile g1", 1)),
+                ("gain offset by a loss", "a\tg1\tpass\nb\tg1\tfail\nc\tg2\tfail\nd\tg2\tfail\n", (), ("no-gain", 1)),
+                ("dropped case", "a\tg1\tpass\nb\tg1\tpass\nc\tg2\tpass\n", (), ("coverage-loss 1", 1)),
+                ("lower is better", "a\tg1\t-1\nb\tg1\t0\nc\tg2\t0\nd\tg2\t0\n",
+                 ("--direction", "lower_is_better"), ("robust", 0)),
+                ("malformed row", "a\tg1\n", (), ("invalid", 2)),
+            ):
+                c.write_text(cand)
+                with self.subTest(label):
+                    self.assertEqual(expected, run("fragile", *args, str(b), str(c)))
+
+    def test_split_check(self):  # holdout and development never share a group or a case
+        with tempfile.TemporaryDirectory() as d:
+            dev = Path(d, "dev.tsv")
+            dev.write_text("a\tsrc1\tpass\nb\tsrc2\tfail\n")
+            held = Path(d, "held.tsv")
+            for label, text, expected in (
+                ("disjoint", "c\tsrc3\tpass\n", ("ok", 0)),
+                ("shared group", "c\tsrc2\tpass\n", ("overlap src2", 1)),
+                ("shared case id", "a\tsrc3\tpass\n", ("overlap a", 1)),
+                ("empty file", "# no cases\n", ("invalid", 2)),
+            ):
+                held.write_text(text)
+                with self.subTest(label):
+                    self.assertEqual(expected, run("split-check", str(dev), str(held)))
+            seen = Path(d, "seen.txt")
+            seen.write_text("# inspected before the freeze\nsrc3\nz\n")
+            for label, text, expected in (
+                ("seen group", "c\tsrc3\tpass\n", ("seen src3", 1)),
+                ("seen case id", "z\tsrc4\tpass\n", ("seen z", 1)),
+                ("unseen", "c\tsrc4\tpass\n", ("ok", 0)),
+            ):
+                held.write_text(text)
+                with self.subTest(label):
+                    self.assertEqual(expected, run("split-check", "--seen", str(seen), str(dev), str(held)))
+            self.assertEqual(("invalid", 2), run("split-check", "--seen", str(Path(d, "none")), str(dev), str(held)))
+
+    def test_spent(self):  # a held-out set scored by any earlier run, chained or not, is never scored again
+        with tempfile.TemporaryDirectory() as d:
+            for run_dir, name, body in (("loop-1", "handoff.json", {"holdout_spent": ["h1"]}),
+                                        ("orch-1", "orchestrator-state.json", {"holdout_spent": ["h2"]}),
+                                        ("fix-1", "handoff.json", {"status": "COMPLETE"})):
+                Path(d, run_dir).mkdir()
+                Path(d, run_dir, name).write_text(json.dumps(body))
+            for label, ids, expected in (
+                ("union across runs", (), ("h1\nh2", 0)),
+                ("fresh id", ("h3",), ("ok", 0)),
+                ("spent by an unchained run", ("h3", "h2"), ("spent h2", 1)),
+            ):
+                with self.subTest(label):
+                    self.assertEqual(expected, run("spent", d, *ids))
+            Path(d, "fix-1", "handoff.json").write_text('{"holdout_spent": "h3"}')
+            with self.subTest("malformed ledger"):
+                self.assertEqual(("invalid", 2), run("spent", d, "h3"))
+        with self.subTest("first run, no run root yet"):
+            self.assertEqual(("ok", 0), run("spent", "/nonexistent-autoresearch-root", "h1"))
 
     def test_unknown_subcommand(self):  # 1
         self.assertEqual(64, run("unknown-cmd")[1])

@@ -31,8 +31,8 @@ Apply the contracts block: git repo, clean tree, no lock files, no detached HEAD
 
 ## Baseline (iteration 0)
 
-1. Run Target and count errors. Metric = error count, direction `lower_is_better`.
-2. Create `autoresearch/fix-<YYMMDD>-<HHMM>/`. TSV: `# metric_direction: lower_is_better`, then the common columns plus `timestamp`, `error_type`, `error_fixed`. Record the baseline row (`baseline`).
+1. Run Target and count errors. Metric = error count, direction `lower_is_better`. Also record `denominator`: the items Target checked (tests collected, files type-checked). An error count means nothing without it: a suite that stops collecting reports zero errors.
+2. Create `autoresearch/fix-<YYMMDD>-<HHMM>/`. TSV: `# metric_direction: lower_is_better`, then the common columns plus `timestamp`, `error_type`, `error_fixed`, `denominator`. Record the baseline row (`baseline`).
 3. Write the active marker (contracts).
 
 ## Iteration loop (until zero errors or the bound)
@@ -41,10 +41,11 @@ Apply the contracts block: git repo, clean tree, no lock files, no detached HEAD
 2. **Prioritize.** Order: crash or fatal, test failures, type errors, lint, warnings. Within a category, easiest first (single-file fixes before cross-file).
 3. **Fix ONE thing.** Pick the highest-priority error and make one atomic fix that addresses exactly one error. Record the error type and which error was fixed.
 4. **Commit.** `experiment: fix {error_type} — {description}`.
-5. **Verify.** Run Target, count errors, compute delta. Expect the count to drop by 1 or more.
+5. **Verify.** Run Target, count errors and the denominator, compute delta. Expect the count to drop by 1 or more with the denominator unchanged or higher.
 6. **Guard.** If Guard is set and fails, revert.
 7. **Decide.**
-   - `keep` — error count decreased AND guard passes.
+   - `keep` — error count decreased, denominator held, AND guard passes.
+   - `coverage-loss` — the denominator fell (tests deleted, skipped, or no longer collected); revert.
    - `keep (reworked)` — the fix needed adjustment; the second attempt worked.
    - `discard` — error count same or higher; `git revert HEAD --no-edit`.
    - `crash` — Target or Guard failed to run; revert.

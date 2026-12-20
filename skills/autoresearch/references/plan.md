@@ -42,8 +42,14 @@ Subjective goals: suggest proxy metrics where possible, or recommend `skill://au
 1. Identify how to extract the metric as a number from a shell command.
 2. Propose the Verify command (for example `npm test -- --coverage | grep "All files" | awk '{print $10}'`).
 3. Safety screen with `screen-cmd` (contracts: Verify safety screen): `rm -rf`, fork bombs, `curl|sh`, credentials.
-4. Dry-run the command and confirm it outputs a valid number.
+4. Dry-run the command 3 times and confirm it outputs a valid number; report the spread as the noise and propose `Min-delta` at or above it.
 5. If the dry-run fails, adjust the command and retry.
+6. Name the known-bad change the loop will use to show that Verify or Guard rejects a regression (loop Baseline step 3), and, when the metric counts things found, the known positive it will plant.
+7. When a held-out confirmation set is needed, split it by group (fixture family, data source, date), not by single item, so related cases never sit on both sides, and leave out every group or case id already inspected (listed in `seen.txt`); `orchestrate.py split-check --seen seen.txt` must print `ok`. Give it a stable id for `holdout_spent` that `orchestrate.py spent autoresearch <id>` reports `ok` (no earlier run spent it).
+8. When Verify can list its scored cases, derive `Cases:` (`case<TAB>group<TAB>pass|fail|number`, written on every run). It gives the denominator, the miss table, and the fragility check.
+9. State the result that would mean the goal failed and the result that counts as inconclusive; the loop freezes both in `plan.md`.
+10. List the inputs outside git that Verify reads and the tool versions it depends on, for `inputs.sha256` in `plan.md`, and each eligibility filter (cases excluded before scoring).
+11. When the goal claims a cause (this rule, this cache, this prompt section), name the placebo for the loop's mechanism control: the same kind and size of change with that cause removed.
 
 ## Phase 5: Derive Guard (optional)
 
@@ -70,6 +76,8 @@ Direction: {higher_is_better|lower_is_better}
 Verify: {derived command}
 Guard: {derived guard or omit}
 Iterations: {suggested count}
+Min-delta: {proposed value}
+Cases: {path or omit}
 ```
 
 Ask the user: run this config now, or adjust?

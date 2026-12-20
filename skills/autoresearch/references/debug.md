@@ -40,7 +40,7 @@ If all are provided, skip setup.
 
 1. Auto-scan for failures if no symptom was provided.
 2. Create `autoresearch/debug-<YYMMDD>-<HHMM>/`; write the active marker (contracts).
-3. TSV: `# metric_direction: higher_is_better`, then the common columns plus `timestamp`, `hypothesis`, `technique`, `evidence`, `file_line`. `metric` is the cumulative confirmed-findings count; `status` is `confirmed`, `disproven`, or `inconclusive`; `commit` is `-` (debug does not commit).
+3. TSV: `# metric_direction: higher_is_better`, then the common columns plus `timestamp`, `hypothesis`, `technique`, `evidence`, `file_line`, `repro`. `metric` is the count of distinct confirmed root causes; `status` is `confirmed`, `duplicate`, `disproven`, or `inconclusive`; `commit` is `-` (debug does not commit).
 
 ## Iteration loop
 
@@ -48,8 +48,9 @@ If all are provided, skip setup.
 2. **Hypothesize.** Form ONE specific, falsifiable hypothesis, different from all previous: "I hypothesize that {X} because {evidence}. Test by {Y}."
 3. **Investigate.** Apply the fitting technique: read relevant code, run targeted tests, check logs. Collect evidence; `file:line` references are required.
 4. **Classify.**
-   - `confirmed` — hypothesis correct, bug found with evidence.
-   - `disproven` — hypothesis wrong, evidence against it.
+   - `confirmed` — hypothesis correct, and `repro` holds a command or input that fails on the current code because of this cause. Evidence without a failing repro is `inconclusive`.
+   - `duplicate` — a confirmed bug whose root cause (same `file_line` and same fault) is already confirmed; logged, `metric` unchanged. Several symptoms of one cause are one finding, never several.
+   - `disproven` — hypothesis wrong, evidence against it. A test that finds no fault disproves only if it fails once the hypothesized fault is injected (positive control); a test that cannot catch the fault makes the row `inconclusive`.
    - `inconclusive` — cannot be proven or disproven; needs a different approach.
 5. **Log.** Append the TSV row.
 6. **Eval checkpoint.** With `--evals` at `iteration % interval == 0`; stats line `Findings: {confirmed} confirmed | Trend: {up/flat/down}`; plateau means no new confirmed finding for 3 or more checkpoints.
@@ -57,8 +58,8 @@ If all are provided, skip setup.
 
 ## Summary
 
-Print: total hypotheses tested, confirmed / disproven / inconclusive counts, every confirmed bug with severity and `file:line`.
+Print: total hypotheses tested, confirmed / duplicate / disproven / inconclusive counts, every confirmed bug with severity, `file:line`, and its repro.
 
 ## Finish
 
-Write `handoff.json`: `source: "debug"`, `findings` = confirmed bugs with severity and `file:line`, `config` = scope, symptom. Delete the active marker. With `--fix`, chain to `fix` automatically; otherwise follow `--chain` (contracts).
+Write `handoff.json`: `source: "debug"`, `findings` = confirmed bugs with severity, `file:line`, and repro, `config` = scope, symptom. Delete the active marker. With `--fix`, chain to `fix` automatically; otherwise follow `--chain` (contracts).
