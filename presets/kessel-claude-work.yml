@@ -6,29 +6,30 @@
 # Restates every modelRoles key + agentModelOverrides to avoid profile leakage
 # (map layers merge key-wise; arrays replace).
 enabledModels:
-  - kessel/kessel-claude-work/claude-opus-5-5
-  - kessel/kessel-claude-work/claude-sonnet-5-5
+  - kessel/kessel-claude-work/claude-opus-5-6
+  - kessel/kessel-claude-work/claude-sonnet-5-6
   - kessel/kessel-claude-work/claude-haiku-5-5
 modelRoles:
-  default: kessel/kessel-claude-work/claude-opus-5-5:high
-  slow: kessel/kessel-claude-work/claude-opus-5-5:max
-  plan: kessel/kessel-claude-work/claude-opus-5-5:high
-  vision: kessel/kessel-claude-work/claude-opus-5-5:high
-  task: kessel/kessel-claude-work/claude-sonnet-5-5:medium
+  cad: kessel/kessel-claude-work/claude-opus-5-6:high
+  default: kessel/kessel-claude-work/claude-opus-5-6:high
+  slow: kessel/kessel-claude-work/claude-opus-5-6:max
+  plan: kessel/kessel-claude-work/claude-opus-5-6:high
+  vision: kessel/kessel-claude-work/claude-opus-5-6:high
+  task: kessel/kessel-claude-work/claude-sonnet-5-6:medium
   smol: kessel/kessel-claude-work/claude-haiku-5-5:medium
   tiny: kessel/kessel-claude-work/claude-haiku-5-5:low
   commit: kessel/kessel-claude-work/claude-haiku-5-5:low
-  designer: kessel/kessel-claude-work/claude-opus-5-5:high
-  advisor: kessel/kessel-claude-work/claude-sonnet-5-5:medium
+  designer: kessel/kessel-claude-work/claude-opus-5-6:high
+  advisor: kessel/kessel-claude-work/claude-sonnet-5-6:medium
 task:
   agentModelOverrides:
     scout: kessel/kessel-claude-work/claude-haiku-5-5:high
     sonic: kessel/kessel-claude-work/claude-haiku-5-5:low
-    reviewer: kessel/kessel-claude-work/claude-opus-5-5:high
-    security-reviewer: kessel/kessel-claude-work/claude-sonnet-5-5:high
-    designer: kessel/kessel-claude-work/claude-opus-5-5:high
-    deep-verifier: kessel/kessel-claude-work/claude-opus-5-5:high
-    fixer: kessel/kessel-claude-work/claude-sonnet-5-5:medium
+    reviewer: kessel/kessel-claude-work/claude-opus-5-6:high
+    security-reviewer: kessel/kessel-claude-work/claude-sonnet-5-6:high
+    designer: kessel/kessel-claude-work/claude-opus-5-6:high
+    deep-verifier: kessel/kessel-claude-work/claude-opus-5-6:high
+    fixer: kessel/kessel-claude-work/claude-sonnet-5-6:medium
 compaction:
   modelThresholds:
     kessel/kessel-claude-work/claude-haiku-5-5: "f90000" # compact before Haiku's 100K long-context price step
