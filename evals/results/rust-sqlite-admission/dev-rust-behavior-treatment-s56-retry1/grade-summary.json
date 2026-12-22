@@ -1,0 +1,28 @@
+{
+  "all_passed": true,
+  "artifacts": 9,
+  "condition": "treatment",
+  "critical_passed": 9,
+  "deterministic_grades": "grades.jsonl",
+  "efficacy_claim": null,
+  "input_binding": {
+    "artifacts": {
+      "artifacts/rust-behavior-development-cancelled-counter/1.json": "10c450780e300581b23a2760898f2f2a07dd2f31dc871b0484c8016e7c92ea46",
+      "artifacts/rust-behavior-development-cancelled-counter/2.json": "2b900727194a1ca4e1b35880e653d89462daa501a34a305da915d1755e0acf17",
+      "artifacts/rust-behavior-development-cancelled-counter/3.json": "2856a14966fde8c03037c280a205f84897a8778b46d182f0fb494d5d8418783b",
+      "artifacts/rust-behavior-development-timeout-blocking-commit/1.json": "62d32030e54757c42a959bc08e2d310155da7b50d08da01737e0b20e02e7e3de",
+      "artifacts/rust-behavior-development-timeout-blocking-commit/2.json": "4ec665abb3268d78967c71bd122852256d0c7bdb72de1fe64bb59d14df4cac89",
+      "artifacts/rust-behavior-development-timeout-blocking-commit/3.json": "b4cd545de207d340484ee13c5aa3a43aa4b582af701bc76c4961672cc31794df",
+      "artifacts/rust-behavior-development-utf8-preview/1.json": "b1e5eb3b47c1638a7690c0705c2345b3fd8db10cb92b5d64f3edfb8e9e924ba3",
+      "artifacts/rust-behavior-development-utf8-preview/2.json": "245424a19d532abc65bde22d286ddff91bee95f5b0eaa50949f6f15d021f7b35",
+      "artifacts/rust-behavior-development-utf8-preview/3.json": "213f117601a17d03d43dce81b749e6bfaaa2bce7a12e016425ebe984ce077f59"
+    },
+    "case_snapshot_sha256": "1153ce68d7c94c657ec6761c741b9f4500db691e3832b21824b7c948b16c851b",
+    "grader_sha256": "0473dad4341dac68c6f64cf5723f45e3f82bafb57aaeab27aa87b0c628f935d0",
+    "manifest_sha256": "7a718d0f76d3e61474aafbcbcdeed7f89c08b33ac07576d3288a95207b238665"
+  },
+  "passed": 9,
+  "reason": "A single condition cannot support an efficacy claim; pair it with the other condition.",
+  "run_id": "dev-rust-behavior-treatment-s56-retry1",
+  "schema_version": 5
+}

@@ -121,6 +121,11 @@ framework, artifact contract, and reproduction commands.
 - `ml-system-design-review` — review ML/AI system designs and implementation evidence.
 - `ui-craft` — build or review web UI details: radii, alignment, shadows, motion, typography, color tokens, accessibility basics, spacing, and microcopy.
 
+## Languages and storage
+
+- `rust` — write and review Rust: ownership, typed errors, bounds, async cancellation, determinism, lints, and dependencies.
+- `sqlite` — write and review SQLite access: connection settings, locking, transactions, schema, migrations, error codes, and backups.
+
 ## Iteration loops
 
 - `autoresearch` — run bounded modify → verify → keep/revert loops toward a mechanical metric, plus the plan, debug, fix, security, ship, scenario, predict, learn, reason, probe, evals, improve, and regression subcommands.

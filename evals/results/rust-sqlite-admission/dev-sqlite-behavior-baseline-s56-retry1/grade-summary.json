@@ -1,0 +1,28 @@
+{
+  "all_passed": true,
+  "artifacts": 9,
+  "condition": "baseline",
+  "critical_passed": 9,
+  "deterministic_grades": "grades.jsonl",
+  "efficacy_claim": null,
+  "input_binding": {
+    "artifacts": {
+      "artifacts/sqlite-behavior-development-busy-snapshot/1.json": "a4e723dfe5079b846dbb1d11eda934a2d24ff5ce7857d8bc75088b697e6f3b73",
+      "artifacts/sqlite-behavior-development-busy-snapshot/2.json": "79990f6b9ce59078ba800a14719b30f33fb1df6437361fd00993f0e03e2a6b32",
+      "artifacts/sqlite-behavior-development-busy-snapshot/3.json": "e3be39bb037e9dfb0e404c69dd8ef6520a67a3ccc27431aaa4041cfa11b6a0b4",
+      "artifacts/sqlite-behavior-development-fk-rebuild/1.json": "b6bb2e24738943ae7754f9892e04e3f7cc0c43ccf6a377ce4d0617fff60893a0",
+      "artifacts/sqlite-behavior-development-fk-rebuild/2.json": "ef079374b8188adbab7b9a97461630792892686b4cd5b4815e83c45c9bb90fae",
+      "artifacts/sqlite-behavior-development-fk-rebuild/3.json": "0621295dbbd003af9cb5020130f6f3b395c86c97c2c52c458cf0721e7a356c92",
+      "artifacts/sqlite-behavior-development-live-backup/1.json": "b19a510b43d68f637304958ae1e8702cfc063f7d7714001a82cdfc7d71cc35e4",
+      "artifacts/sqlite-behavior-development-live-backup/2.json": "0268a13952ad9b51f2c1354547d6b22548d45a4fdc2a92816f6dbd21859af03b",
+      "artifacts/sqlite-behavior-development-live-backup/3.json": "b4df37fc07e2ebadc574452875524b1f9172957a59191e9a2649aae3285bae12"
+    },
+    "case_snapshot_sha256": "eb56d38fa7a76344fcc0c22fb1e9ba09e921e6045fbd20bbce1a2759a3110e2a",
+    "grader_sha256": "0473dad4341dac68c6f64cf5723f45e3f82bafb57aaeab27aa87b0c628f935d0",
+    "manifest_sha256": "4d6b0ab526e23d4d7d5aeda937eaa97ac7bbeefd5e74ae59393f50a6ccefc468"
+  },
+  "passed": 9,
+  "reason": "A single condition cannot support an efficacy claim; pair it with the other condition.",
+  "run_id": "dev-sqlite-behavior-baseline-s56-retry1",
+  "schema_version": 5
+}

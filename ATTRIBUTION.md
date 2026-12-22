@@ -264,6 +264,20 @@ ASD owns ASD-STE100. The local skill adapts controlled-language concepts and
 does not distribute the standard or its dictionary. The root MIT license
 covers only the local adaptation.
 
+## Rust and SQLite Skills
+
+Both skills are generalized from the repository owner's own Rust and SQLite
+project rules. Project-specific names, IDs, and measurements were removed.
+
+`skills/rust/` is also inspired by auser's Rust Engineering Best Practices
+(https://gist.github.com/auser/c3161f55a8393faa8af5ddda68c6befa, revision
+`ac2e9cedc9f69d69398de98a0ab38d47c5b5baec`). The gist states no license, so
+its rules are restated in this repository's own words. The shared Cargo lint
+names, profile keys, and check commands are functional configuration.
+
+`skills/sqlite/` is repository-original. It cites the public SQLite
+documentation and imports no text from it.
+
 ## UI Craft Skill
 
 `skills/ui-craft/` is inspired by Jakub Krehel's Interface Cheat Sheet

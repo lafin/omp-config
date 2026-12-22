@@ -67,6 +67,10 @@
     "sha256": "6b42cc6c8d0fe5aa9c6cd7377a2a9d8da57901bfb029e2ec4e5e181eb171554b",
     "routing_evidence": "evals/results/catalog-routing-home-v1"
   },
+  "rust": {
+    "sha256": "998392369425f4c929f7bf0fdc0b55f128eb31c0871210ed6687e18274a8781d",
+    "routing_evidence": "evals/results/rust-sqlite-admission/dev-routing-treatment-s56"
+  },
   "security-review": {
     "sha256": "ffeacc226e05565c2958955a2927d8043f5761b1631f4ca32417d9f49ec683b3",
     "routing_evidence": "evals/results/skill-removal/dev-routing-treatment-s56-retry1"
@@ -78,6 +82,10 @@
   "source-driven-development": {
     "sha256": "1d14a8133f57c1db4ff77660f50b79277790783508b445246dda678f89c8d971",
     "routing_evidence": "evals/results/ecc-plan/v5/source-driven-development/hold-routing-treatment"
+  },
+  "sqlite": {
+    "sha256": "50ae19775e7fd553e5e24133ba92eccf729c344be92e7380377fd3807614b1b2",
+    "routing_evidence": "evals/results/rust-sqlite-admission/dev-routing-treatment-s56"
   },
   "tool-design": {
     "sha256": "761813ed2396942392428ad3878620d50af7208afb70f0d6ffe4d7c883bc438a",
