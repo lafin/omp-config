@@ -100,15 +100,13 @@ framework, artifact contract, and reproduction commands.
 
 - `leancode` — implement the smallest verified solution.
 - `leancode-review` — review a diff or a whole repository for unnecessary complexity.
-- `leancode-debt` — list deferred `lean-debt:` shortcuts and their revisit triggers.
 
 ## Context engineering
 
-- **Foundations:** `context-fundamentals`, `context-degradation`, `context-compression`, `context-optimization`
+- **Foundations:** `context-degradation`, `context-compression`, `context-optimization`
 - **Systems:** `memory-systems`, `filesystem-context`, `tool-design`
-- **Workflows:** `multi-agent-patterns`, `hosted-agents`, `harness-engineering`, `long-horizon-prompting`, `project-development`
+- **Workflows:** `multi-agent-patterns`, `harness-engineering`, `long-horizon-prompting`, `project-development`
 - **Evaluation:** `evaluation`, `advanced-evaluation`
-- **Specialized:** `latent-briefing`, `self-improvement-loops`, `bdi-mental-states`
 
 ## Writing
 
@@ -121,7 +119,6 @@ framework, artifact contract, and reproduction commands.
 - `source-driven-development` — implement against the pinned version of an external package or API using version-matched primary sources.
 - `security-review` — find and fix exploitable defects at application trust boundaries.
 - `ml-system-design-review` — review ML/AI system designs and implementation evidence.
-- `ai-stage-gate` — make evidence-based Go / Conditional / Kill decisions for AI initiatives.
 - `ui-craft` — build or review web UI details: radii, alignment, shadows, motion, typography, color tokens, accessibility basics, spacing, and microcopy.
 
 ## Iteration loops
@@ -132,7 +129,6 @@ framework, artifact contract, and reproduction commands.
 ## Credentials
 
 - The Context Engineering skills are derived from [Agent Skills for Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) at commit `58b55a8921758d13453b440704fb1b5b208c0b0e`, © 2025 Context Engineering Agent Skills Contributors, under the MIT License. See [ATTRIBUTION.md](ATTRIBUTION.md) and [LICENSE-context-engineering](LICENSE-context-engineering).
-- `latent-briefing` also draws on work from Ramp Labs.
-- `lossless-doc-compress`, `ml-system-design-review`, and `ai-stage-gate` contain imported or adapted material from [MLSystemDesign](https://github.com/ML-SystemDesign/MLSystemDesign). See [ATTRIBUTION.md](ATTRIBUTION.md) for exact commits and scopes and [LICENSE-ml-system-design](LICENSE-ml-system-design) for the required notice.
+- `lossless-doc-compress` and `ml-system-design-review` contain imported or adapted material from [MLSystemDesign](https://github.com/ML-SystemDesign/MLSystemDesign). See [ATTRIBUTION.md](ATTRIBUTION.md) for exact commits and scopes and [LICENSE-ml-system-design](LICENSE-ml-system-design) for the required notice.
 - The `leancode` lineage is recorded against the observed external comparison commit without inferring copying direction. See [ATTRIBUTION.md](ATTRIBUTION.md).
 - The root [LICENSE](LICENSE) covers repository-original material only; upstream notices continue to apply to imported material.

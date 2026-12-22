@@ -25,7 +25,6 @@ Activate this skill when:
 - Budget triggers are needed for masking, compaction, or partitioning
 
 Do not activate this skill for adjacent work owned by other skills:
-- Explaining why attention or context windows behave this way: `context-fundamentals`.
 - Diagnosing active lost-in-middle, poisoning, distraction, confusion, or clash: `context-degradation`.
 - Designing a structured handoff summary for a long conversation: `context-compression`.
 - Storing large outputs, plans, or logs as files: `filesystem-context`.
@@ -196,12 +195,10 @@ A caller-specified layout (named fields, one line per field, JSON) overrides any
 
 This skill owns token-efficiency tactics and budget policy. Adjacent skills own diagnosis, storage, and architecture:
 
-- `context-fundamentals`: mental models for why context quality and attention placement matter.
 - `context-degradation`: diagnosis when output quality has already dropped.
 - `context-compression`: lossy summarization and handoff strategy.
 - `filesystem-context`: file-backed offloading for full outputs and logs.
 - `multi-agent-patterns`: partitioning work across isolated agent contexts.
-- `latent-briefing`: selective KV retention across orchestrator-worker boundaries in compatible runtimes.
 - `evaluation`: measuring whether the optimization improved quality, cost, or latency.
 - `memory-systems`: persistent retrieval layers that feed context just in time.
 
@@ -221,7 +218,6 @@ Runnable script:
 - **Failure:** The demo exits non-zero only on an uncaught Python error. Repair the reported import, invalid argument, or input-type error; an optimization recommendation is report data, not a process failure.
 
 Related skills in this collection:
-- context-fundamentals - Read when: unfamiliar with context window mechanics, token counting, or attention distribution basics
 - context-degradation - Read when: diagnosing why agent performance has dropped and needing to identify which degradation pattern is occurring before selecting an optimization
 - evaluation - Read when: setting up metrics and benchmarks to measure whether an optimization technique actually improved outcomes
 

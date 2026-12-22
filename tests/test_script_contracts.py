@@ -14,7 +14,6 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_PATHS = sorted(ROOT.glob("skills/*/scripts/*.py"))
 TEMPLATE_PATHS = {
-    Path("skills/hosted-agents/scripts/sandbox_manager.py"),
     Path("skills/project-development/scripts/pipeline_template.py"),
 }
 PRODUCTION_PATHS = {

@@ -29,7 +29,6 @@ Do not activate this skill for adjacent work owned by other skills:
 - File-backed scratchpads, run logs, and tool-output offloading: `filesystem-context`.
 - Conversation compaction or human-readable handoff summaries: `context-compression`.
 - Masking, prefix caching, token budgets, or retrieval scoping inside one trajectory: `context-optimization`.
-- Formal belief/desire/intention models over RDF state: `bdi-mental-states`.
 
 ## Core Concepts
 
@@ -213,7 +212,6 @@ This skill owns persistent semantic memory. Adjacent skills own scratch storage,
 - `context-compression`: summaries and handoffs that preserve session state in prose.
 - `context-optimization`: just-in-time memory loading and retrieval scoping inside active context budgets.
 - `context-degradation`: stale or conflicting memories as context poisoning or clash.
-- `bdi-mental-states`: formal mental-state modeling when beliefs, desires, intentions, and provenance chains matter.
 - `multi-agent-patterns`: shared memory across agents.
 - `evaluation`: memory quality, retrieval correctness, and benchmark selection.
 
@@ -233,7 +231,6 @@ Runnable script:
 - **Failure:** The demo exits non-zero on an uncaught Python error or missing NumPy dependency. Graph operations also raise `ValueError` for unknown nodes; install the declared dependency or create the referenced nodes before retrying.
 
 Related skills in this collection:
-- context-fundamentals - Read when: designing the context layer that memory feeds into
 - multi-agent-patterns - Read when: multiple agents need to share or coordinate memory state
 
 External resources:

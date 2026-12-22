@@ -50,18 +50,14 @@ The following local skills contain material from the named source snapshots:
 |---|---|---|---|
 | `lossless-doc-compress` | `skills/lossless-doc-compress` | `61b9bcdb971e7424cdc4d400085338dc35da910e` | Modified (hedging examples, self-check, templates, exclusions; 2026-10-06) |
 | `ml-system-design-review` | `skills/ml-system-design-review` | `90830cd7e52dc2cd6ff2a0d69d96f042759d3430` | Modified (metadata; rubric and pass^k additions, 2026-10-06) |
-| `ai-stage-gate` | `skills/ai-stage-gate` | `e439d91dbbd6a303115e42a6b9545563a7c4641f` | Modified metadata |
 
 The upstream repository distributes these skills under the MIT License. Keep
 the upstream notice in
 [LICENSE-ml-system-design](LICENSE-ml-system-design). The exact
 `lossless-doc-compress` snapshot includes that license. The license file was
-added after the other two named source snapshots, at upstream commit
+added after the `ml-system-design-review` snapshot, at upstream commit
 `d330164abcfe296330180962a5b8a92aeb736842`. This record distinguishes the
 content snapshot from the later repository license record.
-
-The `ai-stage-gate` source also credits Hushpar as conceptual inspiration. No
-Hushpar code or license grant is asserted here.
 
 ## Leancode Skills
 
@@ -111,7 +107,7 @@ repository licenses its local Leancode material under the root MIT license
 without asserting ownership of third-party wording.
 
 No substantive external match was found for `leancode-review`,
-`leancode-audit` (merged into `leancode-review`), or `leancode-debt`.
+`leancode-audit` (merged into `leancode-review`), or `leancode-debt` (removed).
 
 ## Addy Osmani Agent Skills Adaptations
 

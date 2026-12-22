@@ -26,8 +26,6 @@ Activate this skill when:
 
 Do not activate this skill for adjacent work owned by other skills:
 - Deciding task-model fit, pipeline shape, or project-level cost before topology is known: `project-development`.
-- Designing hosted sandboxes, warm pools, remote sessions, or background runtime infrastructure: `hosted-agents`.
-- Sharing orchestrator state through KV-cache compaction in controlled runtimes: `latent-briefing`.
 - Designing the tools each agent exposes: `tool-design`.
 
 ## Core Concepts
@@ -241,14 +239,12 @@ A caller-specified layout (named fields, one line per field, JSON) overrides any
 
 ## Integration
 
-This skill owns agent topology and coordination protocols. Adjacent skills own project shape, hosted runtime, and latent-state transfer:
+This skill owns agent topology and coordination protocols. Adjacent skills own project shape, shared memory, and tool contracts:
 
 - `project-development`: project-level single-vs-multi choice before topology details.
-- `hosted-agents`: remote sandbox, session, warm-pool, and multiplayer infrastructure.
 - `memory-systems`: shared persistent state across agents.
 - `tool-design`: tool specialization and spawn/status tool contracts.
 - `context-optimization`: partitioning as one token-efficiency tactic.
-- `latent-briefing`: KV-cache trajectory handoff between orchestrator and worker when models align.
 - `evaluation`: measuring whether multiple agents improve outcomes after coordination cost.
 
 ## References
@@ -267,7 +263,6 @@ Runnable script:
 - **Failure:** The demo exits non-zero only on an uncaught Python error. Library calls raise `ValueError` for unknown workers or topics and when no worker is available; handoff transfer returns `False` without an externally supplied acknowledgment, while invalid vote submissions can be ignored. Register the referenced objects, validate voters and selections before submission, and provide a receiver acknowledgment before retrying.
 
 Related skills in this collection:
-- context-fundamentals - Read when: needing to understand context window mechanics before designing agent partitioning
 - memory-systems - Read when: agents need to share state across context boundaries or persist information between runs
 - context-optimization - Read when: individual agent contexts are too large and need partitioning or compression strategies
 

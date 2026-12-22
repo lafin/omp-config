@@ -35,8 +35,6 @@ Do not activate this skill for adjacent work owned by other skills:
 - Building the evaluator, regression suite, or deterministic quality gates a run is scored by: `evaluation`.
 - LLM-as-judge design, rubrics, pairwise comparison, and bias mitigation: `advanced-evaluation`.
 - Compaction, note-taking, and cross-session memory mechanics for surviving context limits: `context-compression`, `memory-systems`, `filesystem-context`.
-- Loops that modify their own harness or prompts: `self-improvement-loops`.
-- Remote sandboxes and background execution infrastructure: `hosted-agents`.
 
 ## Core Concepts
 
@@ -308,10 +306,8 @@ This skill owns the launch prompt for long-running and parallel agent work. Adja
 - harness-engineering - Owns runtime-enforced budgets, locked evaluators, and control surfaces; constraints that must survive optimization pressure move there
 - evaluation - Owns deterministic evaluators and quality gates referenced by the brief's verification policy
 - advanced-evaluation - Owns judge design, rubrics, and bias mitigation for the adversarial audit step
-- self-improvement-loops - Owns loops that rewrite their own prompts and harnesses, including MASS-style workflow search with weight updates; briefs written here can become that loop's seed, and this skill uses only the contract findings from that work
 - filesystem-context - Owns the durable progress ledgers and artifacts the reporting contract points at
 - context-compression - Owns compaction and handoff mechanics when a run outlives its context window
-- hosted-agents - Owns the sandboxed infrastructure long runs execute on
 
 ## References
 

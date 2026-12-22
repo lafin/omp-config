@@ -17,10 +17,10 @@ output is not a summary. It is the same document with the filler, hedging, slop,
 repetition removed, plus an honest account of exactly what was cut and what the author
 should decide for themselves.
 
-This skill is a sibling of `ml-system-design-review` and `ai-stage-gate` in the same
+This skill is a sibling of `ml-system-design-review` in the same
 [ML System Design](https://arseny.info/ml_design_book) skill collection by Kravchenko and
-Babushkin: **`ml-system-design-review` grades substance; `ai-stage-gate` decides
-Go/Kill; `lossless-doc-compress` trims length without touching substance.**
+Babushkin: **`ml-system-design-review` grades substance; `lossless-doc-compress` trims
+length without touching substance.**
 
 It encodes a simple, well-worn piece of advice: an LLM-written draft is fine *if* the
 author read it, corrected it, and gave it context — that is delegating the editing, not
@@ -38,7 +38,6 @@ Use when the user asks to compress, tighten, shorten, condense, trim, or de-slop
 Do not use for:
 
 - Reviewing the *quality* of a design (use `ml-system-design-review`).
-- A Go/Kill/gate decision (use `ai-stage-gate`).
 - Free summarization, abstracts, or TL;DRs where information loss is acceptable — this
   skill's entire contract is that no information is lost.
 - Ordinary code review.

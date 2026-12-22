@@ -510,10 +510,10 @@ def validate_manifest(run: Path, manifest: dict[str, Any]) -> None:
         not isinstance(manifest["run_id"], str)
         or not manifest["run_id"]
         or not isinstance(manifest["model_requested"], str)
-        or manifest["model_requested"].count("/") != 1
+        or "/" not in manifest["model_requested"]
     ):
         raise ValueError(f"{run}: invalid run or model identity")
-    provider, model = manifest["model_requested"].split("/")
+    provider, model = manifest["model_requested"].split("/", 1)
     if not provider or not model:
         raise ValueError(f"{run}: model_requested must be exact provider/model")
     if (
@@ -1053,7 +1053,7 @@ def validate_artifact(
         or not summary["response"]
     ):
         raise ValueError(f"{path}: incomplete terminal response metadata")
-    requested_provider, requested_model = manifest["model_requested"].split("/")
+    requested_provider, requested_model = manifest["model_requested"].split("/", 1)
     expected_identity = {"provider": requested_provider, "model": requested_model}
     if (
         artifact.get("provider") != requested_provider

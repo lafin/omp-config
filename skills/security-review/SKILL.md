@@ -6,8 +6,8 @@ description: >
   templates, or deserializers, secrets and sensitive data in logs or errors,
   payments, uploads, and abuse limits on endpoints. Returns evidence-backed
   findings with exploit path and fix. Route agent prompt-injection, tool
-  permissions, and sandbox boundaries to hosted-agents, harness-engineering, or
-  tool-design, and multi-topic repository review loops to /review-and-fix.
+  permissions, and sandbox boundaries to harness-engineering or tool-design,
+  and multi-topic repository review loops to /review-and-fix.
 license: MIT
 metadata:
   upstream: "https://github.com/affaan-m/ECC"
@@ -41,8 +41,8 @@ Route elsewhere:
 
 - prompt injection, agent tool authority, sandbox and credential boundaries of
   an agent system (a tool whose input an LLM chooses after reading untrusted
-  content): `hosted-agents`, `harness-engineering`, or `tool-design`. Name the
-  boundary and route; do not issue a HIGH/MEDIUM/LOW severity rating for it;
+  content): `harness-engineering` or `tool-design`. Name the boundary and
+  route; do not issue a HIGH/MEDIUM/LOW severity rating for it;
 - a multi-topic review of a whole diff or repository with fix iterations:
   `/review-and-fix` with the `security-reviewer` agent;
 - choosing or upgrading a dependency version: `source-driven-development`.

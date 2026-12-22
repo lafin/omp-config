@@ -1,26 +1,30 @@
 #!/usr/bin/env bash
 # Skill-uplift benchmark (offline, deterministic: reads committed eval results only).
 # Primary: mean over skills of (treatment - baseline) critical pass rate on the FIXED gap holdout
-# (24 blind cases, 8 skills, frozen 2026-11-21); only skill edits re-captured against it can move it.
+# (24 blind cases, 8 skills, frozen 2026-11-21; 21 cases, 7 skills since hosted-agents was removed
+# 2026-12-22); only skill edits re-captured against its successor, gap-behavior-holdout-v3, can move it.
 # Guards: both validators must pass.
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=python3; [ -x .venv/bin/python ] && PY=.venv/bin/python
-"$PY" scripts/validate_skills.py >/dev/null
-"$PY" evals/validate.py >/dev/null
+for check in scripts/validate_skills.py evals/validate.py; do
+  out=$("$PY" "$check" 2>&1) || { printf '%s\n' "$out" | grep -v '^warning:' >&2; exit 1; }
+done
 
 "$PY" - <<'EOF'
 import json, glob, os, collections
 suites = json.load(open("evals/suites.json"))
 FIXED = {"gap-behavior-holdout-v2"}
 files = {f["path"]: f["frozen_sha256"] for f in suites["case_files"]
-         if f["kind"] == "behavior" and f["split"] == "holdout" and f["status"] == "canonical"
+         if f["kind"] == "behavior" and f["split"] == "holdout"
          and os.path.basename(f["path"])[:-6] in FIXED}
 target = {}
 for p in files:
     for line in open(p):
         if line.strip():
-            c = json.loads(line); target[c["id"]] = c["target_skill"]
+            c = json.loads(line)
+            if os.path.exists(f"skills/{c['target_skill']}/SKILL.md"):  # skip removed skills
+                target[c["id"]] = c["target_skill"]
 # Per (case files, condition): pool every run sharing the newest run's evaluated catalog,
 # model and grader; older pins, models and graders are superseded, never mixed in.
 groups = collections.defaultdict(list)

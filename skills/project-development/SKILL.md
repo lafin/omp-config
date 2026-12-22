@@ -277,7 +277,6 @@ This skill owns project-shape and pipeline decisions. Adjacent decisions are own
 - `tool-design`: the per-tool interface layer (descriptions, schemas, response formats, error messages, MCP namespacing, individual tool consolidation). If the question is "what should this specific tool look like" rather than "what should the pipeline look like," route there.
 - `multi-agent-patterns`: the single-versus-multi-agent decision and agent topology (supervisor vs swarm vs hierarchical, handoff protocols, context isolation across agents). This skill decides whether to build and what shape the pipeline takes; once a stage needs agents, route there.
 - `harness-engineering`: the autonomous control loop around the project (locked metrics, novelty gates, run state machine, human approval boundaries). If the question is "how do we make this run unattended for days," route there.
-- `context-fundamentals`: the conceptual frame for context constraints that inform prompt design at every stage.
 - `evaluation`: outcome measurement and quality gates for pipeline runs.
 - `context-compression`: when long-running pipeline stages produce trajectories that need summarization.
 

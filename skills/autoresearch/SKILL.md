@@ -11,8 +11,7 @@ description: >
   until the metric improves", "run a regression gate", or "/autoresearch".
   Not for a one-shot security review (security-review) or over-engineering
   review (leancode-review), designing evals or rubrics (evaluation), or
-  optimizing an agent's own harness or prompts (self-improvement-loops,
-  harness-engineering).
+  optimizing an agent's own harness or prompts (harness-engineering).
 license: MIT
 metadata:
   upstream: "uditgoenka/autoresearch"

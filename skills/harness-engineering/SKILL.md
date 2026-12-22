@@ -29,8 +29,6 @@ Do not activate this skill for adjacent work owned by other skills:
 - General quality gates, regression suites, or outcome metrics without autonomous control surfaces: `evaluation`.
 - Tool schemas, response formats, and recovery errors for harness tools: `tool-design`.
 - Project-level task-model fit, pipeline shape, and cost planning: `project-development`.
-- Remote sandbox, warm-pool, and hosted session infrastructure: `hosted-agents`.
-- Loops that rewrite their own harness, prompts, or scaffold and accept the changes they measure: `self-improvement-loops`.
 - Wording of the launch brief itself (success predicate, non-counting outcomes, effort floor, return condition): `long-horizon-prompting`.
 
 ## Core Concepts
@@ -229,7 +227,6 @@ This skill connects to:
 - multi-agent-patterns - Researcher, verifier, monitor, and writer agents need isolated contexts
 - tool-design - Harness tools must expose clear contracts and recovery errors
 - project-development - File-based pipelines and task-model fit analysis keep loops simple
-- hosted-agents - Background execution needs sandbox, snapshot, and approval boundaries
 
 ## References
 

@@ -25,7 +25,6 @@ Activate this skill when:
 - Analyzing context-related failures in agent behavior
 
 Do not activate this skill for adjacent work owned by other skills:
-- Explaining foundational context mechanics without an active failure: `context-fundamentals`.
 - Applying token-efficiency tactics after the failure pattern is known: `context-optimization`.
 - Designing a compression or handoff summary strategy: `context-compression`.
 - Persisting large outputs, logs, or scratch state outside the prompt: `filesystem-context`.
@@ -209,7 +208,6 @@ A caller-specified layout (named fields, one line per field, JSON) overrides any
 
 This skill owns diagnosis and mitigation of active context failures. Adjacent skills own the implementation tactics once the failure is identified:
 
-- `context-fundamentals`: conceptual explanation of attention and context windows before a failure exists.
 - `context-optimization`: masking, caching, partitioning, and other token-efficiency tactics after diagnosis.
 - `context-compression`: structured summaries and handoffs when accumulated context must be compacted.
 - `filesystem-context`: offloading raw outputs, logs, and scratch state so poisoned or bulky context can be inspected without staying in the prompt.
@@ -232,7 +230,6 @@ Runnable script:
 - **Failure:** The demo exits non-zero only on an uncaught Python error. Repair the reported import or input-type error; a risky or degraded report remains a successful process result.
 
 Related skills in this collection:
-- context-fundamentals - Read when: lacking foundational understanding of context windows, token budgets, or placement mechanics
 - context-optimization - Read when: degradation is diagnosed and specific mitigation techniques (compaction, compression, masking) are needed
 - evaluation - Read when: setting up production monitoring to detect degradation before it impacts users
 

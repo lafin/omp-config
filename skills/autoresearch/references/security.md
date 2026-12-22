@@ -23,7 +23,7 @@ If Scope is missing and there is no `--diff`, scan routes, handlers, jobs, CLIs,
 
 1. Apply `security-review` step 1 (map trust boundaries) to the whole scope. Record each entry point with the privileged operations it reaches, the caller's identity source, and the data the caller controls.
 2. Order the map: unauthenticated entry points first, then money and irreversible actions, then authorization on object or tenant IDs, then the rest.
-3. Agent prompt injection, tool authority, and sandbox boundaries are out of scope; list them in `boundaries.md` as routed to `hosted-agents`, `harness-engineering`, or `tool-design`.
+3. Agent prompt injection, tool authority, and sandbox boundaries are out of scope; list them in `boundaries.md` as routed to `harness-engineering` or `tool-design`.
 
 Create `autoresearch/security-<YYMMDD>-<HHMM>/`; write `boundaries.md` (the ordered map) and the active marker (contracts). TSV: `# metric_direction: higher_is_better`, then the common columns plus `timestamp`, `boundary`, `severity`, `file_line`, `exploit_path`. `metric` is the count of boundaries with a severity or `clean` row; `status` is the highest severity found at that boundary, `clean`, or `inconclusive`; `commit` is `-` (the audit does not commit).
 

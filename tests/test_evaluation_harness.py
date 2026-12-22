@@ -601,6 +601,27 @@ class EvaluationHarnessTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "incomplete terminal response metadata"):
                 GRADE.validate_artifact(path, path, case, manifest, 1)
 
+    def test_model_id_may_contain_slashes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "artifacts/routing-case/1.json"
+            case, _, manifest = captured_artifact(path)
+            text = path.read_text(encoding="utf-8")
+            for old, new in (
+                ('"model": "model"', '"model": "lane/model"'),
+                (r'\"model\": \"model\"', r'\"model\": \"lane/model\"'),
+                ("--model=provider/model", "--model=provider/lane/model"),
+            ):
+                self.assertIn(old, text)
+                text = text.replace(old, new)
+            path.write_text(text, encoding="utf-8")
+
+            manifest["model_requested"] = "provider/lane/model"
+            GRADE.validate_artifact(path, path, case, manifest, 1)
+
+            manifest["model_requested"] = "provider/other/model"
+            with self.assertRaises(ValueError):
+                GRADE.validate_artifact(path, path, case, manifest, 1)
+
     def test_missing_terminal_and_tool_violation_fail_grading(self) -> None:
         case = {
             "id": "tool-scope",

@@ -227,7 +227,6 @@ This skill owns the tool-interface layer. Adjacent decisions are owned elsewhere
 - `project-development`: shape of the project, choice of pipeline stages, task-model-fit, cost estimation at the project level. If the question is "what is the right pipeline architecture" rather than "what is the right tool API," route there.
 - `multi-agent-patterns`: deciding whether one agent with more tools is better than two agents with smaller tool catalogs. If the question is "should this split into sub-agents," route there.
 - `context-optimization`: trajectory-level token efficiency, observation masking, choosing response-format options across many tool calls. If the question is "how do we reduce token weight of accumulated tool outputs," route there.
-- `context-fundamentals`: the conceptual question of how tool definitions consume the attention budget. If the question is "why does adding tools degrade routing accuracy," start there.
 - `evaluation`: judging whether the tool set improved agent outcomes overall.
 
 ## References
@@ -247,7 +246,6 @@ Runnable script:
 - **Failure:** The demo exits non-zero only on an uncaught Python error. Library generation can raise `KeyError` when a specification or error-template context omits required fields; an unknown error type falls back to the `INVALID_INPUT` template. Supply the required schema fields and template placeholders before retrying. Heuristic criterion scores are report data and do not change the exit status.
 
 Related skills in this collection:
-- context-fundamentals - Tool context interactions
 - evaluation - Tool testing patterns
 
 External resources:

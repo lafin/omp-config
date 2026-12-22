@@ -3,21 +3,13 @@
     "sha256": "e6233df7efc63d9eefee2f1ca1f60e8d5b29e51b415252eec4430399c5a1e5d8",
     "routing_evidence": "evals/results/catalog-routing-home-v1"
   },
-  "ai-stage-gate": {
-    "sha256": "d15d0d66aeb2460f1d37038751f049bdee8136bfed37017bccdd6541a8c0064b",
-    "routing_evidence": "evals/results/catalog-routing-home-v1"
-  },
   "api-and-interface-design": {
     "sha256": "413dda57257aad6513d84be965576a5bdfc040d5c0cbc4b5f4b17beb3f27d47f",
     "routing_evidence": "evals/results/ecc-plan/v8/api-and-interface-design/hold-routing-treatment"
   },
   "autoresearch": {
-    "sha256": "c1b9b87fd579c6897dc8f4e76398450ffca1bb37195664ba641a91a53c78a604",
-    "routing_evidence": "evals/results/autoresearch-admission/hold-routing-treatment-s55"
-  },
-  "bdi-mental-states": {
-    "sha256": "85e28e0a497ea6ca28fbe59ad3f964bb322b131df2a63620adb2fa57aacb53f6",
-    "routing_evidence": "evals/results/catalog-routing-home-v1"
+    "sha256": "808eb3361f9ef0a4f479c74912070380bfd485dcdfcd5a2eecfe9d25c548db19",
+    "routing_evidence": "evals/results/skill-removal/dev-routing-treatment-s56-retry1"
   },
   "context-compression": {
     "sha256": "83608d7cd6469906b16d2b1ce6852153104e33fc17aa2bcb794437d0a42eb0d8",
@@ -25,10 +17,6 @@
   },
   "context-degradation": {
     "sha256": "ce2e7a8a276f60eb7419d309dcb924f42deeeb30f2c1f732c66dfd821c89da75",
-    "routing_evidence": "evals/results/catalog-routing-home-v1"
-  },
-  "context-fundamentals": {
-    "sha256": "efef9ea409e3a3f03f7df17c5064d4fe893f61581cfb248dc3637eafb32f5682",
     "routing_evidence": "evals/results/catalog-routing-home-v1"
   },
   "context-optimization": {
@@ -47,20 +35,8 @@
     "sha256": "8249ac9d4fc74f72a1d7779b3f12bf376e8fdd79634493693fd0cb87685be26f",
     "routing_evidence": "evals/results/catalog-routing-home-v1"
   },
-  "hosted-agents": {
-    "sha256": "00da760d05b0112564f8823479cc33a2b5774086d1be36fd620abb9d9df582c6",
-    "routing_evidence": "evals/results/catalog-routing-home-v1"
-  },
-  "latent-briefing": {
-    "sha256": "866ecb60b040cddec25c5a006d9bd5440105ae77fc27f9b5ef40163acb279ebd",
-    "routing_evidence": "evals/results/catalog-routing-home-v1"
-  },
   "leancode": {
     "sha256": "35e6fec97781d756f1c854cf04ef456df9c714748d64784263c10256f0ab8568",
-    "routing_evidence": "evals/results/catalog-routing-home-v1"
-  },
-  "leancode-debt": {
-    "sha256": "66d7070dc6b2190498ade087f6622170ff939eb1955c0158c43994e134c924b0",
     "routing_evidence": "evals/results/catalog-routing-home-v1"
   },
   "leancode-review": {
@@ -92,12 +68,8 @@
     "routing_evidence": "evals/results/catalog-routing-home-v1"
   },
   "security-review": {
-    "sha256": "3018fec216537d2c24028ca6fe4b90055cece95343668a54caefa6b0e9b821ca",
-    "routing_evidence": "evals/results/ecc-plan/v3/security-review/hold-routing-treatment"
-  },
-  "self-improvement-loops": {
-    "sha256": "05d946c8bc64c488bccb239c1bf7c7834ff39f8c42dc22e9937e4cf2de750835",
-    "routing_evidence": "evals/results/catalog-routing-home-v1"
+    "sha256": "ffeacc226e05565c2958955a2927d8043f5761b1631f4ca32417d9f49ec683b3",
+    "routing_evidence": "evals/results/skill-removal/dev-routing-treatment-s56-retry1"
   },
   "simplified-engineering-english": {
     "sha256": "65ae0b29d7230ba608b11602f8ae344e04b4ad92ed94f0c9c85df46da07d0a67",

@@ -385,7 +385,6 @@ A caller-specified layout (named fields, one line per field, JSON) overrides eve
 This skill owns judge design and bias mitigation. Adjacent skills own broader quality gates and infrastructure:
 
 - `evaluation`: general deterministic checks, regression suites, quality gates, and production monitoring.
-- `context-fundamentals`: context structure for judge prompts.
 - `tool-design`: schemas and error handling for evaluation tools.
 - `context-optimization`: token and latency efficiency for high-volume evals.
 - `harness-engineering`: locked evaluator surfaces and governance for autonomous loops.
