@@ -30,8 +30,8 @@ jobs:
           bun-version: "1.4.2"
       - name: Validate repository skills
         run: python3 scripts/validate_skills.py
-      - name: Validate evaluation suites
-        run: python3 evals/validate.py
+      - name: Validate evaluation cases
+        run: python3 evals/run.py --check
       - name: Run Python tests
         run: |
           python3 -m unittest discover -s tests

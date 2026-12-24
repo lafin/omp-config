@@ -1,0 +1,18 @@
+# Single-Script Skill Evals
+
+- **Status:** Accepted
+- **Date:** 2026-12-24
+- **Supersedes:** 0001, 0016, 0018, 0020, and the evaluation gates in the plans under `docs/`
+
+## Context
+
+The suite manifest, revision pins, holdout lifecycle, and admission gates needed about 5,000 lines of Python. Captures ran one at a time, validation took 24 s, and `evals/` held 601 MB. 2,535 of 3,289 cases were historical, and holdout suites had been revised up to v10, so they no longer were unseen data.
+
+## Decision
+
+`evals/run.py` replaces all of it: parallel paired runs, a local answer cache, and deterministic checks. Each skill keeps up to six behavior cases, chosen by the uplift recorded in earlier runs. Holdouts, pins, the description lock, repository fixtures, and stored results are removed.
+
+## Consequences
+
+- There is no unseen data. A skill can be overfitted to its cases; add cases from real failures.
+- Recorded results were deleted. Links to `evals/` files in earlier decisions, plans, and `backlog.md` resolve only in Git history before this change.

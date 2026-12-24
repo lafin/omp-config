@@ -1,262 +1,68 @@
-# Behavior, repository, and routing evaluation
+# Skill evaluation
 
-This evaluation uses OMP's real noninteractive adapter. `run.py` invokes `omp --mode=rpc`, sends JSONL requests on stdin, captures the complete JSONL event stream and stderr, and extracts the final assistant response, tool events, model, usage, and runtime fields. It does not call a model provider directly.
+`run.py` answers one question: does a skill make the model's answers better? It
+runs each case through `omp` with and without the skill, in parallel, and
+compares pass rates. Checks are deterministic; no judge model is involved.
+
+```sh
+python3 evals/run.py rust sqlite        # the skills you changed
+python3 evals/run.py rust --ref HEAD    # also compare with the committed version
+python3 evals/run.py                    # every skill
+python3 evals/run.py --check            # offline: validate the case files (CI runs this)
+```
+
+Useful flags: `--model`, `--thinking`, `--attempts` (default 3), `--jobs` (default 12).
+
+## Reading the output
+
+| Column | Meaning |
+| --- | --- |
+| `off` | pass rate without the skill |
+| `ref` | pass rate with `SKILL.md` as of `--ref` |
+| `on` | pass rate with the working-tree `SKILL.md` |
+| `route` | how often the model picks this skill from the full list of descriptions |
+
+A row is marked `WORSE` when `on` is below `off` or `ref` by more than two
+standard errors, or when fewer than half of the routing attempts are right.
+Smaller differences are noise at this sample size; raise `--attempts` to
+resolve them. A skill whose `off` equals its `on` adds nothing on these cases.
+
+Exit codes: 0 no regression, 1 regression or invalid cases, 2 some attempts
+failed to run (rerun the same command to retry only those).
+
+Every failed attempt prints the failed check names and a file in `evals/.cache`
+with the prompt and the full response. Read it before changing the skill: the
+check may be wrong.
+
+Answers are cached by model, thinking level, system prompt, prompt, skill text,
+and attempt number, so an edit to one skill reruns only that skill's `on`
+column, plus routing when a description changed. The cache is ignored by Git;
+delete `evals/.cache` to sample again, for example after a model update.
+
+Only `SKILL.md` is loaded, and tools are off. Changes to `references/` or
+`scripts/` are not measured.
 
 ## Cases
 
-- `cases/behavior.jsonl` contains eight development cases for `leancode` behavior.
-- `cases/repository-development.jsonl` contains seven editable repository cases.
-- `cases/repository-holdout.jsonl` contains three held-out repository cases. Do not use holdout results to tune a change.
-- `cases/routing-development.jsonl` and `cases/routing-holdout.jsonl` contain distinct cases for each confusable skill pair.
-- `cases/see-behavior-development.jsonl` and `cases/see-behavior-holdout.jsonl` contain the frozen SEE transformation corpus.
-- `cases/see-routing-development.jsonl` and `cases/see-routing-holdout.jsonl` distinguish SEE from adjacent writing, evaluation, design, implementation, and review skills.
+`cases/<skill>.jsonl`, one case per line, about six per skill:
 
-Every case names observable success, prohibited outcomes, and deterministic checks. Repository cases copy an immutable `fixtures/<fixture>/initial` tree into a temporary worktree and run the fixture's `verify.py` against the final tree. Behavior prompts request an explicit decision record because these cases measure change scope and verification choices without modifying this repository. Each routing case declares the confusable `available_skills` pair and the `evaluated_skills` whose content may differ between paired conditions.
-SEE behavior cases also contain a fixed `case_manifest`. It records the artifact family, selected profile, source facts, protected and quoted spans, conditions, values, obligation force, permitted rewrites, required structure, ambiguity traps, and prohibited inventions. The grader checks only protected spans, quotations, values, and obligation force byte-for-byte. Conditions and exceptions require semantic review unless a case declares a valid structural predicate. Case validation rejects a value that is both declared for exact preservation and contained in a rewrite span that a `not_contains` check prohibits. `see-rubric.json` defines the separate semantic and technical review dimensions and critical floors.
+- `prompt`, and `fields`: the answer must be exactly one `NAME: value` line per field;
+- `checks`: `{name, op, value}` plus an optional `field`; `op` is `contains`,
+  `not_contains`, `equals`, `regex`, or `not_regex`;
+- `good` and `bad`: one answer that must pass and one that must fail, so
+  `--check` catches a broken check without a model call.
 
-Known answers: `known-answers/<case-file>.jsonl` holds rows `{case_id, expect: pass|fail, response}` for behavior cases. `validate.py` grades each with `grade.py`'s own parser and checks; an `expect: pass` answer must clear every critical check and an `expect: fail` answer must miss at least one. Add one of each before freezing a new behavior file, so check bugs surface without a model run.
+`cases/_routing.jsonl` holds `{id, skill, prompt}`, up to two per skill.
 
-Development suites `devNN` (`cases/devNN-development.jsonl`, registered in `suites.json` with known answers) each target one skill decision. Tune a skill only on these; capture both conditions with the same model (`anthropic/claude-sonnet-5-5`) into `results/devNN/dev-<condition>-s55[-rN]`, then grade.
+Add a case when a skill fails in real use. Replace a case that passes without
+the skill rather than adding another beside it.
 
-### Offline benchmark (`autoresearch.sh`)
+## Leancode modes
 
-`bash autoresearch.sh` reads committed `grades.jsonl` only (no model calls). After both validators pass it prints `METRIC mean_skill_uplift_pp=…`: the mean over skills of treatment minus baseline critical pass rate on the frozen holdout files named in its `FIXED` set, plus one `SKILL` line per skill. Per case file and condition it pools every run that shares the newest run's evaluated catalog revision, model, and grader; older pins, models, and graders are never mixed in. To credit a skill edit: commit it, set the holdout files' `treatment_catalog_revision` in `suites.json` to that commit, capture treatment at least twice (`run.py --mode holdout`), grade, and rerun the script. Changing `FIXED` or a frozen holdout check changes the benchmark; add a versioned `*-vN` file instead of editing one.
-
-## Manifest lifecycle and selection
-
-`suites.json` is the complete case-file inventory. Each file records its
-`kind`, `split`, lifecycle `status`, suite, frozen content hash, comparison
-contract, and retained baseline and treatment catalog revisions where
-applicable. The statuses have these execution rules:
-
-| Status | Active coverage | Development | Guarded holdout | Independent holdout | Release |
-|---|---|---|---|---|---|
-| `proposal` | no | only `--proposal-baseline` | yes, after both revisions and the contract are frozen | no | no |
-| `canonical` | yes | normal `--suite` or `--cases` | yes | no | yes |
-| `independent-holdout` | no | no | no | yes | yes |
-| `release-only` | no | no | no | no | yes |
-| `historical` | no | only with an explicit retained catalog | only with `--allow-historical` | no | no |
-
-Only canonical rows count toward active coverage. A non-null
-`admission_candidate` names the one new root temporarily allowed to have
-canonical development coverage while its proposal holdout stays frozen. It is
-not a lifecycle status. Release selection is unavailable until the candidate
-is cleared and full canonical coverage exists.
-
-`unrecoverable_revisions` lists pinned commits that no longer exist locally or
-on the remote, each with a reason. Only `historical` entries and retirement
-source revisions may reference them; any other use fails validation. A listed
-commit that resolves again also fails, so restored pins must be removed from the
-list. `holdout_coverage_waivers` names enabled skills whose canonical holdout
-coverage was lost with those pins; the waiver suspends only the holdout coverage
-rule and fails as stale once canonical holdout routing coverage returns.
-Pins are full commits on `main`; history is linear, so point new pins at the
-latest catalog commit.
-
-Normal `--suite` and explicit `--cases` selection are development-only.
-`--mode holdout` is the only direct holdout path. It verifies the frozen case
-hash and comparison contract, resolves both full catalog commits into isolated
-roots, and evaluates only the root selected by `--condition`. Run it once per
-condition; `grade.py` pairs the two immutable condition directories.
-`independent-holdout` and `release` modes delegate every selected holdout to
-the same guard. They do not bypass it.
-
-## Capture real runs
-
-Use one exact model name and the contract's profile, config, tool list,
-thinking level, attempt count, system prompt hash, and timeout policy for both
-conditions. Use a dedicated authenticated profile with no configured MCP
-servers. The profile must register this repository's `skills/` directory under
-`skills.customDirectories`; immutable runs add a generated overlay that
-replaces it with the selected archived catalog. `--tools ''` disables built-in
-tools. Repository cases require an explicit editing-tool allowlist.
-
-Development remains compatible with explicit case paths:
+`mode_smoke.py` checks the `lite`, `full`, `ultra`, and `off` modes of the
+production hook through OMP RPC: persistence across reload, reset in a new
+process, and that reminders are only appended.
 
 ```sh
-MODEL='anthropic/claude-sonnet-5-5'
-PROFILE='skill-eval-isolated'
-python3 evals/run.py \
-  --cases evals/cases/routing-development.jsonl \
-  --condition baseline --model "$MODEL" --profile "$PROFILE" --attempts 3 \
-  --tools '' --output evals/results/change-id/development-baseline
-python3 evals/run.py \
-  --suite routing \
-  --condition treatment --model "$MODEL" --profile "$PROFILE" --attempts 3 \
-  --tools '' --output evals/results/change-id/development-treatment
+python3 evals/mode_smoke.py --model "$MODEL" --profile "$PROFILE" --output /tmp/mode-smoke.json
 ```
-
-Do not use development evidence as holdout evidence. Freeze the treatment
-catalog and comparison configuration, record both full revisions, then capture
-the two guarded sides:
-
-```sh
-python3 evals/run.py \
-  --suite routing --mode holdout --condition baseline \
-  --model "$MODEL" --profile "$PROFILE" --attempts 3 --tools '' \
-  --output evals/results/change-id/holdout-baseline
-python3 evals/run.py \
-  --suite routing --mode holdout --condition treatment \
-  --model "$MODEL" --profile "$PROFILE" --attempts 3 --tools '' \
-  --output evals/results/change-id/holdout-treatment
-```
-
-Independent and release selection use the same guarded executor:
-
-```sh
-python3 evals/run.py \
-  --suite see-behavior --mode independent-holdout --condition treatment \
-  --model "$MODEL" --profile "$PROFILE" --attempts 3 --tools '' \
-  --output evals/results/change-id/independent-treatment
-python3 evals/run.py \
-  --suite see-behavior --mode release --condition treatment \
-  --model "$MODEL" --profile "$PROFILE" --attempts 3 --tools '' \
-  --output evals/results/change-id/release-treatment
-```
-
-A proposal development baseline is available only through its frozen manifest
-entry and pre-treatment catalog:
-
-```sh
-python3 evals/run.py \
-  --proposal-baseline evals/cases/pilot-routing-development.jsonl \
-  --condition baseline --model "$MODEL" --profile "$PROFILE" --attempts 3 \
-  --tools '' --output evals/results/pilot/development-baseline
-```
-
-For forensic reproduction of historical development evidence, select the
-retained side explicitly. The runner fails if the pin cannot be resolved; it
-never falls back to the working tree.
-
-```sh
-python3 evals/run.py \
-  --cases evals/cases/retired-pilot-development.jsonl \
-  --allow-historical --historical-catalog baseline --condition baseline \
-  --model "$MODEL" --profile "$PROFILE" --attempts 3 --tools '' \
-  --output evals/results/forensics/retired-baseline
-```
-
-Keep the explicit case path, condition, output manifest, and archived catalog
-commit together when reproducing evidence. A changed frozen hash, contract
-hash, configuration, or catalog root is a new comparison, not a reproduction.
-
-For behavior cases, baseline disables skills. Treatment exposes only the
-canonical target and invokes `/skill:<target>` before the case prompt. Routing
-cases expose only their declared confusable candidates. Repository cases copy
-an immutable fixture into a temporary worktree. Config overlays passed with
-`--config` are included in preflight and each RPC command. Repository verifier
-processes default to 30 seconds; change this with `--verifier-timeout`.
-
-A run directory is immutable. Its `manifest.json` records the suite, mode,
-condition, suite-manifest and case hashes, case source revision, comparison
-contract hash, model, profile, tools, attempts, effective per-attempt and
-overall timeouts, redacted effective OMP configuration, and every evaluated or
-resolved catalog revision and root. `cases.jsonl` is the exact case snapshot.
-Each `artifacts/<case>/<attempt>.json` retains the prompt, sanitized command,
-raw output, parsed response, tool trace, model/provider, usage, timing, and
-errors. Repository artifacts also retain initial and final trees, their diff,
-and verifier evidence. After capture, `run.py` packs them into
-`artifacts.tar.zst` (Python 3.14+ `tarfile`). `grade.py` reads the unpacked
-tree, so unpack before grading or judging and remove the tree afterwards:
-`python3 -m tarfile -e <run>/artifacts.tar.zst <run>` … `rm -r <run>/artifacts`.
-
-Use a new output directory for every run and retain failed attempts. Raw
-artifacts are excluded from Git. Keep `artifacts.tar.zst` only while the active
-`grade.py` can re-grade the run ([retention](../docs/decisions/0020-raw-artifact-retention.md));
-for a published claim, upload complete condition directories to durable
-external storage. A published claim requires immutable artifact URI
-and hash, retention period, access policy, responsible owner, both condition
-directories, deterministic grades, judge evidence when used, and the gate
-report. Missing storage, human review, qualified technical attestation, or
-credentials are explicit blockers; never synthesize them. Baseline task or
-critical failures from completed captures remain comparison evidence, while
-infrastructure-failed or missing baseline attempts make the comparison
-inconclusive. Required treatment critical failures cannot be averaged away.
-
-The runner removes secret-named environment variables before starting OMP.
-Its temporary worktrees and archived catalog roots prevent repository writes
-and working-tree catalog fallback, but they are not operating-system
-sandboxes. An agent with `read` or `bash` may read outside its worktree. Run
-trusted cases only, or use an external sandbox with no host credentials.
-
-## Grade captured artifacts
-
-Grading makes no OMP or model call:
-
-```sh
-for run in \
-  evals/results/change-id/development-baseline \
-  evals/results/change-id/development-treatment \
-  evals/results/change-id/holdout-baseline \
-  evals/results/change-id/holdout-treatment
-do
-  python3 evals/grade.py run "$run"
-done
-```
-
-Each invocation writes `grades.jsonl` and `grade-summary.json`. A single-condition summary always sets `efficacy_claim` to `null`.
-
-## Optional blinded pairwise judgment
-
-Use a judge only for a case's `judge_criteria`, after both conditions have deterministic grades:
-
-```sh
-python3 evals/grade.py judge-payload \
-  --baseline evals/results/change-id/development-baseline \
-  --treatment evals/results/change-id/development-treatment \
-  --output evals/results/change-id/development-judge
-```
-
-`judge-payloads.jsonl` contains two payloads per judged artifact with opaque candidate IDs and swapped A/B order. `judge-key.json` is separate and must not be shown to the judge. There is no fake judge implementation. Use a different authenticated model family from the evaluated model when one is available. To acquire one real judgment with OMP, place the judge instruction plus one payload in `one-judge-payload.json`, then run:
-```sh
-omp -p --no-session --mode=json --no-extensions --no-skills --no-tools \
-  --model "$JUDGE_MODEL" @one-judge-payload.json
-```
-
-Record each real final answer as JSONL with `pair_id`, `winner` (`A`, `B`, or `tie`), `critical_issue`, and `rationale`, then score both orderings:
-
-```sh
-python3 evals/grade.py judge-score \
-  --key evals/results/change-id/development-judge/judge-key.json \
-  --results real-judge-results.jsonl \
-  --output evals/results/change-id/development-judge/judge-summary.json
-```
-
-Disagreement after order reversal is reported as `position-sensitive`. Judge evidence never replaces deterministic checks.
-
-## Merge gate
-
-```sh
-python3 evals/grade.py gate \
-  --development-baseline evals/results/change-id/development-baseline \
-  --development-treatment evals/results/change-id/development-treatment \
-  --holdout-baseline evals/results/change-id/holdout-baseline \
-  --holdout-treatment evals/results/change-id/holdout-treatment \
-  --routing-holdout-baseline evals/results/change-id/routing-holdout-baseline \
-  --routing-holdout-treatment evals/results/change-id/routing-holdout-treatment \
-  --output evals/results/change-id/merge-gate.json
-```
-For SEE behavior runs, add `--case-kind behavior`. This mode also requires every treatment behavior case to pass its deterministic checks.
-
-The gate fails on a critical regression, no deterministic improvement in development, loss of any baseline-passing repository holdout result, any failed routing holdout case, mismatched model/runtime/tool configuration, incomplete pairing, or an unexplained increase in tokens, tool events, or questions. Supply `--correctness-benefit 'observed benefit'` only when raw paired evidence supports the extra cost. Only a passing report contains an efficacy claim; every other report sets it to `null`.
-
-`--admission-path procedural-value` and `--admission-path critical-gain` replace the development and holdout criteria for behavior suites; see `docs/skill-set-improvement-plan.md` §12.5–§12.6.
-
-## Verify leancode modes
-
-`mode_smoke.py` drives the real OMP RPC adapter with the production hook. It
-checks `lite`, `full`, `ultra`, and `off`, in-process persistence, extension
-reload persistence, new-process reset to `full`, quoted-marker preservation,
-that no earlier hook reminder reaches the `context` event (recorded by
-`evals/leancode_context_probe.ts`), the requested model identity, and optional
-same-task behavior.
-The artifact binds the OMP executable, version, hook, smoke script, runner,
-config overlays, and redacted effective profile configuration:
-
-```sh
-python3 evals/mode_smoke.py \
-  --model "$MODEL" --profile "$PROFILE" --thinking medium \
-  --behavior-attempts 1 \
-  --output evals/results/change-id/mode-smoke.json
-```
-

@@ -81,7 +81,7 @@ each turn and cleared on exit. Requires `agtermctl` on `PATH`.
 python3 -m venv .venv && . .venv/bin/activate
 python -m pip install -r requirements-validation.txt -r requirements-examples.txt
 python3 scripts/validate_skills.py
-python3 evals/validate.py
+python3 evals/run.py --check
 python3 -m unittest discover -s tests
 python3 -m unittest discover -s skills/context-compression/tests
 python3 -m unittest discover -s skills/autoresearch/tests
@@ -89,12 +89,10 @@ bun test tests/leancode_hook.test.ts tests/autoresearch_hook.test.ts tests/dir_c
 ```
 
 The validators check skill metadata, provenance, links, license notices, Python
-dependencies, and evaluation-suite structure. The focused tests exercise
-validator defects, script contracts, stable example output, and the evaluation
-harness. See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution process,
+dependencies, and evaluation cases. The focused tests exercise validator defects,
+script contracts, stable example output, and the evaluation runner. See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution process,
 [Skill anatomy](docs/skill-anatomy.md) for the flexible content contract, and
-[evals/README.md](evals/README.md) for the OMP behavior and routing evaluation
-framework, artifact contract, and reproduction commands.
+[evals/README.md](evals/README.md) for measuring whether a skill helps.
 
 ## Leancode
 

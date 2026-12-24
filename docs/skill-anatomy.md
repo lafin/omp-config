@@ -76,6 +76,6 @@ Contributor review and live evaluation cover semantic properties:
 - adequacy of exit evidence;
 - semantic overlap with adjacent skills.
 
-A new or materially changed skill needs development and frozen-holdout behavior evidence. A description change needs routing evidence. Evaluator and rubric changes must be frozen separately before treatment. Holdout comparisons must use recorded immutable catalog revisions and identical execution settings.
+A new or changed skill needs a run of `evals/run.py` without a regression; see the [evaluation guide](../evals/README.md).
 
 Human review, qualified technical attestation, durable external evidence storage, and credentials remain external gates when required. Missing gates make a decision incomplete; source text or generated records cannot substitute for them.

@@ -8,9 +8,7 @@ from __future__ import annotations
 
 import argparse
 import ast
-import hashlib
 import importlib.metadata
-import json
 import pkgutil
 import re
 import sys
@@ -34,7 +32,6 @@ MAX_DESCRIPTION_LENGTH = 1_024
 MAX_SKILL_LINES = 500
 ALLOWED_FRONTMATTER_KEYS = frozenset({"name", "description", "license", "compatibility", "metadata", "allowed-tools"})
 DESCRIPTION_WARNING_LENGTH = 600
-DESCRIPTION_LOCK = Path("evals/description-lock.json")
 # Tools listed by `omp --help` (omp 18.8.7), plus `eval` (hosts the `browser` prelude; spawn-checked on omp 18.20.2).
 OMP_TOOLS = frozenset({"read", "bash", "edit", "write", "grep", "glob", "lsp", "eval", "python", "notebook", "browser", "computer", "task", "todo", "web_search", "ask"})
 # Agents bundled with omp (`omp agents unpack`, omp 18.8.7).
@@ -168,6 +165,8 @@ def validate_metadata(path: Path, root: Path, issues: list[Issue]) -> None:
             f"{len(description)} characters",
             f"Shorten description to at most {MAX_DESCRIPTION_LENGTH:,} characters.",
         )
+    elif len(description) > DESCRIPTION_WARNING_LENGTH:
+        add(issues, root, path, key_line(text, "description"), "description-length", f"{len(description)} characters", "Shorten it and rerun evals/run.py for the skill; keep routing exclusions.", warning=True)
     license_value = metadata.get("license")
     if not isinstance(license_value, str) or not license_value.strip():
         add(issues, root, path, key_line(text, "license"), "metadata-license", license_value, "Add a non-empty license field to the YAML frontmatter." )
@@ -409,61 +408,6 @@ def validate_python(root: Path, issues: list[Issue]) -> None:
                 add(issues, root, path, line, "python-dependency", module, f"Declare the distribution providing {module} in a root requirements file." )
 
 
-def normalized_description_hash(description: str) -> str:
-    return hashlib.sha256(" ".join(description.split()).encode()).hexdigest()
-
-
-def skill_description(path: Path, root: Path) -> str | None:
-    metadata, _ = parse_frontmatter(path, root, [])
-    description = metadata.get("description") if metadata else None
-    return description if isinstance(description, str) else None
-
-
-def validate_descriptions(root: Path, skill_files: list[Path], issues: list[Issue]) -> None:
-    lock_path = root / DESCRIPTION_LOCK
-    try:
-        lock = json.loads(lock_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        add(issues, root, lock_path, 1, "description-lock", error, "Create the lock with --update-description-lock <skill> --evidence <path>.")
-        return
-    for path in skill_files:
-        name = path.parent.name
-        description = skill_description(path, root)
-        if description is None:
-            continue
-        if len(description) > DESCRIPTION_WARNING_LENGTH:
-            add(issues, root, path, 3, "description-length", f"{len(description)} characters", "Shorten only through the description-density experiment; keep routing exclusions.", warning=True)
-        entry = lock.get(name)
-        if not isinstance(entry, dict):
-            add(issues, root, lock_path, 1, "description-lock", f"{name}: missing", f"Run routing evaluation, then --update-description-lock {name} --evidence <result-dir>.")
-            continue
-        if entry.get("sha256") != normalized_description_hash(description):
-            add(issues, root, path, 3, "description-lock", f"{name}: description changed", f"Run routing evaluation, then --update-description-lock {name} --evidence <result-dir>.")
-        evidence = entry.get("routing_evidence")
-        if not isinstance(evidence, str) or not (root / evidence).exists():
-            add(issues, root, lock_path, 1, "description-lock-evidence", f"{name}: {evidence}", "Point routing_evidence at an existing evals/results directory.")
-    for name in sorted(set(lock) - {path.parent.name for path in skill_files}):
-        add(issues, root, lock_path, 1, "description-lock", f"{name}: no active skill", "Remove the entry for a retired skill.")
-
-
-def update_description_lock(root: Path, name: str, evidence: str) -> int:
-    path = root / "skills" / name / "SKILL.md"
-    description = skill_description(path, root) if path.is_file() else None
-    if description is None:
-        print(f"{relative(path, root)}:1: [description-lock] observed='missing skill or description'; correction=Name an active skill.", file=sys.stderr)
-        return EXIT_USAGE
-    if not (root / evidence).exists():
-        print(f"{evidence}:1: [description-lock-evidence] observed='missing path'; correction=Pass an existing routing result directory.", file=sys.stderr)
-        return EXIT_USAGE
-    lock_path = root / DESCRIPTION_LOCK
-    lock = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.is_file() else {}
-    lock[name] = {"sha256": normalized_description_hash(description), "routing_evidence": evidence}
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    lock_path.write_text(json.dumps(dict(sorted(lock.items())), indent=2) + "\n", encoding="utf-8")
-    print(f"updated {relative(lock_path, root)}: {name}")
-    return EXIT_OK
-
-
 def validate_agents(root: Path, issues: list[Issue]) -> set[str]:
     names: set[str] = set()
     for path in sorted(root.glob("agents/*.md")):
@@ -509,7 +453,6 @@ def validate(root: Path) -> list[Issue]:
             add(issues, root, path, 1, "skill-directory-name", directory_name, "Rename the skill directory using lower-case kebab case." )
         validate_metadata(path, root, issues)
     validate_references(root, skill_files, skill_names, issues)
-    validate_descriptions(root, skill_files, issues)
     validate_commands(root, validate_agents(root, issues), issues)
     validate_python(root, issues)
     return sorted(set(issues))
@@ -518,16 +461,10 @@ def validate(root: Path) -> list[Issue]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help="repository root (default: parent of this script)")
-    parser.add_argument("--update-description-lock", metavar="SKILL", help="record the current description of SKILL with routing evidence")
-    parser.add_argument("--evidence", help="existing routing result path, relative to the root")
     args = parser.parse_args(argv)
     if not args.root.is_dir():
         print(f"{args.root}:1: [root] observed='missing directory'; correction=Pass --root with an existing repository directory.", file=sys.stderr)
         return EXIT_USAGE
-    if args.update_description_lock:
-        if not args.evidence:
-            parser.error("--update-description-lock requires --evidence")
-        return update_description_lock(args.root.resolve(), args.update_description_lock, args.evidence)
     issues = validate(args.root)
     for issue in issues:
         print(issue.render())

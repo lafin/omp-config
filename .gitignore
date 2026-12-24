@@ -7,11 +7,5 @@ __pycache__
 *.local
 *.local.*
 
-# Raw evaluation captures are retained locally or in external artifact storage.
-evals/results/**/artifacts/
-evals/results/**/artifacts.tar.zst
-# Raw judge payloads and large captures stay local; hashes in evals/results/external-artifacts.json.
-# Deterministic grades are tracked: autoresearch.sh and grade gates read them.
-evals/results/**/*.jsonl
-!evals/results/**/cases.jsonl
-!evals/results/**/grades.jsonl
+# Cached model answers from evals/run.py.
+/evals/.cache/

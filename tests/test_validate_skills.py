@@ -35,15 +35,6 @@ class ValidateSkillsTest(unittest.TestCase):
             "See [evidence](skill://alpha/references/evidence.md#supported-claim).\n",
             encoding="utf-8",
         )
-        (self.root / "evals" / "results" / "routing").mkdir(parents=True)
-        self.relock()
-
-    def relock(self, name: str = "alpha") -> None:
-        subprocess.run(
-            [sys.executable, str(VALIDATOR), "--root", str(self.root), "--update-description-lock", name, "--evidence", "evals/results/routing"],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
 
     def tearDown(self) -> None:
         self.temporary_directory.cleanup()
@@ -60,24 +51,10 @@ class ValidateSkillsTest(unittest.TestCase):
     def rewrite_skill(self, old: str, new: str) -> None:
         path = self.root / "skills" / "alpha" / "SKILL.md"
         path.write_text(path.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
-        self.relock()
 
     def write_agent(self, frontmatter: str) -> None:
         (self.root / "agents").mkdir(exist_ok=True)
         (self.root / "agents" / "helper.md").write_text(f"---\n{frontmatter}---\n\n# Helper\n", encoding="utf-8")
-
-    def test_rejects_description_change_without_lock_update(self) -> None:
-        path = self.root / "skills" / "alpha" / "SKILL.md"
-        path.write_text(path.read_text(encoding="utf-8").replace("Fixture skill.", "Changed skill."), encoding="utf-8")
-        result = self.run_validator()
-        self.assertEqual(1, result.returncode)
-        self.assertIn("[description-lock] observed='alpha: description changed'", result.stdout)
-
-    def test_rejects_lock_with_missing_evidence(self) -> None:
-        (self.root / "evals" / "results" / "routing").rmdir()
-        result = self.run_validator()
-        self.assertEqual(1, result.returncode)
-        self.assertIn("[description-lock-evidence]", result.stdout)
 
     def test_warns_for_description_over_600_characters(self) -> None:
         self.rewrite_skill("Fixture skill.", "x" * 601)
@@ -192,7 +169,6 @@ class ValidateSkillsTest(unittest.TestCase):
             ),
             encoding="utf-8",
         )
-        self.relock("beta")
         self.rewrite_skill(
             "# Alpha",
             "# Alpha\n\n"

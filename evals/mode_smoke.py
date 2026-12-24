@@ -4,13 +4,10 @@
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import os
 import queue
-import shutil
 import subprocess
-import sys
 import tempfile
 import threading
 import time
@@ -43,14 +40,22 @@ HISTORY_PROMPTS = [
 ]
 
 
-def load_capture_module():
-    spec = importlib.util.spec_from_file_location("leancode_eval_run", ROOT / "evals/run.py")
-    if spec is None or spec.loader is None:
-        raise RuntimeError("cannot load evals/run.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+def summarize_events(events: list[dict[str, Any]]) -> dict[str, Any]:
+    answers = [
+        event["message"]
+        for event in events
+        if event.get("type") == "message_end" and (event.get("message") or {}).get("role") == "assistant"
+    ]
+    final = answers[-1] if answers else {}
+    return {
+        "response": "".join(part["text"] for part in final.get("content", []) if part.get("type") == "text"),
+        "model_turns": [{"provider": answer.get("provider"), "model": answer.get("model")} for answer in answers],
+        "usage": [answer.get("usage") for answer in answers],
+        "tool_call_count": sum(event.get("type") == "tool_execution_start" for event in events),
+        "terminal_events": [
+            event for event in events if event.get("type") == "agent_end" and event.get("isTerminal") is not False
+        ],
+    }
 
 
 def rpc_command(args: argparse.Namespace) -> list[str]:
@@ -205,9 +210,7 @@ def rpc_lifecycle_capture(
     return code, "".join(stdout_lines), stderr, events, parse_errors, terminal_state
 
 
-def capture_process(
-    capture: Any, args: argparse.Namespace, messages: list[str], label: str
-) -> dict[str, Any]:
+def capture_process(args: argparse.Namespace, messages: list[str], label: str) -> dict[str, Any]:
     requests = [
         {"id": f"{label}-{index}", "type": "prompt", "message": message}
         for index, message in enumerate(messages, 1)
@@ -218,8 +221,8 @@ def capture_process(
             rpc_command(args),
             ROOT,
             requests,
-            capture.seconds(args.max_time) + 30,
-            {**capture.capture_environment(), "LEANCODE_CONTEXT_PROBE": str(probe_path)},
+            args.max_time + 30,
+            {**os.environ, "LEANCODE_CONTEXT_PROBE": str(probe_path)},
         )
         context_events = (
             [json.loads(line) for line in probe_path.read_text(encoding="utf-8").splitlines()]
@@ -249,7 +252,7 @@ def capture_process(
         "terminal_state": terminal,
         "ui": ui,
         "responses": responses,
-        "summary": capture.summarize_events(events),
+        "summary": summarize_events(events),
     }
 
 
@@ -315,7 +318,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--omp", default="omp")
     parser.add_argument("--thinking", default="off")
-    parser.add_argument("--max-time", default="3m")
+    parser.add_argument("--max-time", type=int, default=180, help="seconds per OMP process")
     parser.add_argument("--behavior-attempts", type=int, default=0)
     args = parser.parse_args()
     if args.output.exists():
@@ -329,25 +332,8 @@ def main() -> int:
     for path in args.config:
         if not path.is_file():
             parser.error(f"config file does not exist: {path}")
-    capture = load_capture_module()
-    preflight_args = argparse.Namespace(
-        omp=args.omp,
-        profile=args.profile,
-        config=args.config,
-        cwd=ROOT,
-    )
-    try:
-        profile_config = capture.effective_config(preflight_args)
-        executable = Path(os.path.realpath(shutil.which(args.omp) or args.omp))
-        version_code, omp_version, version_stderr = capture.run_text(
-            [str(executable), "--version"], ROOT
-        )
-        if version_code:
-            raise ValueError(f"cannot execute OMP: {version_stderr.strip()}")
-    except (OSError, ValueError, json.JSONDecodeError) as error:
-        parser.error(str(error))
+    omp_version = subprocess.run([args.omp, "--version"], capture_output=True, text=True, check=True).stdout.strip()
     lifecycle = capture_process(
-        capture,
         args,
         [
             "/leancode lite",
@@ -361,18 +347,16 @@ def main() -> int:
         "lifecycle",
     )
     restarted = capture_process(
-        capture,
         args,
         ["Reply exactly RESTART_DONE"],
         "restart",
     )
-    history = capture_process(capture, args, HISTORY_PROMPTS, "history")
+    history = capture_process(args, HISTORY_PROMPTS, "history")
     mode_behaviors: list[dict[str, Any]] = []
     for task_id, task in MODE_TASKS:
         for mode in MODES:
             for attempt in range(1, args.behavior_attempts + 1):
                 run = capture_process(
-                    capture,
                     args,
                     [f"/leancode {mode}", task],
                     f"mode-{task_id}-{mode}-{attempt}",
@@ -439,24 +423,7 @@ def main() -> int:
         "model": args.model,
         "profile": args.profile,
         "thinking": args.thinking,
-        "inputs": {
-            "omp_executable": {
-                "path": str(executable),
-                "sha256": capture.sha256_file(executable),
-            },
-            "omp_version": omp_version.strip(),
-            "hook": {
-                "path": str(ROOT / "hooks/pre/leancode.ts"),
-                "sha256": capture.sha256_file(ROOT / "hooks/pre/leancode.ts"),
-            },
-            "mode_smoke_sha256": capture.sha256_file(Path(__file__)),
-            "run_py_sha256": capture.sha256_file(ROOT / "evals/run.py"),
-            "config_files": [
-                {"path": str(path), "sha256": capture.sha256_file(path)}
-                for path in args.config
-            ],
-            "effective_omp_config": profile_config,
-        },
+        "omp_version": omp_version,
         "lifecycle_statuses": lifecycle_statuses,
         "lifecycle_notifications": lifecycle_notifications,
         "lifecycle_user_texts": lifecycle_user_texts,
@@ -475,7 +442,6 @@ def main() -> int:
                 "attempt": item["attempt"],
                 "response": item["run"]["summary"]["response"],
                 "usage": item["run"]["summary"]["usage"],
-                "runtime": item["run"]["summary"]["runtime"],
                 "tool_call_count": item["run"]["summary"]["tool_call_count"],
             }
             for item in mode_behaviors

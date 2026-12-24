@@ -79,11 +79,11 @@ Examples and templates must identify mocks, heuristics, replacement points, and 
 
 ## Evaluation process
 
-Deterministic checks run before model judges. Description changes require routing evaluation; `scripts/validate_skills.py` fails until `python3 scripts/validate_skills.py --update-description-lock <skill> --evidence <routing-result-dir>` records the new description in `evals/description-lock.json`. New or materially changed skills require development behavior cases and separately frozen holdout behavior cases. Use repository fixtures when the claimed result is a file or code change, and define observable success, prohibited outcomes, pressure conditions, and critical failures.
+Run `python3 evals/run.py <skill> --ref HEAD` after changing a `SKILL.md`. It compares the answers without the skill, with the committed version, and with your version, and checks that the description still routes. Fix or explain every `WORSE` row before review.
 
-Freeze evaluator or rubric changes in a separate pre-treatment change. Baseline and treatment comparisons must use the same model, profile, tools, attempt count, and effective timeouts. Use at least three attempts when output varies materially. Do not inspect or tune against holdout prompts; execute them only through the guarded holdout path against recorded immutable baseline and treatment revisions.
+A new skill needs a few behavior cases in `evals/cases/<skill>.jsonl` and up to two routing cases in `evals/cases/_routing.jsonl`; prefer cases taken from real failures. Read the failed answers before changing a skill or a check. See [the evaluation guide](evals/README.md).
 
-Follow [the evaluation guide](evals/README.md) for suite lifecycle, commands, result manifests, and release evidence. Preserve historical evidence when a case or skill is retired. Do not claim efficacy from source inspection, routing evidence alone, incomplete attempts, or unavailable artifacts.
+Do not claim efficacy from source inspection, routing results alone, or incomplete runs.
 
 ## Review gates
 
@@ -93,7 +93,7 @@ Before requesting review:
 
    ```sh
    python3 scripts/validate_skills.py
-   python3 evals/validate.py
+   python3 evals/run.py --check
    python3 -m unittest discover -s tests
    python3 -m unittest discover -s skills/context-compression/tests
    python3 -m unittest discover -s skills/autoresearch/tests
@@ -101,8 +101,8 @@ Before requesting review:
    ```
 
 2. Review the eight anatomy concepts and any script fields in [Skill anatomy](docs/skill-anatomy.md).
-3. Confirm that provenance, licenses, local references, README inventory, and evaluation manifests are complete.
-4. Confirm that every changed routing or behavior claim has the required development and frozen-holdout evidence.
+3. Confirm that provenance, licenses, local references, and README inventory are complete.
+4. Confirm that `evals/run.py` reports no regression for every changed skill.
 5. Record unresolved evidence as a blocker.
 
 Objective validation does not prove trigger quality, exclusion completeness, workflow correctness, semantic overlap, or exit-evidence adequacy. Those decisions require contributor review and, where applicable, live evaluation. Required human review, qualified technical attestation, durable external artifact storage, and credentials must be supplied by authorized people or systems; contributors must not synthesize them.
