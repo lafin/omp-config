@@ -26,7 +26,7 @@ Rules for applications that own a SQLite database file. API names are from `rusq
 
 ## Library and build
 
-- The linked SQLite MUST be 3.51.3 or later when WAL is used. Versions 3.7.0 to 3.51.2 have the WAL-reset bug: a commit on one connection during a checkpoint on another can lose committed pages and corrupt the file ([wal §11](https://www.sqlite.org/wal.html#the_wal_reset_bug)).
+- The linked SQLite MUST be 3.51.3 or later when WAL is used, or a patch release with the backported fix (3.50.7, 3.44.6). Other versions from 3.7.0 to 3.51.2 have the WAL-reset bug: a commit on one connection during a checkpoint on another can lose committed pages and corrupt the file ([wal §11](https://www.sqlite.org/wal.html#the_wal_reset_bug)).
 - With `rusqlite`, use the `bundled` feature so the crate version pins SQLite, and set `default-features = false`. Assert `rusqlite::version_number() >= 3_051_003` in a test: `LIBSQLITE3_SYS_USE_PKG_CONFIG` links the host's SQLite in spite of `bundled`.
 - Link exactly one copy of SQLite into a process. Two copies keep separate POSIX lock lists, and closing a file in one can drop the other's locks ([howtocorrupt §2.3](https://www.sqlite.org/howtocorrupt.html)). Check `cargo tree -i libsqlite3-sys` after adding a dependency.
 
