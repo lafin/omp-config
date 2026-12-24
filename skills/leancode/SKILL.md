@@ -55,6 +55,8 @@ until the user explicitly selects `lite`, `full`, or `ultra`.
 
 - Read the touched files and trace the actual flow before proposing a change.
   For a bug, inspect its callers and the root cause, not only the failing line.
+  When other callers hit the same fault, fix it once in the shared function; a
+  patch at the reported call site alone leaves the others broken.
 - Infer repository conventions from nearby code, tests, and configuration.
   Ask only when a choice changes correctness, security, user-visible behavior,
   or irreversible cost.
