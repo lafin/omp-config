@@ -1,7 +1,7 @@
 # Overlay: kessel-claude-work. Launch with: omp --profile work --config <omp-config>/presets/kessel-claude-work.yml
 # Requires a profile that loads the omp-config package via `extensions:` (deep-verifier, fixer, review-and-fix); `--config` alone cannot run this pipeline.
 # Requires the `kessel` provider in the profile's models.yml (kessel on pi3:8080, lane kessel-claude-work: claude-work -> claude-home -> claude api).
-# Same role layout as claude.yml, routed through kessel's claude-work lane.
+# Same role layout as kessel-claude-home.yml, routed through kessel's claude-work lane.
 # The lane ends in a metered API key: once both subscriptions are exhausted, requests bill instead of returning 429.
 # Restates every modelRoles key + agentModelOverrides to avoid profile leakage
 # (map layers merge key-wise; arrays replace).

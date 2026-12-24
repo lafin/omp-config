@@ -1,7 +1,13 @@
 # Overlay: kessel-claude-home. Launch with: omp --profile home --config <omp-config>/presets/kessel-claude-home.yml
 # Requires a profile that loads the omp-config package via `extensions:` (deep-verifier, fixer, review-and-fix); `--config` alone cannot run this pipeline.
 # Requires the `kessel` provider in the profile's models.yml (kessel on pi3:8080, lane kessel-claude-home: claude-home -> claude-work -> claude api).
-# Same role layout as claude.yml, routed through kessel's claude-home lane.
+# opus-5-6 = driver (expensive), sonnet-5-6 = strong worker, haiku-5-5 = cheap worker (no Haiku 5.6).
+# 5.6 (2026-12-21) costs the same as 5.5. Sonnet 5.6 at medium matched high on bug fixes with ~45% fewer output tokens, so task/fixer stay :medium.
+# Efforts (Anthropic effort guide, 2026-12-21): Opus/Sonnet 5.6 and Haiku 5.5 default to medium, and 5.6 levels are calibrated differently from 5.5.
+#   Opus driver/review roles stay :high (AA Index: medium 59, high 61, max 65; FrontierCode: medium 56 vs xhigh 57.6); slow is the only :max.
+#   Sonnet: :medium for task/fixer/advisor, :high for security-reviewer; never :max ("can use many more tokens for no gain").
+#   Haiku: :high for scout (at low it skips searches and checks in long agent prompts), :medium for smol, :low only for one-shot roles (tiny, commit, sonic).
+# Haiku bills 5x above 100K-token prompts ($0.50/$2.50) but stays 4x cheaper than Sonnet; Anthropic positions it for subagent/summarization work.
 # Requires the kessel `*-5-6` modelOverrides in models.yml until omp's catalog lists 5.6; without them discovery assumes 128K context, 33K output and no images.
 # The lane ends in a metered API key: once both subscriptions are exhausted, requests bill instead of returning 429.
 # Restates every modelRoles key + agentModelOverrides to avoid profile leakage

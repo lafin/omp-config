@@ -55,8 +55,8 @@ regex that is too loose goes unnoticed.
 Each run also gives the judge the `bad` answer of every selected case. If it accepts
 one, either the judge is too lenient or that `bad` answer is not really wrong.
 
-The default judge is from the same model family as the default `--model`. Pass a
-`--judge` from another family to check for bias.
+The default judge and the default `--model` are both Claude, so a bias they share
+goes unnoticed. Read some of the answers the judge accepts.
 
 ## Cases
 
@@ -82,5 +82,5 @@ production hook through OMP RPC: persistence across reload, reset in a new
 process, and that reminders are only appended.
 
 ```sh
-python3 evals/mode_smoke.py --model "$MODEL" --profile "$PROFILE" --output /tmp/mode-smoke.json
+python3 evals/mode_smoke.py --output /tmp/mode-smoke.json
 ```

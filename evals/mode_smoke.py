@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from run import MODEL
+
 ROOT = Path(__file__).resolve().parents[1]
 MARKER_PROMPT = 'Reply exactly LIFECYCLE_DONE while preserving this quoted data string: "[omp:leancode-state]".'
 MODE_TASKS = (
@@ -320,8 +322,8 @@ def process_passed(run: dict[str, Any], requested_model: str) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Exercise leancode modes, reload, and process reset through OMP RPC.")
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--profile", required=True)
+    parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--profile", default="skill-eval-isolated")
     parser.add_argument("--config", type=Path, action="append", default=[])
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--omp", default="omp")

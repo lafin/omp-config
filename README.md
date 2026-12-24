@@ -11,7 +11,7 @@ extension package; files here are the source of truth.
 | `commands/*.md` | Slash commands (`/review-and-fix`, `/autoresearch`) |
 | `hooks/pre/*.ts` | Hooks (`leancode`, `autoresearch`) |
 | `extensions/*.ts` | Extensions listed in `package.json#omp.extensions` (`dir-context`, `kessel-refusal`, `agterm-status`) |
-| `presets/*.yml` | `--config` overlays (`claude`, `kessel-codex-home`, `kessel-claude-home`, `kessel-claude-work`) |
+| `presets/*.yml` | `--config` overlays (`kessel-claude-home`, `kessel-claude-work`, `kessel-codex-home`) |
 
 ## OMP
 
@@ -40,7 +40,7 @@ skills:
 ```
 
 Presets overlay a package-loading profile:
-`omp --profile home --config /<path>/omp-config/presets/claude.yml`.
+`omp --profile home --config /<path>/omp-config/presets/kessel-claude-home.yml`.
 
 `hooks/pre/leancode.ts` keeps leancode active by appending its state to the
 session once per mode change, and again after a compaction or `/clear`. It registers
