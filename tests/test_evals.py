@@ -33,6 +33,25 @@ class EvalRunnerTests(unittest.TestCase):
                 finally:
                     self.cached = len(list(Path(directory).glob("*.json")))
 
+    def test_fields_may_span_lines_or_share_one(self) -> None:
+        for text in ("A: 1\nB: 2", "A: 1 B: 2", "\nA:\n1\n\nB: 2\n"):
+            self.assertEqual({"A": "1", "B": "2"}, run.parse_fields(text, ["A", "B"]))
+        for text in ("Sure!\nA: 1\nB: 2", "B: 2\nA: 1", "A: 1", "A: 1\nB:"):
+            self.assertIsNone(run.parse_fields(text, ["A", "B"]))
+
+    def test_judge_only_clears_regex_checks_it_can_quote(self) -> None:
+        case = {"prompt": "q", "good": "g", "checks": [
+            {"name": "idea", "op": "regex", "value": "x"}, {"name": "ban", "op": "not_regex", "value": "y"},
+        ]}
+        for reply, expected in (
+            ('{"1": "Two  WORDS"}', ["ban"]),
+            ('{"1": "invented"}', ["idea", "ban"]),
+            ('{"1": null, "2": "two words"}', ["idea", "ban"]),
+        ):
+            with mock.patch.object(run, "capture", return_value=(Path("unused"), reply)):
+                self.assertEqual(expected, run.judge("p/m", case, "has two words here", ["idea", "ban"]))
+        self.assertEqual(["response_format"], run.judge("p/m", case, "text", ["response_format"]))
+
     def test_caches_only_complete_answers_from_the_requested_model(self) -> None:
         good = {"role": "assistant", "provider": "p", "model": "m", "stopReason": "stop", "content": [{"type": "text", "text": "hi"}]}
         self.assertEqual("hi", self.capture(good))
