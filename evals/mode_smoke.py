@@ -66,7 +66,7 @@ def rpc_command(args: argparse.Namespace) -> list[str]:
         "--no-extensions",
         "--no-session",
         "--no-skills",
-        "--no-tools",
+        "--tools=read",
         f"--cwd={ROOT}",
         f"--profile={args.profile}",
         f"--model={args.model}",
@@ -281,15 +281,23 @@ def terminal_user_texts(run: dict[str, Any]) -> list[str]:
 
 def terminal_leancode_reminders(run: dict[str, Any]) -> list[str]:
     return [
-        part["text"]
+        text
         for event in run["summary"]["terminal_events"]
         for message in event.get("messages", [])
-        if message.get("role") == "user" and message.get("attribution") == "agent"
-        for part in message.get("content", [])
-        if part.get("type") == "text"
-        and isinstance(part.get("text"), str)
-        and "[omp:leancode-state]" in part["text"]
+        if message.get("customType") == "omp-config.leancode-state"
+        for text in (
+            [message["content"]]
+            if isinstance(message.get("content"), str)
+            else [part.get("text", "") for part in message.get("content", [])]
+        )
     ]
+
+
+def reminders_append_only(run: dict[str, Any]) -> bool:
+    indexes = [event["reminderIndexes"] for event in run["context_events"]]
+    return bool(indexes) and all(
+        current[: len(previous)] == previous for previous, current in zip(indexes, indexes[1:])
+    )
 
 
 def model_observed(run: dict[str, Any], requested: str) -> bool:
@@ -325,7 +333,7 @@ def main() -> int:
         parser.error("--output must not exist")
     if args.behavior_attempts < 0:
         parser.error("--behavior-attempts must be non-negative")
-    if args.model.count("/") != 1 or any(not part for part in args.model.split("/", 1)):
+    if "/" not in args.model or not all(args.model.split("/")):
         parser.error("--model must be an exact provider/model name")
 
     args.config = [path.resolve() for path in args.config]
@@ -385,11 +393,11 @@ def main() -> int:
         == ["leancode: off (use lite|full|ultra|off)"],
         "quoted_marker_preserved": MARKER_PROMPT in lifecycle_user_texts,
         "history_process_passed": process_passed(history, args.model),
-        "context_never_contains_prior_reminder": len(history["context_events"]) >= len(MODES)
-        and all(
-            not event["reminderIndexes"]
+        "one_reminder_per_mode_change": bool(history["context_events"])
+        and len(history["context_events"][-1]["reminderIndexes"]) == len(MODES),
+        "reminders_append_only": all(
+            reminders_append_only(run)
             for run in (lifecycle, restarted, history, *(item["run"] for item in mode_behaviors))
-            for event in run["context_events"]
         ),
     }
     if mode_behaviors:

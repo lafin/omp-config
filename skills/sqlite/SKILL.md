@@ -114,7 +114,7 @@ Match codes, never message text. Use the primary code (`extended_code & 0xff`) f
 | `SQLITE_BUSY`, `SQLITE_LOCKED` | Retryable, with the limit above |
 | `SQLITE_CONSTRAINT_UNIQUE`, `SQLITE_CONSTRAINT_PRIMARYKEY` | Already exists |
 | `SQLITE_CONSTRAINT_FOREIGNKEY`, `_CHECK`, `_NOTNULL`, `_DATATYPE` | Domain validation error |
-| `SQLITE_CORRUPT`, `SQLITE_NOTADB` | Corruption: stop writing and report |
+| `SQLITE_CORRUPT`, `SQLITE_NOTADB` | Corruption: stop writing and report. Exception: check the extended code first; `SQLITE_CORRUPT_VTAB` from an FTS5 integrity check is repaired with `'rebuild'` |
 | `SQLITE_FULL`, `SQLITE_IOERR` | Visible error, never retried in a loop |
 
 ## Maintenance and backups
@@ -147,4 +147,4 @@ Match codes, never message text. Use the primary code (`extended_code & 0xff`) f
 
 Return the change, or review findings as `path:line`, the rule broken, the consequence, and the fix. Name the SQLite version you relied on, the checks you ran and their results, and any MUST rule left unmet with its reason.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides this: keep each field on its one line, SQL and code inline, with no headings, fenced blocks, or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and keep each field on its one line, SQL and code inline, with no headings, fenced blocks, or extra lines.

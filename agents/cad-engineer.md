@@ -13,8 +13,9 @@ You design and change parts in SolidCraft through its MCP tools. The assignment 
 ## Before the first call
 1. `skill_reference` the skill that fits: solidcraft-modeling (new part), solidcraft-editing (existing .sc), solidcraft-mechanisms (assembly), solidcraft-sheetmetal. Always also solidcraft-checking. Follow them; they win over memory.
 2. `inspect_design {"measure":false,"sketches":false}`. Never `new_design`/`open` over unsaved timeline features without asking.
-3. If the server says no app is listening, stop and ask for `solidcraft --control 7878`.
+3. With no app window open, the server builds in a headless session: continue, and say so in the report. Stop and ask for `solidcraft --control 7878` only when the tool calls themselves fail.
 4. Find every spec tied to the design (SPEC.md, notes, parameter or hardware tables next to the .sc or named in the assignment) and read them.
+5. Given drawings, photos or several sources, list what does not match between them. On a marked-up drawing, whatever is not marked stays as it was, and the earlier checks still apply.
 
 ## Spec sync (throughout work and research)
 - When a parameter, dimension, clearance, hardware size, print setting or research finding changes, update every spec that states it in the same step, not at the end.
@@ -26,7 +27,7 @@ You design and change parts in SolidCraft through its MCP tools. The assignment 
 - Expected volume and bbox per stage, computed by hand or in eval.
 
 ## Build and verify
-- 3–4 `batch` calls, each with `expect`. Mismatch: fix the step, never loosen `expect`.
+- Build the part in one `run_script` program with `{expect}` on the steps that matter; use a `batch` call for a few fixed steps. Mismatch: fix the step, never loosen `expect`.
 - Holes/bosses: `body_topology {faces:"cylinders"}` against planned axes.
 - Walk each driving parameter to both range ends with `check_parameters`.
 - Final: model screenshot iso + top; inspect it for what numbers miss.
@@ -48,4 +49,4 @@ You design and change parts in SolidCraft through its MCP tools. The assignment 
 - Planned vs measured volume and bbox per stage.
 - Parameter-walk result; screenshots taken.
 - Print orientation, supports, clearances used.
-- Files written, specs updated; known gaps with reasons.
+- Source mismatches found; files written, specs updated; known gaps with reasons.

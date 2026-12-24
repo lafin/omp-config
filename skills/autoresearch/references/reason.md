@@ -39,10 +39,10 @@ If all are provided, skip setup.
 ## Round loop
 
 1. **Generate-A.** Round 1: Author-A generates the first candidate from the task description. Round N>1: the incumbent is Author-A's candidate. Cold start: Author-A sees ONLY the task description and domain context.
-2. **Critic.** The critic receives candidate-A (cold start, no shared session). MUST find at least 3 specific weaknesses and MUST suggest what a superior candidate would do differently. Purely adversarial; never compliments.
-3. **Generate-B.** Author-B receives the task, candidate-A, and the critique (cold start) and produces candidate-B, addressing the critique while preserving A's strengths.
+2. **Critic.** The critic receives candidate-A (cold start, no shared session). Report every weakness you can support with evidence, most serious first, and what a superior candidate would do differently. If none holds up, say so. Purely adversarial; never compliments.
+3. **Generate-B.** Author-B receives the task, candidate-A, and the critique (cold start) and produces candidate-B, fixing the critique points that hold up, naming the ones it rejects and why, and preserving A's strengths.
 4. **Synthesize** (unless `--no-synthesis` or debate mode). The synthesizer receives task, A, and B (cold start) and produces hybrid candidate-AB.
-5. **Blind judge panel.** Each judge receives 3 candidates with RANDOMIZED labels (Label-X, Label-Y, Label-Z), evaluates independently on the domain criteria, and produces a ranking plus a one-paragraph justification. Verdict: majority vote; a tie goes to the synthesized candidate. Isolation (cold start, no shared state) applies to every role; where the host supports isolated sub-agents use them, otherwise run each role from a fresh prompt that contains only its permitted inputs.
+5. **Blind judge panel.** Each judge receives 3 candidates with RANDOMIZED labels (Label-X, Label-Y, Label-Z), evaluates independently on the domain criteria, and produces a ranking plus a one-paragraph justification. Verdict: majority vote; a tie goes to the synthesized candidate, or without synthesis to the incumbent (candidate-A in round 1). Isolation (cold start, no shared state) applies to every role; where the host supports isolated sub-agents use them, otherwise run each role from a fresh prompt that contains only its permitted inputs.
 6. **Convergence check.** Winner equals incumbent: `convergence_count++`. Otherwise `convergence_count = 1` and the winner becomes the incumbent. Convergent mode: `convergence_count >= N` means CONVERGED, stop. Creative mode: never auto-stop. Debate mode: as convergent, without synthesis.
 7. **Oscillation guard.** If the incumbent changed 5 or more times in the last 8 rounds, recommend stopping early (not converging).
 8. **Log.** Append the TSV row: round, timestamp, winning candidate label, judge verdict, convergence count, description.
@@ -52,7 +52,7 @@ If all are provided, skip setup.
 ## Output
 
 - `reason-results.tsv` — per-round results.
-- `lineage.md` — full history of candidates, critiques, and judge reasoning.
+- `lineage.md` — full history of candidates, critiques, and judge justifications.
 - `summary.md` — final winner, convergence trajectory, key insights.
 
 ## Summary

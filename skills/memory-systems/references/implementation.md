@@ -341,11 +341,11 @@ class MemoryConsolidator:
         return [edges for edges in groups.values() if len(edges) > 1]
     
     def merge_fact_group(self, edges: List[Dict], as_of: datetime):
-        """Keep the most confident edge valid; close the validity of the rest."""
+        """Keep the most recent edge valid (confidence breaks ties); close the validity of the rest."""
         if len(edges) == 1:
             return
         
-        keeper = max(edges, key=lambda e: e.get("properties", {}).get("confidence", 0))
+        keeper = max(edges, key=lambda e: (e.get("valid_from") or "", e.get("properties", {}).get("confidence", 0)))
         
         for edge in edges:
             if edge["id"] != keeper["id"]:

@@ -111,7 +111,7 @@ Evaluate the following response against the criterion.
 4. Suggest one specific improvement
 
 ## Output Format
-Respond with structured JSON containing scores, justifications, and summary.
+Respond with structured JSON. For each criterion, emit evidence, then justification, then score. End with a summary.
 ```
 
 Require evidence before the score in scoring prompts so the judge must anchor its decision in observable output features before emitting a number. When criteria interact (for example, accuracy and completeness on the same claims), grade each criterion in a separate judge call so one verdict cannot anchor another. Treat UNKNOWN as a missing score, not as a low or passing score.
@@ -154,7 +154,7 @@ You are an expert evaluator comparing two AI responses.
 3. Determine overall winner with confidence level
 
 ## Output Format
-JSON with per-criterion comparison, overall winner, confidence (0-1), and reasoning.
+JSON with per-criterion comparison, a brief evidence-based justification, overall winner, and confidence (0-1).
 ```
 
 **Confidence Calibration** — Map confidence to position consistency. These rules are illustrative; calibrate confidence against human labels before using it to gate decisions:
@@ -231,7 +231,6 @@ Scale: 1-5
 ```json
 {
   "criterion": "Factual Accuracy",
-  "score": 5,
   "evidence": [
     "Correctly identifies axial tilt as primary cause",
     "Correctly explains differential sunlight by hemisphere",
@@ -240,6 +239,7 @@ Scale: 1-5
   "justification": "Response accurately explains the cause of seasons with correct
 scientific reasoning. Both the axial tilt and its effect on sunlight distribution
 are correctly described.",
+  "score": 5,
   "improvement": "Could add the specific tilt angle (23.5 degrees) for completeness."
 }
 ```
@@ -378,7 +378,7 @@ strictness: "balanced"
 
 8. **Uncontrolled length bias**: A judge may favor longer responses even when conciseness is preferred. Add explicit length-neutrality instructions and validate with length-controlled test pairs.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides every template and JSON shape here: put the answer inline in its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put the answer inline in its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
 
 ## Integration
 
@@ -410,7 +410,7 @@ Runnable script:
 External research:
 - [Eugene Yan: Evaluating the Effectiveness of LLM-Evaluators](https://eugeneyan.com/writing/llm-evaluators/) - Read when: surveying the state of the art in LLM evaluation
 - [Judging LLM-as-a-Judge (Zheng et al., 2023)](https://arxiv.org/abs/2306.05685) - Read when: understanding position bias and MT-Bench methodology
-- [G-Eval: NLG Evaluation using GPT-4 (Liu et al., 2023)](https://arxiv.org/abs/2303.16634) - Read when: implementing chain-of-thought evaluation scoring
+- [G-Eval: NLG Evaluation using GPT-4 (Liu et al., 2023)](https://arxiv.org/abs/2303.16634) - Read when: comparing form-based and probability-weighted evaluation scoring
 - [Large Language Models are not Fair Evaluators (Wang et al., 2023)](https://arxiv.org/abs/2305.17926) - Read when: diagnosing systematic bias in evaluation outputs
 
 ---

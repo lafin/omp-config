@@ -42,7 +42,7 @@ Subjective goals: suggest proxy metrics where possible, or recommend `skill://au
 1. Identify how to extract the metric as a number from a shell command.
 2. Propose the Verify command (for example `npm test -- --coverage | grep "All files" | awk '{print $10}'`).
 3. Safety screen with `screen-cmd` (contracts: Verify safety screen): `rm -rf`, fork bombs, `curl|sh`, credentials.
-4. Dry-run the command 3 times and confirm it outputs a valid number; report the spread as the noise and propose `Min-delta` at or above it.
+4. Dry-run the command once and confirm it outputs a valid number. Propose `Min-delta` only when the user has a smallest worthwhile gain; otherwise the loop sets it from its baseline noise.
 5. If the dry-run fails, adjust the command and retry.
 6. Name the known-bad change the loop will use to show that Verify or Guard rejects a regression (loop Baseline step 3), and, when the metric counts things found, the known positive it will plant.
 7. When a held-out confirmation set is needed, split it by group (fixture family, data source, date), not by single item, so related cases never sit on both sides, and leave out every group or case id already inspected (listed in `seen.txt`); `orchestrate.py split-check --seen seen.txt` must print `ok`. Give it a stable id for `holdout_spent` that `orchestrate.py spent autoresearch <id>` reports `ok` (no earlier run spent it).
@@ -76,7 +76,7 @@ Direction: {higher_is_better|lower_is_better}
 Verify: {derived command}
 Guard: {derived guard or omit}
 Iterations: {suggested count}
-Min-delta: {proposed value}
+Min-delta: {proposed value or omit}
 Cases: {path or omit}
 ```
 

@@ -129,11 +129,12 @@ Transform tasks into verifiable goals:
 - "Fix the bug" → "write a test that reproduces it, then make it pass"
 - "Refactor X" → "ensure tests pass before and after"
 
-For multi-step work, state a brief plan, each step paired with its check:
+For multi-step work, state a brief plan and the check that proves the result;
+add a per-step check only where a later step would hide the failure:
 
 ```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
+1. [Step]
+2. [Step]
 3. [Step] → verify: [check]
 ```
 
@@ -151,33 +152,39 @@ is not triviality: a one-line comprehension or formula is logic and keeps its
 check. "Give the patch" and ultra intensity cut code, not the check: the patch
 itself carries the assert.
 
+Run the checks for what you changed once, and again only after a failure or a
+further edit. Run a wider suite at most once, at the end. Check more deeply for
+migrations, security boundaries, and hard-to-reproduce bugs.
+
 ## Output
 
-Code first. Then at most three short lines: what was skipped, when to add it.
+Lead with the code or result. Then a brief closing note in full sentences that
+always states failed or unrun checks, assumptions, and open decisions, and for
+a bug fix the cause.
 The skipped line is required whenever you chose the smaller design (no
 interface, no second backend, no retry): name it and its trigger, even if the
 user said nobody needs it.
-No essays, no feature tours, no design notes. If the explanation is longer than
-the code, delete the explanation, every paragraph defending a simplification is
-complexity smuggled back in as prose. Explanation the user explicitly asked for
-(a report, a walkthrough, per-phase notes) is not debt, give it in full, the
-rule is only against unrequested prose.
+No essays, no feature tours, no design notes. Cut prose that only defends a
+simplification. Explanation the user explicitly asked for (a report, a
+walkthrough, per-phase notes) is not debt, give it in full, the rule is only
+against unrequested prose.
 
 Pattern: `[code] → skipped: [X], add when [Y].`
 
-A caller-specified layout (named fields, one line per field, JSON) overrides
-this pattern: keep each field on its one line, code inline in backticks, no
-fenced blocks or extra lines outside the named fields. The deliverable is the
-code itself, written out with `\n` for line breaks and every requested name as
-its own definition (`class Name:` … `def method_a(self):` … `def method_b(self):`),
+A caller-specified layout overrides this format; follow it exactly. When it
+asks for one line per field or newline-separated fields, start each field on its own line and keep each field on its
+one line, code inline in backticks, no fenced blocks or extra lines outside the
+named fields. When the request asks for code, the deliverable is the code
+itself, written out with `\n` for line breaks and every requested name as its
+own definition (`class Name:` … `def method_a(self):` … `def method_b(self):`),
 never a prose description of the code and never an alias such as `b = a`.
 
 ## Intensity
 
 | Level | What change |
 |-------|------------|
-| **lite** | Apply the four reflexes. Build exactly what was asked; name the leaner alternative in one line and let the user decide. Name it every time, even when the user says to build it as described: building it is the request, naming the alternative is the reflex. |
-| **full** | Apply the four reflexes. Prefer reuse, stdlib, and native features; use the shortest working diff and explanation; leave one runnable check. Default. |
+| **lite** | Apply the four reflexes. Build exactly what was asked; name the leaner alternative in one line and let the user decide. Name it once per decision, even when the user says to build it as described: building it is the request, naming the alternative is the reflex. Do not repeat it after the user declines. |
+| **full** | Apply the four reflexes. Prefer reuse, stdlib, and native features; use the shortest working diff; for non-trivial logic, leave one small runnable check. Default. |
 | **ultra** | Apply the four reflexes as a YAGNI extremist: delete before adding, ship the smallest working solution, and challenge excess requirements. |
 
 Example: "Add a cache for this tax-rate lookup" (pure function of a small, fixed set of region codes).
@@ -206,7 +213,7 @@ reflex, not a ceremony.
 
 ## Boundaries
 
-Leancode governs what you build, not how you talk. When it is off, it does not
-influence the task.
+Leancode governs what you build and keeps unrequested prose short. When it is
+off, it does not influence the task.
 
 The shortest path to done that stays done is the right path.

@@ -149,8 +149,8 @@ Be objective and consistent. Focus on what is present in the response, not what 
   "criterionResults": [
     {
       "criterionId": "accuracy_factual",
-      "score": 5,
-      "reasoning": "Response correctly identifies the 401 error, specific endpoint, and root cause."
+      "reasoning": "Response correctly identifies the 401 error, specific endpoint, and root cause.",
+      "score": 5
     }
   ],
   "aggregateScore": 4.8,
@@ -187,3 +187,6 @@ Generate probes at each compression point based on truncated history:
 
 The judge should not know which compression method produced the response being evaluated. This prevents bias toward known methods.
 
+## Summarizer Output Budget
+
+Anthropic's [Claude Opus 5.6 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6#compaction-summaries) (checked 2026-12-24): for compaction, set `max_tokens` to at least 16,000, and to at least 64,000 with streaming at `xhigh` or `max` effort. In Anthropic's testing, a 4,096 limit often returned no summary for a long conversation.

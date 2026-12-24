@@ -21,7 +21,9 @@ function loadHook(extension = leancode) {
   };
   // The test double intentionally implements only the two registration methods used by this hook.
   const api = apiShape as unknown as Parameters<typeof leancode>[0];
+  const branch: Array<Record<string, unknown>> = [];
   const context = {
+    sessionManager: { getBranch: () => branch },
     ui: {
       setStatus(key: string, value: string | undefined) {
         statuses.push([key, value]);
@@ -47,26 +49,21 @@ function loadHook(extension = leancode) {
       if (!command) throw new Error("Missing leancode command");
       return command(mode, context);
     },
-    apply: async (messages: unknown[] = []) => {
-      const result = await callback("context")({ messages }, context);
-      if (!result || typeof result !== "object" || !("messages" in result) || !Array.isArray(result.messages)) {
-        throw new Error("Context handler did not return messages");
-      }
-      return { messages: result.messages };
+    branch,
+    compact: () => callback("session_compact")({}, context),
+    toolResult: () => callback("tool_result")({}, context),
+    // Starts a prompt and persists the returned message, as OMP does.
+    prompt: async (): Promise<string | undefined> => {
+      const result = (await callback("before_agent_start")({}, context)) as
+        | { message: { customType: string; content: string; attribution: string } }
+        | undefined;
+      if (!result) return undefined;
+      expect(result.message.attribution).toBe("agent");
+      expect(result.message.content).toContain(MARKER);
+      branch.push({ type: "custom_message", ...result.message });
+      return result.message.content;
     },
   };
-}
-
-function markedTexts(messages: unknown[]): string[] {
-  return messages.flatMap(message => {
-    if (!message || typeof message !== "object" || !("role" in message) || message.role !== "user") return [];
-    if (!("content" in message) || !Array.isArray(message.content)) return [];
-    return message.content.flatMap(part => {
-      if (!part || typeof part !== "object" || !("type" in part) || part.type !== "text") return [];
-      if (!("text" in part) || typeof part.text !== "string" || !part.text.includes(MARKER)) return [];
-      return [part.text];
-    });
-  });
 }
 
 describe("leancode hook state", () => {
@@ -85,24 +82,25 @@ describe("leancode hook state", () => {
     expect(leancodeReminder("off")).not.toContain("report or format wins");
   });
 
-  test("all modes update context, status, and notification", async () => {
+  test("active reminders keep the safety limits and require failed checks to be reported", () => {
+    for (const mode of ["lite", "full", "ultra"] as const) {
+      expect(leancodeReminder(mode)).toContain("Never cut trust-boundary validation");
+      expect(leancodeReminder(mode)).toContain("failed or unrun checks");
+    }
+  });
+
+  test("a mode is announced once, and each change appends one reminder", async () => {
     const hook = loadHook();
     await hook.start();
-    expect(hook.statuses).toEqual([["leancode", "lean:full"]]);
-
-    let result = await hook.apply([]);
-    expect(markedTexts(result.messages)).toHaveLength(1);
-    expect(markedTexts(result.messages)[0]).toContain("ACTIVE at full");
-    const injected = result.messages.at(-1);
-    expect(injected && typeof injected === "object" && "attribution" in injected && injected.attribution).toBe("agent");
+    expect(await hook.prompt()).toContain("ACTIVE at full");
+    expect(await hook.prompt()).toBeUndefined();
 
     for (const mode of ["lite", "ultra", "off", "full"] as const) {
       await hook.setMode(mode);
-      result = await hook.apply([]);
-      const reminders = markedTexts(result.messages);
-      expect(reminders).toHaveLength(1);
-      expect(reminders[0]).toContain(mode === "off" ? "Leancode is OFF" : `ACTIVE at ${mode}`);
+      expect(await hook.prompt()).toContain(mode === "off" ? "Leancode is OFF" : `ACTIVE at ${mode}`);
+      expect(await hook.prompt()).toBeUndefined();
     }
+    expect(hook.branch).toHaveLength(5);
 
     expect(hook.statuses).toEqual([
       ["leancode", "lean:full"],
@@ -119,15 +117,38 @@ describe("leancode hook state", () => {
     ]);
   });
 
+  test("compaction and /clear make the next prompt announce the mode again", async () => {
+    const hook = loadHook();
+    for (const type of ["compaction", "reset_boundary"]) {
+      await hook.prompt();
+      hook.branch.push({ type });
+      expect(await hook.prompt()).toContain("ACTIVE at full");
+    }
+  });
+
+  test("a compaction or mode change during a run is delivered with one tool result", async () => {
+    const hook = loadHook();
+    await hook.prompt();
+    expect(await hook.toolResult()).toBeUndefined();
+    await hook.compact();
+    expect(await hook.toolResult()).toEqual({ additionalContext: leancodeReminder("full") });
+    expect(await hook.toolResult()).toBeUndefined();
+    await hook.setMode("lite");
+    expect(await hook.toolResult()).toEqual({ additionalContext: leancodeReminder("lite") });
+    // Back to the mode in the last appended reminder: the model still last heard "lite".
+    await hook.setMode("full");
+    expect(await hook.prompt()).toContain("ACTIVE at full");
+  });
+
   test("invalid input reports the current mode without changing it", async () => {
     const hook = loadHook();
     await hook.start();
     await hook.setMode("constructor");
-    const result = await hook.apply([]);
+    const reminder = await hook.prompt();
 
     expect(hook.statuses).toEqual([["leancode", "lean:full"]]);
     expect(hook.notifications).toEqual([["leancode: full (use lite|full|ultra|off)", "info"]]);
-    expect(markedTexts(result.messages)[0]).toContain("ACTIVE at full");
+    expect(reminder).toContain("ACTIVE at full");
   });
 
   test("mode persists across in-process hook instances", async () => {
@@ -138,21 +159,21 @@ describe("leancode hook state", () => {
     await nextSession.start();
 
     expect(nextSession.statuses).toEqual([["leancode", "lean:off"]]);
-    expect(markedTexts((await nextSession.apply([])).messages)[0]).toContain("Leancode is OFF");
+    expect(await nextSession.prompt()).toContain("Leancode is OFF");
     await firstSession.setMode("full");
   });
 
   test("a fresh process defaults to full", async () => {
     const firstProcess = loadHook();
     await firstProcess.setMode("off");
-    expect(markedTexts((await firstProcess.apply([])).messages)[0]).toContain("Leancode is OFF");
+    expect(await firstProcess.prompt()).toContain("Leancode is OFF");
 
     // A distinct module instance has the same clean state as a restarted process.
     const restartedModule = await import("../hooks/pre/leancode.ts?restart-default");
     const restartedProcess = loadHook(restartedModule.default);
     await restartedProcess.start();
     expect(restartedProcess.statuses).toEqual([["leancode", "lean:full"]]);
-    expect(markedTexts((await restartedProcess.apply([])).messages)[0]).toContain("ACTIVE at full");
+    expect(await restartedProcess.prompt()).toContain("ACTIVE at full");
     await firstProcess.setMode("full");
   });
 });

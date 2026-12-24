@@ -58,7 +58,7 @@ Make locked surfaces mechanical, not just stated in the prompt ([Anthropic, Nov 
 
 - **Pass-flag feature list**: a structured file of required features where the agent may only flip each `passes` field; removing or editing entries is forbidden.
 - **`init.sh` smoke test**: one script that starts the environment and runs a basic end-to-end check at the start of every session, before new work.
-- **Initializer/coder split** (required whenever work spans sessions; name it in any multi-session design): a first-session initializer prompt builds the feature list, progress file, `init.sh`, and git baseline; every later session runs an incremental coder prompt that picks one unfinished item.
+- **Initializer/coder split** (use when a feature list will take several sessions to finish, and name both roles in the design; a small task that only needs to resume can use a progress file alone): a first-session initializer prompt builds the feature list, progress file, `init.sh`, and git baseline; every later session runs an incremental coder prompt that picks one unfinished item.
 - **Remediating linters**: custom lints and structural tests whose error messages state the fix, so a violation injects the repair instruction into the agent's context.
 
 ### Durable State
@@ -202,7 +202,7 @@ An agent prepares a branch and PR body after passing source, skill, and structur
 7. Prefer simplification when quality is equal.
 8. Separate PR preparation from merge authority.
 9. Revalidate harness changes with old and new evaluators.
-10. Treat stopped autonomous loops as harness failures, not agent personality quirks. Prompt text alone did not keep agents running; re-arm the loop from outside the agent (scheduler, wakeup, or supervisor) and let a read-only monitor flag idle time.
+10. Define the loop's stop condition before launch: target met, budget spent, or <N> rounds without improvement. Treat a loop that stops before that condition as a harness failure, not an agent personality quirk, and re-arm it from outside the agent (scheduler, wakeup, or supervisor); do not re-arm after it. Prompt text alone did not keep agents running. Let a read-only monitor flag idle time.
 
 ## Gotchas
 
@@ -215,7 +215,7 @@ An agent prepares a branch and PR body after passing source, skill, and structur
 7. **Human approval ambiguity**: "Prepare a PR" is not "merge a PR." Make approval boundaries explicit in the harness.
 8. **Volatile source drift**: Fast-moving lab claims age quickly. Put dated evidence in references and schedule revalidation.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides any list shape: put surfaces, gates, and evidence inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put surfaces, gates, and evidence inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
 
 ## Integration
 

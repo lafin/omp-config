@@ -1,5 +1,5 @@
 // Status: Reusable. mode_smoke.py loads this with the leancode hook to record what each
-// `context` event receives, so the smoke can assert that no earlier reminder persists.
+// `context` event receives, so the smoke can assert that reminders are only appended.
 import { appendFileSync } from "node:fs";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 

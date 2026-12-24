@@ -280,7 +280,7 @@ def truncate_context_for_recovery(context, preserved_elements, target_size):
     2. Preserve recent conversation turns
     3. Preserve critical retrieved documents
     4. Summarize older content if needed
-    5. Truncate from middle if still over target
+    5. If still over target, drop the oldest turns and start a new context from the result
     """
     truncated = []
     

@@ -69,7 +69,8 @@ Route elsewhere:
 7. **Fix with the platform's safe primitive**: parameterized queries, argument
    arrays instead of shell strings, allowlists, framework authorization hooks,
    safe serializers, existing rate limiters. Add a regression check that fails
-   on the exploit input.
+   on the exploit input. If the request is only to review, describe the fix and
+   the regression check in the finding and do not edit files.
 
 Load [the checklist](references/checklist.md) for per-area checks and safe
 patterns. Load [cloud and infrastructure checks](references/cloud-infrastructure.md)
@@ -86,7 +87,9 @@ buckets, or backups.
 - `MEDIUM`: needs a real precondition (an elevated role, a specific
   non-default configuration, or a victim action), or the impact is bounded
   (availability, rate abuse, information about the caller's own data).
-- `LOW`: hardening with no demonstrated exploit path.
+- `LOW`: hardening with no demonstrated exploit path. It is not a finding: list
+  it separately, and only when the caller asks for hardening advice or a LOW
+  tier.
 
 ## Failure Modes
 
@@ -109,7 +112,7 @@ Per finding: `SEVERITY`, location, input, exploit path, impact, why guards
 fail, fix, regression check. When nothing in scope is exploitable, say so and
 list the boundaries checked. An empty finding list is a valid result.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides
-this per-finding shape: put each finding inline in its named field on one line,
+A caller-specified layout overrides this format; follow it exactly. When it asks
+for one line per field or newline-separated fields, start each field on its own line and put each finding inline in its named field on one line,
 separated by `; ` or `(1) ... (2) ...`, with no headings, bullets, bold labels,
 fenced blocks, or extra lines.

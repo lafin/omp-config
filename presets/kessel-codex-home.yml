@@ -13,6 +13,7 @@ enabledModels:
   - kessel/kessel-codex-home/gpt-6.1-sol
   - kessel/kessel-codex-home/gpt-6-luna
 modelRoles:
+  cad: kessel/kessel-codex-home/gpt-6.1-sol:high
   default: kessel/kessel-codex-home/gpt-6.1-sol:high
   slow: kessel/kessel-codex-home/gpt-6.1-sol:max
   plan: kessel/kessel-codex-home/gpt-6.1-sol:high

@@ -39,7 +39,7 @@ Keep one writer per artifact. Parallel agents read and report; one owner writes 
 Choose a pattern based on coordination needs, not organizational metaphor. Start with the simplest that fits ([Anthropic, 2026](https://claude.com/resources/articles/multi-agent-coordination-patterns)):
 
 - **Supervisor/orchestrator** — Default starting pattern. A single coordinator delegates bounded subtasks to subagents and synthesizes results. Use when decomposition is clear and subtasks have little interdependence.
-- **Generator-verifier** — A generator produces output; a verifier checks it against explicit criteria and accepts it or returns feedback. Use when output quality is critical and criteria can be stated. Cap iterations and define a fallback; a verifier without criteria rubber-stamps.
+- **Generator-verifier** — A generator produces output; a verifier checks it against explicit criteria and accepts it or returns feedback that cites the failed criterion and evidence. The generator checks each objection, fixes the valid ones, and answers the others with evidence; the lead decides what remains open. Use when output quality is critical and criteria can be stated. Cap iterations (two rounds unless measurement supports more) and define a fallback; a verifier without criteria rubber-stamps.
 - **Hierarchical** — Use for large-scale projects with layered abstraction (strategy, planning, execution). Each layer operates at a different level of detail with its own context structure.
 - **Peer-to-peer/swarm** — Specialist choice, not a default. Agents hand control to each other directly. Use only when agents must converse with the user across states and a measured comparison favors it over a supervisor.
 
@@ -220,7 +220,7 @@ def handle_customer_request(request):
 3. Implement explicit handoff protocols with state passing
 4. Use independent samples plus a weighted vote as the consensus baseline; add debate only when it beats the vote on measurement
 5. Monitor for supervisor bottlenecks and implement checkpointing
-6. Validate outputs before passing between agents
+6. Validate each output once before handoff, and pass the evidence with it
 7. Set time-to-live limits to prevent infinite loops
 8. Test failure scenarios explicitly: inject a named fault (a worker timeout, malformed JSON, a dropped or misrouted handoff, a known-wrong output) and state the signal that must detect it
 
@@ -230,12 +230,12 @@ def handle_customer_request(request):
 2. **Token cost underestimation** — Anthropic reported about 15 times the token usage of ordinary chat for its multi-agent research system. Use this only as a workload-specific planning signal, and measure coordination overhead, retries, and consensus rounds directly. See the [dated Anthropic evidence](skill://multi-agent-patterns/references/multi-agent-research-evidence.md#evidence-anthropic-multi-agent-research-june-2025).
 3. **Sycophantic consensus** — Agents that see each other's answers converge on agreeable answers, not correct ones, and extra discussion rounds lower accuracy. Collect independent answers before any exchange, vote on them, cap debate rounds, and require agents to state disagreements before convergence is allowed.
 4. **Agent sprawl** — Adding agents can produce diminishing returns while increasing coordination overhead. Dense peer-to-peer topologies add pairwise communication channels. Start with the minimum viable number of agents and add one only when a clear context-isolation benefit exists.
-5. **Telephone game in message-passing** — Information degrades through repeated summarization as it passes between agents. Each agent paraphrases and loses nuance. Use filesystem coordination instead of message-passing for state that multiple agents need to access faithfully.
-6. **Error propagation cascades** — One agent's hallucination becomes another agent's "fact." Downstream agents have no way to distinguish upstream hallucinations from genuine information. Add validation checkpoints between agents and never trust upstream output without verification.
+5. **Telephone game in message-passing** — Information degrades through repeated summarization as it passes between agents. Each agent paraphrases and loses nuance. Use filesystem coordination instead of message-passing for state that multiple agents need to access faithfully. Put rules that bind every agent (scope, approval limits, acceptance criteria) in each agent's system prompt or in a file each agent is told to read; do not rely on the coordinator to relay them.
+6. **Error propagation cascades** — One agent's hallucination becomes another agent's "fact." Downstream agents have no way to distinguish upstream hallucinations from genuine information. Check each output once, at the stage that can introduce the error, and pass the evidence with it. Downstream agents recheck only claims that arrive without evidence or conflict with what they observe.
 7. **Over-decomposition** — Splitting tasks too finely can create more handoff work than task work. Decompose only when subtasks genuinely benefit from separate contexts.
 8. **Missing shared state** — Agents operating without a shared filesystem or state store duplicate work, produce inconsistent outputs, and lose track of what has already been accomplished. Establish shared persistent storage before building multi-agent workflows.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides any list shape: put the topology inline in its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put the topology inline in its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
 
 ## Integration
 

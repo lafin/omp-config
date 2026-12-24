@@ -59,7 +59,7 @@ Agent outputs vary between runs, so one run per task does not measure reliabilit
 - Report pass@1 (per-trial success rate) for capability. Report pass^k (all k trials succeed) when users expect the same result every time. A 0.75 per-trial success rate gives about 42% pass^k at k=3.
 - Keep two suites. A capability suite starts at a low pass rate and measures progress. A regression suite should pass at nearly 100% and blocks changes that break existing behavior. Move saturated capability tasks into the regression suite.
 - Write a reference solution for each task that passes every grader. It proves that the task is solvable and that the graders are configured correctly.
-- Read transcripts of failed and passed trials before trusting a score. A failure must show what the agent did wrong, not a grader that rejected a valid solution.
+- Before trusting a score, read the transcripts of failed trials, grouped by failure type when there are many, and a small sample of passed trials. A failure must show what the agent did wrong, not a grader that rejected a valid solution.
 - Treat 0% pass@100 as a broken task or grader until a transcript shows otherwise: say "broken", fix the task or grader first, and do not report it as an agent capability result.
 
 ### Evaluation Challenges
@@ -96,7 +96,7 @@ Map dimension assessments to numeric scores when downstream comparison requires 
 
 **Use LLM-as-Judge for Scale**
 
-Build LLM-based evaluation prompts that include: clear task description, the agent output under test, ground truth when available, an evaluation scale with explicit level descriptions, and a request for structured judgment with reasoning. LLM judges provide consistent, scalable evaluation across large test sets. Use a different model family than the agent being evaluated to avoid self-enhancement bias.
+Build LLM-based evaluation prompts that include: clear task description, the agent output under test, ground truth when available, an evaluation scale with explicit level descriptions, and a request for structured judgment with a brief evidence-based justification. LLM judges provide consistent, scalable evaluation across large test sets. Use a different model family than the agent being evaluated to avoid self-enhancement bias.
 
 **Supplement with Human Evaluation**
 
@@ -173,13 +173,14 @@ Guard against these common failures that undermine evaluation reliability:
 **Example 1: Simple Evaluation**
 ```python
 def evaluate_agent_response(response, expected):
-    rubric = load_rubric()
+    rubric = load_rubric()  # each dimension: {"weight": ..., "minimum": ...}
     scores = {}
     for dimension in rubric:
         scores[dimension] = assess_dimension(response, expected, dimension)
     weights = {d: c["weight"] for d, c in rubric.items()}
     overall = weighted_average(scores, weights)
-    return {"passed": overall >= 0.7, "scores": scores}
+    passed = overall >= 0.7 and all(scores[d] >= c["minimum"] for d, c in rubric.items())
+    return {"passed": passed, "scores": scores}
 ```
 
 **Example 2: Test Set Structure**
@@ -224,7 +225,9 @@ def evaluate_pr_candidate(candidate):
         return {"passed": False, "reason": "deterministic validation failed", "details": structure.errors}
 
     quality = run_rubric_eval(candidate)
-    return {"passed": quality.overall >= 0.8, "scores": quality.dimensions}
+    rubric = load_rubric()
+    passed = quality.overall >= 0.8 and all(quality.dimensions[d] >= c["minimum"] for d, c in rubric.items())
+    return {"passed": passed, "scores": quality.dimensions}
 ```
 
 **Example 4: Quality gate dimensions**
@@ -260,9 +263,9 @@ gate:
 5. **Single-dimension scoring**: One aggregate number hides critical failures in specific dimensions. Always report per-dimension scores alongside the overall score, and fail the eval if any single dimension falls below its minimum threshold.
 6. **One trial per task**: A single run cannot separate a reliable agent from a lucky one. Run k isolated trials per task, report pass@1 and pass^k, and read transcripts before trusting the score. A 0% pass rate across many trials usually means a broken task or grader; check it against the task's reference solution.
 7. **Not stratifying by difficulty**: Easy examples inflate overall scores, masking failures on hard cases. Report scores per complexity stratum and weight the overall score to prevent easy-case dominance.
-8. **Treating eval as one-time**: Evaluation must be continuous, not a launch gate. Agent quality drifts as models update, tools change, and usage patterns evolve. Run evals on every change and on a regular production cadence.
+8. **Treating eval as one-time**: Evaluation must be continuous, not a launch gate. Agent quality drifts as models update, tools change, and usage patterns evolve. Run deterministic checks on every change, the affected eval cases on behavior changes, and the full suite before release and on a regular production cadence.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides any list shape: put gates and metrics inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put gates and metrics inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
 
 ## Integration
 

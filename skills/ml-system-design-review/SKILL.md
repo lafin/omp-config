@@ -83,7 +83,7 @@ These rules are binding even when `references/output-templates.md` is not loaded
 
 ## Default Output
 
-A caller-specified layout (named fields, one line per field, JSON) overrides the template: put the verdict, findings and fix plan inside the named fields, each field on one line, numbered inline as `(1) ... (2) ...`, with no tables, headings, bullets, extra lines, or saved-file note.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put the verdict, findings and fix plan inside the named fields, each field on one line, numbered inline as `(1) ... (2) ...`, with no tables, headings, bullets, extra lines, or saved-file note.
 
 Otherwise format per `references/output-templates.md`: one template for every review, in two parts.
 

@@ -76,6 +76,7 @@ Failed (0.0): Severe tool misuse or extremely excessive calls
 EVALUATION_DIMENSIONS = {
     "factual_accuracy": {
         "weight": 0.30,
+        "minimum": 0.8,
         "description": "Claims match ground truth",
         "levels": {
             "excellent": 1.0,
@@ -87,6 +88,7 @@ EVALUATION_DIMENSIONS = {
     },
     "completeness": {
         "weight": 0.25,
+        "minimum": 0.6,
         "description": "All requested aspects covered",
         "levels": {
             "excellent": 1.0,
@@ -98,6 +100,7 @@ EVALUATION_DIMENSIONS = {
     },
     "citation_accuracy": {
         "weight": 0.15,
+        "minimum": 0.6,
         "description": "Citations match sources",
         "levels": {
             "excellent": 1.0,
@@ -109,6 +112,7 @@ EVALUATION_DIMENSIONS = {
     },
     "source_quality": {
         "weight": 0.10,
+        "minimum": 0.3,
         "description": "Appropriate primary sources used",
         "levels": {
             "excellent": 1.0,
@@ -120,6 +124,7 @@ EVALUATION_DIMENSIONS = {
     },
     "tool_efficiency": {
         "weight": 0.20,
+        "minimum": 0.3,
         "description": "Right tools used reasonably",
         "levels": {
             "excellent": 1.0,
@@ -239,7 +244,9 @@ class EvaluationRunner:
         return {
             "overall_score": overall,
             "dimension_scores": dimension_scores,
-            "passed": overall >= 0.7
+            "passed": overall >= 0.7 and all(
+                dimension_scores[d] >= c["minimum"] for d, c in self.rubric.items()
+            )
         }
     
     def summarize(self):

@@ -37,7 +37,7 @@ Screen every derived or user-supplied `Verify:`, `Guard:`, and `Target:` command
 
 ## Active marker
 
-File `autoresearch/.active` in the project root. Content: one line, the run directory path relative to the project root, for example `autoresearch/fix-261020-1405`. A run-scoped git guard hook keys only on this file's existence: while it exists, `git push`, `git reset --hard`, `git clean -f`, and `rm -rf` are blocked, and context compaction re-injects the run configuration and last TSV rows.
+File `autoresearch/.active` in the project root. Content: one line, the run directory path relative to the project root, for example `autoresearch/fix-261020-1405`. A run-scoped git guard hook keys only on this file's existence: while it exists, `git push`, `git reset --hard`, `git clean -f`, and `rm -rf` are blocked, and context compaction re-injects `plan.md` or the orchestrator state when present, and the last TSV rows.
 
 | Command | Writes marker |
 |---|---|
@@ -52,7 +52,7 @@ Lifecycle:
 4. **Delete on abort**: user interrupt, unrecoverable error, or `ERROR` status also delete the marker, after the handoff is written.
 5. **Inside an orchestrator run**: a hop started by the orchestrator neither writes nor deletes the marker; only the orchestrator does. The orchestrator deletes it before invoking `ship`.
 
-Stale-marker rule: when `autoresearch/.active` exists at start, read the run directory it names. If the directory is missing, or its newest `*-results.tsv` was last modified more than 30 minutes ago, the marker is stale: refuse to start and offer to delete it (delete only on the user's confirmation), or, for a core loop whose run directory exists, to continue it with `--resume` (`skill://autoresearch/references/loop.md`). If the TSV is newer than 30 minutes, another run is active: stop and report the run directory. A stale marker only keeps the git guard on; the block message names the file to delete.
+Stale-marker rule: when `autoresearch/.active` exists at start, read the run directory it names. If the directory is missing, or its newest `*-results.tsv` was last modified more than 30 minutes ago, the marker is stale: refuse to start and offer to delete it (delete only on the user's confirmation), or, for a core loop whose run directory exists, to continue it with `--resume` (`skill://autoresearch/references/loop.md`). If the TSV is newer than 30 minutes, another run is active: stop and report the run directory. When you offer deletion or `--resume`, give the TSV's age and say that a run with a slow Verify or a fork round in progress can look stale. A stale marker only keeps the git guard on; the block message names the file to delete.
 
 ## Results TSV
 
@@ -139,9 +139,9 @@ Status vocabulary:
 | `cycle` | integer ≥ 0 | yes | ceiling check |
 | `units_remaining` | array of numbers or the string `"unknown"` | yes | `verdict` (last numeric element), `plateau` |
 | `pipeline_log` | array of per-hop records | yes | — |
-| `errors_remaining` | integer | optional | `next-hop` |
-| `regression_verdict` | string (`UNSTABLE` routes to `regression`) | optional | `next-hop` |
-| `untested_gaps` | integer | optional | `next-hop` |
+| `errors_remaining` | integer ≥ 0 | yes, for `next-hop` | `next-hop` |
+| `regression_verdict` | non-empty string (`UNSTABLE` routes to `regression`) | yes, for `next-hop` | `next-hop` |
+| `untested_gaps` | integer ≥ 0 | yes, for `next-hop` | `next-hop` |
 | `pending_verify` | boolean | optional | `next-hop`, `verdict` (true blocks `CONVERGED`); a non-boolean is malformed |
 | `holdout_spent` | array of non-empty strings, ids of held-out sets already scored | optional | `validate-state`; never score a listed set again |
 | `plateau` | boolean | optional | `verdict` (a non-boolean is `BLOCKED`) |

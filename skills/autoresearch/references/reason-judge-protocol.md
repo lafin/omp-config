@@ -5,7 +5,7 @@
 ```
 Round N:
   1. Author-A generates candidate (or incumbent from previous round)
-  2. Critic attacks candidate — MUST find weaknesses (forced adversarial)
+  2. Critic attacks candidate — reports the weaknesses it can support with evidence
   3. Author-B reads task + candidate-A + critique → produces candidate-B
   4. Synthesizer reads A + B → produces hybrid candidate-AB
   5. Judge panel receives 3 candidates with randomized labels → picks winner
@@ -23,7 +23,7 @@ Round N:
 ## Critic Protocol
 
 The critic MUST:
-1. Identify at least 3 specific weaknesses in the candidate
+1. Report every weakness it can support with evidence, most serious first; if none holds up, say so
 2. Provide concrete evidence for each weakness
 3. Suggest what a superior candidate would do differently
 4. Rate candidate on domain-specific criteria (1-10 scale)
@@ -38,11 +38,11 @@ Each judge receives:
 
 Each judge MUST:
 1. Evaluate each candidate independently on all criteria
-2. Produce a ranking (1st, 2nd, 3rd) with reasoning
+2. Produce a ranking (1st, 2nd, 3rd), citing the deciding criterion and evidence for each place
 3. Select a winner with one-paragraph justification
 4. Label randomization prevents position bias
 
-Verdict: majority vote. Tie → synthesized candidate (Label-Z) wins.
+Verdict: majority vote. Map labels back to candidates before counting. Tie → the synthesized candidate (AB) wins; without synthesis, the incumbent wins (candidate-A in round 1).
 
 ## Convergence Detection
 
@@ -54,7 +54,7 @@ Verdict: majority vote. Tie → synthesized candidate (Label-Z) wins.
 
 ## Oscillation Guard
 
-If the incumbent changes more than 5 times in the last 8 rounds → recommend early stop. The candidates are not converging — further rounds waste context.
+If the incumbent changes 5 or more times in the last 8 rounds → recommend early stop. The candidates are not converging — further rounds waste context.
 
 ## Domain-Specific Judge Criteria
 
@@ -72,7 +72,7 @@ If the incumbent changes more than 5 times in the last 8 rounds → recommend ea
 | File | Content |
 |---|---|
 | `reason-results.tsv` | Per-round rows (schema below) |
-| `lineage.md` | Full history of all candidates + critiques + judge reasoning |
+| `lineage.md` | Full history of all candidates + critiques + judge justifications |
 | `summary.md` | Final winner, convergence trajectory, key insights |
 | `handoff.json` | Chain handoff with winner as primary finding |
 

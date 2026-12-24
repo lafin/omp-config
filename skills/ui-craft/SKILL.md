@@ -41,9 +41,16 @@ design system overrides them.
    z-index scale, motion tokens). Fixes reuse them.
 3. **Walk the rules below** for the touched surface. Building: apply them.
    Reviewing: record findings (see Output), including any generated-looking
-   tells.
-4. **Verify in a real browser** (see Exit evidence). A rule is not applied
-   until the state that exercises it has been seen.
+   tells. From a screenshot or mockup: list what does not match the current
+   UI, change only what the user marked or asked about, and leave the rest as
+   it was. Take values from source or the rendered page; label anything
+   estimated from the image **Not verified**. For a new surface, these rules
+   are the floor, not the design: when the brief asks for a rich or distinctive
+   result, choose one visual idea from the subject and carry it through layout,
+   type, and imagery.
+4. **Verify in a real browser** when the change affects rendering or
+   interaction (see Exit evidence); source inspection is enough for static
+   attributes and copy.
 
 References, each loaded only when needed:
 
@@ -89,7 +96,7 @@ References, each loaded only when needed:
 
 ### Motion
 
-- **Duration by job:** `100–150ms` press, toggle, color; `150–300ms` hover
+- **Duration by job:** `100–150ms` toggle, color; `200ms` press; `150–300ms` hover
   reveal, menu, tooltip; `300–500ms` modal, drawer, accordion, view change;
   `500–800ms` only for one authored entrance. Longer feedback reads as lag.
 - **Easing by direction:** ease-out for arrivals (`cubic-bezier(0.16, 1, 0.3,
@@ -351,6 +358,9 @@ relevant to the change:
   for wrapping and truncation, plus `200%` zoom;
 - slow network throttling for loading thresholds.
 
+Inspect once after the edits are complete. Allow at most two fix-and-recheck
+rounds, then report what is still weak.
+
 Report what was not checked as **Not verified**, with the reason.
 
 ## Output (review mode)
@@ -375,6 +385,6 @@ verdict: `Block` if any HIGH remains, `Needs changes` for MEDIUM/LOW only,
 `Approve` when nothing actionable remains. No findings → say "No actionable
 UI-craft findings", list checks, `Approve`. Never pad to look thorough.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides
-this table and any code block: keep each field on its one line, CSS and code
-inline in backticks, no fenced blocks or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it
+asks for one line per field or newline-separated fields, start each field on its own line and keep each field on its
+one line, CSS and code inline in backticks, no fenced blocks or extra lines.

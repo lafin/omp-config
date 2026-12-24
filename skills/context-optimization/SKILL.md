@@ -56,8 +56,8 @@ What a summary must preserve, how to structure it, and how to probe it belong to
 Mask observations selectively based on recency and ongoing relevance — not uniformly. Apply these rules:
 
 - **Never mask**: Observations critical to the current task, observations from the most recent turn, observations used in active reasoning chains, and error outputs when debugging is in progress.
-- **Mask after relevance ends**: Verbose outputs whose key points have already been extracted into the conversation flow. Replace with a compact reference: `[Obs:{ref_id} elided. Key: {summary}. Full content retrievable.]`
-- **Always mask immediately**: Repeated/duplicate outputs, boilerplate headers and footers, outputs already summarized earlier in the conversation.
+- **Mask after relevance ends**: Verbose outputs whose key points have already been extracted into the conversation flow. Through native clearing or at a context reset, replace with a compact reference: `[Obs:{ref_id} elided. Key: {summary}. Full content retrievable.]`
+- **Mask before first send**: Repeated/duplicate outputs and boilerplate headers and footers. Shorten them when the tool returns, before they enter history. Do not rewrite turns already sent: some APIs reject changed history, tools, or system prompts when reasoning blocks are replayed. For those turns, use the provider's native clearing or start a new context from a summary.
 
 Measure masking by reduced observation tokens and retained task quality. Keep the full content externally and a reference ID in context so the agent can request the original when needed.
 
@@ -79,7 +79,7 @@ Design prompts for cache stability: remove timestamps, session counters, and req
 Provider cache rules (Anthropic <https://platform.claude.com/docs/en/build-with-claude/prompt-caching>, OpenAI <https://developers.openai.com/api/docs/guides/prompt-caching>, Gemini <https://ai.google.dev/gemini-api/docs/caching>):
 - Changing tool definitions invalidates the cache for everything after them.
 - To limit tools for one request, use `tool_choice` or `allowed_tools` instead of removing definitions.
-- The cache TTL sets the idle budget between agent turns; a turn that starts after expiry rebuilds the prefix.
+- The cache TTL sets the idle budget between agent turns; a turn that starts after expiry rebuilds the prefix. If commands or human replies often pause longer than the default TTL, select the provider's longer TTL if it offers one.
 - Each provider has a minimum cacheable prefix length; shorter prefixes are not cached.
 
 Measure cache hit rate, cached-token cost, and latency for each stable workload instead of applying a universal target.
@@ -146,7 +146,7 @@ if len(observation) > max_length:
 **Example 3: Cache-Friendly Ordering**
 ```python
 # Stable content first
-context = [system_prompt, tool_definitions]  # Cacheable
+context = [tool_definitions, system_prompt]  # Cacheable
 context += [reused_templates]  # Reusable
 context += [unique_content]  # Unique
 ```
@@ -189,7 +189,7 @@ triggers:
 
 6. **Cache miss cost spikes after deployment changes**: Reordering tools, rewording the system prompt, or changing few-shot examples between deployments invalidates the changed prefix. Roll out prompt changes gradually and monitor cache hit rate during deployment windows.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides any list shape: put rules and budgets inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put rules and budgets inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
 
 ## Integration
 

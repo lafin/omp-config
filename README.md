@@ -7,9 +7,9 @@ extension package; files here are the source of truth.
 | Path | Contents |
 |---|---|
 | `skills/<name>/SKILL.md` | Skills, loaded on demand via `skill://<name>` |
-| `agents/*.md` | Task agents (`deep-verifier`, `fixer`, `designer`; `designer` runs on the `designer` role) |
-| `commands/*.md` | Slash commands (`/review-and-fix`) |
-| `hooks/pre/*.ts` | Hooks (`leancode`) |
+| `agents/*.md` | Task agents (`deep-verifier`, `fixer`, `designer`, `cad-engineer`; the last two run on the `designer` and `cad` roles) |
+| `commands/*.md` | Slash commands (`/review-and-fix`, `/autoresearch`) |
+| `hooks/pre/*.ts` | Hooks (`leancode`, `autoresearch`) |
 | `extensions/*.ts` | Extensions listed in `package.json#omp.extensions` (`dir-context`, `kessel-refusal`, `agterm-status`) |
 | `presets/*.yml` | `--config` overlays (`claude`, `kessel-codex-home`, `kessel-claude-home`, `kessel-claude-work`) |
 
@@ -42,7 +42,8 @@ skills:
 Presets overlay a package-loading profile:
 `omp --profile home --config /<path>/omp-config/presets/claude.yml`.
 
-`hooks/pre/leancode.ts` keeps leancode active every turn and registers
+`hooks/pre/leancode.ts` keeps leancode active by appending its state to the
+session once per mode change, and again after a compaction or `/clear`. It registers
 `/leancode lite|full|ultra|off`. The selected mode persists for the current OMP
 process; a new process starts in `full`. Outside a package-loading profile, pass
 it with `--extension <path>/hooks/pre/leancode.ts`.

@@ -27,7 +27,7 @@ Rules for `std` Rust applications and libraries. Priority order: correctness, sa
 1. Read `Cargo.toml`, `rust-toolchain.toml`, the lint tables, and the module being changed. The repository's own rules win over this skill. Version-marked features need that toolchain or crate version.
 2. Before writing a function, decide its input ownership, its limits, its error variants, and whether its output order matters.
 3. Apply the rules below to the code you touch. Do not retrofit lints, profiles, or types onto unrelated code; report those gaps instead.
-4. Run the repository's checks, or those in [Lints, profiles, checks](#lints-profiles-checks), and report the results.
+4. While working, run only the tests for the code you changed. When the change is complete, run the repository's checks once, or those in [Lints, profiles, checks](#lints-profiles-checks) if it defines none. Repeat a check only after it fails or the code it covers changes. Report the results.
 
 ## Types and states
 
@@ -49,7 +49,7 @@ Rules for `std` Rust applications and libraries. Priority order: correctness, sa
 
 ## Bounds
 
-Every runtime operation MUST have an explicit limit on what can grow: iterations, candidates, recursion, queues, output, temporary storage, retries, and concurrency.
+Every operation that external input can grow, or that can run or accumulate indefinitely, MUST have an explicit limit: iterations, candidates, recursion, queues, output, temporary storage, retries, and concurrency. Work over input that is already bounded needs no second limit.
 
 - At a limit, return a typed error or status (`CapacityError::Full { capacity }`). Never grow silently, drop or overwrite entries, retry forever, or switch to an unbounded fallback.
 - No unbounded channels, task spawning, or recursion. Bound workers, queue capacity, and backpressure.
@@ -105,7 +105,7 @@ When output is compared, cached, hashed, or stored as canonical data:
 - Name the condition and the result: `push_returns_full_when_capacity_reached`.
 - Cover the edges the change can reach: empty, one, one under capacity, exactly full, maximum, malformed data, overflow, equal keys, repeated runs, and each recoverable error variant.
 - Match the layer: unit tests for invariants, integration tests for public APIs and storage round trips, doc tests for public examples, property tests or fuzzing for parsers.
-- An optimized path keeps a readable reference implementation and a differential test against it.
+- When an optimization makes the logic hard to verify by reading (SIMD, `unsafe`, bit tricks, a custom algorithm), keep a readable reference implementation and a differential test against it.
 - An allocation test uses a counting `#[global_allocator]` run with `--test-threads=1`. `GlobalAlloc` needs `unsafe`, so it lives in its own crate. It proves only the paths it runs.
 
 ## Docs and comments
@@ -177,8 +177,9 @@ debug-assertions = true
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo test --workspace --locked
-cargo test --workspace --locked --profile release-assertions
 ```
+
+If the workspace defines `release-assertions` and the change touches `debug_assert!`, arithmetic, or `unsafe`, also run `cargo test --workspace --locked --profile release-assertions` once.
 
 In CI, set `CARGO_BUILD_WARNINGS=deny` where the toolchain supports it: Cargo's own lints, such as `unused_dependencies`, ignore `-D warnings`.
 
@@ -194,4 +195,4 @@ In CI, set `CARGO_BUILD_WARNINGS=deny` where the toolchain supports it: Cargo's 
 
 Return the change, or review findings as `path:line`, the rule broken, the consequence, and the fix. Name the checks you ran and their results, and any MUST rule left unmet with its reason.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides this: keep each field on its one line, code inline, with no headings, fenced blocks, or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and keep each field on its one line, code inline, with no headings, fenced blocks, or extra lines.

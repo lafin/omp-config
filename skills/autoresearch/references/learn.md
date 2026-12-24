@@ -62,7 +62,7 @@ Cap at 10 modules. If more than 10, group by top-level directory; if a group has
 ### Generate (priority-first, one generation per page, bounded context)
 
 1. `architecture.md` — system overview from scout context. Up to 5 Mermaid diagrams of 3 types only (`graph TD`, `sequenceDiagram`, `classDiagram`); include one canonical example of each in the prompt; pick by signal.
-2. Module pages (alphabetical) — each module's generation gets: (a) the file listing, (b) the first 50 lines of up to 10 key files (entry points, then largest, then alphabetical), (c) the architecture overview. Required sections: Overview, Key Files; optional: Patterns, API, Dependencies, Getting Started.
+2. Module pages (alphabetical) — each module's generation gets: (a) the file listing, (b) the exports and main logic of up to 10 key files (entry points, then largest, then alphabetical), (c) the architecture overview. Required sections: Overview, Key Files; optional: Patterns, API, Dependencies, Getting Started.
 3. `glossary.md` — domain terms from class names, exports, types, comments; filter language keywords and stdlib; soft cap about 60-80; prioritize terms found in 3 or more files.
 4. `onboarding.md` — reading order, environment setup, first-contribution workflow, gotchas. Sources: directory structure, README and docs, manifests, entry-point sampling, `git log --since='6 months ago'` directory frequency (skip with a note if not a git repo or if it takes over 10 seconds).
 5. `index.md` — final pass: replace the stub with real page descriptions and a reading order.

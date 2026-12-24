@@ -57,7 +57,7 @@ Design error messages with agent recovery as the primary consideration. Include 
         "category": "validation",
         "message": "Customer ID 'CUST-123' does not match required format",
         "expected_format": {
-            "description": "Customer ID must be 9 characters",
+            "description": "Customer ID must be CUST- followed by 6 digits",
             "pattern": "CUST-######",
             "example": "CUST-000001"
         },
@@ -91,15 +91,15 @@ Verbose responses provide comprehensive information but consume significant cont
 ### Format Options Pattern
 
 ```python
-def get_customer_response(format: str = "concise"):
+def get_customer_response(response_format: str = "concise"):
     """
     Retrieve customer information.
     
     Args:
-        format: Response format - 'concise' for key fields only,
-                'detailed' for complete customer record
+        response_format: 'concise' for key fields only,
+                         'detailed' for complete customer record
     """
-    if format == "concise":
+    if response_format == "concise":
         return {
             "id": customer.id,
             "name": customer.name,

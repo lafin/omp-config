@@ -19,7 +19,7 @@ Use `+` or `-` for meaningful nuance:
 
 ## Base MLSD Gradecard
 
-Ten dimensions. This table is the single source for the base gradecard rows: report one row per dimension, in this order. Modern AI systems add one optional row, graded per `modern-ai-systems.md`. Within a merged dimension, grade the weakest stage-critical facet and name it in the one-line reason. Templates may also use `n/a (stage)` for stage-irrelevant dimensions and `not fairly gradeable` in repo-only mode; these are explicit non-grades, not letter grades.
+Ten dimensions. This table is the single source for the base gradecard rows: report one row per dimension, in this order. Modern AI systems add one optional row, graded per `modern-ai-systems.md`. Within a merged dimension, grade the weakest stage-critical facet and name it in the one-line reason. Templates may also use `n/a (stage)` for stage-irrelevant dimensions and `not fairly gradeable` for empty or `TBD` sections and for dimensions repo-only evidence cannot support; these are explicit non-grades, not letter grades.
 
 | Dimension | F | D | C | B | A |
 |---|---|---|---|---|---|
@@ -60,7 +60,7 @@ Decide stage relevance explicitly before grading each dimension:
 
 - Stage-irrelevant and unaddressed: `n/a (stage)`, excluded from the verdict average. A missing serving/inference design in an obvious prototype is `n/a (stage)`, not `F`.
 - Stage-irrelevant but addressed anyway — a solution, a doc section, or an explicit deferral ("not doing this yet, revisit at pilot"): grade what is written. A credible deferral with a revisit trigger is a good decision, not a gap.
-- Stage-relevant: grade normally; here absence or silence is exactly the failure the `F` anchor describes.
+- Stage-relevant: grade normally. A dimension the artifact never addresses is `F`. A section that is present but empty or `TBD` is `not fairly gradeable`, excluded from the average, and still reported as a finding.
 
 Minimum acceptable by stage:
 

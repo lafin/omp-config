@@ -49,7 +49,7 @@ For each round:
 1. Present all personas' findings to each other.
 2. Each persona may challenge findings, raise new issues, or change confidence.
 3. Cross-examination: personas must answer challenges with evidence.
-4. No persona may dismiss a finding without counter-evidence.
+4. A finding without evidence at its `file:line` is dropped or marked unverified. Unverified findings do not count for `--fail-on` or `--chain`.
 
 ## Phase 5: Consensus
 
@@ -57,7 +57,7 @@ The synthesizer aggregates all findings:
 
 1. Deduplicate (same `file:line` and same issue merge; keep the highest severity).
 2. Resolve conflicts; where personas disagree, note the dissent.
-3. **Anti-herd check:** if all personas agree on everything, the synthesizer MUST find at least one counter-argument.
+3. **Anti-herd check:** if all personas agree, the synthesizer checks the strongest counter-argument and reports it only if it holds.
 4. Rank by severity × average confidence × persona agreement count.
 
 ## Phase 6: Report

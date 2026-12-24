@@ -38,7 +38,7 @@ If all are provided, skip setup.
 
 ## Baseline (before the loop)
 
-1. Auto-scan for failures if no symptom was provided.
+1. If no symptom was provided, use the Setup scan; run it now only if Setup was skipped.
 2. Create `autoresearch/debug-<YYMMDD>-<HHMM>/`; write the active marker (contracts).
 3. TSV: `# metric_direction: higher_is_better`, then the common columns plus `timestamp`, `hypothesis`, `technique`, `evidence`, `file_line`, `repro`. `metric` is the count of distinct confirmed root causes; `status` is `confirmed`, `duplicate`, `disproven`, or `inconclusive`; `commit` is `-` (debug does not commit).
 

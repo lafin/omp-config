@@ -1,6 +1,6 @@
 # fix: reduce errors to zero
 
-Fix errors one at a time until none remain: tests, types, lint, build. Default 20 iterations. Shared blocks (preconditions, gpgsign check, TSV, handoff, eval checkpoint, chain, active marker): `skill://autoresearch/references/contracts.md`.
+Fix one root cause at a time until no errors remain: tests, types, lint, build. Default 20 iterations. Shared blocks (preconditions, gpgsign check, TSV, handoff, eval checkpoint, chain, active marker): `skill://autoresearch/references/contracts.md`.
 
 ## Arguments
 
@@ -37,9 +37,9 @@ Apply the contracts block: git repo, clean tree, no lock files, no detached HEAD
 
 ## Iteration loop (until zero errors or the bound)
 
-1. **Review.** Read the results TSV and git log. Run Target for the current error list. If the error count is 0, exit the loop (SUCCESS).
-2. **Prioritize.** Order: crash or fatal, test failures, type errors, lint, warnings. Within a category, easiest first (single-file fixes before cross-file).
-3. **Fix ONE thing.** Pick the highest-priority error and make one atomic fix that addresses exactly one error. Record the error type and which error was fixed.
+1. **Review.** Read the results TSV and git log. Take the current error list from the last kept Target run (or the baseline); do not run Target again on unchanged code. If the error count is 0, exit the loop (SUCCESS).
+2. **Prioritize.** Order: crash or fatal, test failures, type errors, lint, warnings. Within a category, the cause behind the most errors first, then the easiest.
+3. **Fix ONE root cause.** Make one atomic fix for the highest-priority cause, and clear every error it produces. Record the error type and the errors cleared.
 4. **Commit.** `experiment: fix {error_type} — {description}`.
 5. **Verify.** Run Target, count errors and the denominator, compute delta. Expect the count to drop by 1 or more with the denominator unchanged or higher.
 6. **Guard.** If Guard is set and fails, revert.

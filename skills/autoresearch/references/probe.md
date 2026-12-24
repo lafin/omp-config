@@ -48,7 +48,7 @@ Parse the topic into an initial constraint set, read codebase context (if `--sco
 
 ### Phase 2: Persona activation
 
-Select 2-3 personas for this round (rotate through all 8). Each generates 3-5 probing questions from its perspective.
+Select 2-3 of the active personas for this round, rotating through all active ones. Each generates 3-5 probing questions from its perspective.
 
 ### Phase 3: Codebase grounding
 
@@ -56,7 +56,7 @@ Check the questions against existing code for evidence. Annotate each with the r
 
 ### Phase 4: Answer capture
 
-- **Interactive mode:** ask the user the questions and collect answers.
+- **Interactive mode:** answer from the code what Phase 3 settled, and record it with its `file:line`. Ask the user only the remaining questions whose answer would change a constraint, in one batch per round.
 - **Autonomous mode:** infer answers from codebase context and label confidence (high, medium, low). A run that cannot ask must use this mode.
 
 ### Phase 5: Constraint extraction

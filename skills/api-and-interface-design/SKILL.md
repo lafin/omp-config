@@ -1,6 +1,6 @@
 ---
 name: api-and-interface-design
-description: "Design public application interfaces: REST and GraphQL APIs, module and library boundaries, type and schema contracts, structured errors, validation, idempotency, and compatibility. Use when consumers need a stable callable or wire contract. Route agent or MCP tool schemas to tool-design, whole-project pipeline shape to project-development, and rollout of an already deprecated contract to deprecation-and-migration."
+description: "Design public application interfaces: REST and GraphQL APIs, module and library boundaries, type and schema contracts, structured errors, validation, idempotency, and compatibility. Use when consumers need a stable callable or wire contract. Route agent or MCP tool schemas to tool-design and whole-project pipeline shape to project-development. Not for operational rollout or removal of an already deprecated contract."
 license: MIT
 metadata:
   upstream: "https://github.com/addyosmani/agent-skills"
@@ -24,20 +24,22 @@ Use this skill when the unit of work is a public application interface: REST,
 GraphQL, module or library exports, serialized schemas, boundary validation,
 error envelopes, idempotency, and changes whose safety depends on what current
 consumers can observe. Route agent or MCP tool schemas to `tool-design`,
-whole-project or pipeline shape to `project-development`, and rollout or removal
-of a deprecated contract to `deprecation-and-migration`. This skill may define a
-replacement interface and its compatibility boundary; it does not own the
-operational migration.
+whole-project or pipeline shape to `project-development`. This skill defines the
+replacement interface and its compatibility boundary. Operational rollout or
+removal of a deprecated contract is outside it: if the task includes that work,
+do it with the repository's normal workflow.
 
 ## Start With Consumer-Observable Behavior
 
 Before naming fields or choosing syntax, write the contract a consumer can
 observe: the consumers and boundary, valid requests and results, invalid
 requests and exact error categories, and retry, concurrency, ordering,
-pagination, and partial-update behavior where they matter. Inventory existing
-observable behavior before changing a published surface, choose the smallest
-interface that satisfies the scenarios, and verify through a real consumer
-path, not by inspecting declarations.
+pagination, and partial-update behavior where they matter. Before changing a
+published surface, inventory the observable behavior of the part you are
+changing. Whatever the request does not name stays as it is; report
+inconsistencies there instead of fixing them. Choose the smallest interface that
+satisfies the scenarios, and verify through a real consumer path, not by
+inspecting declarations.
 
 A well-named schema is not enough. Status codes, nullability, omitted versus
 null fields, ordering, duplicate handling, exception types, and serialized
@@ -265,9 +267,9 @@ Compatibility depends on the medium:
 
 When compatibility cannot be guaranteed, define an explicit version boundary
 and behavior for unsupported versions. Keep one canonical internal model when
-possible instead of duplicating business logic per version. Hand the operational
-compatibility window, rollout, measurement, and removal sequence to
-`deprecation-and-migration`.
+possible instead of duplicating business logic per version. State the
+compatibility window and removal condition in the contract; rollout and
+measurement are outside this skill.
 
 Use repository conventions, one casing convention, units in names when
 ambiguity is costly (`timeoutMs`, `amountCents`), timestamps with format and
@@ -293,7 +295,9 @@ and consumer tests—not from unused extension points.
 
 ## Verification
 
-Verify through the public surface as a consumer would: success shape, each
+When the change is implemented, verify once, through the public surface, the
+behaviors it touches. For a design-only task, list these as scenarios instead of
+running them. Choose from: success shape, each
 failure code without internal leakage, invalid input rejected before side
 effects, omitted/null/empty semantics, one effect per retried intent with
 concurrent duplicates and changed-payload key reuse covered, and old consumers
@@ -302,8 +306,8 @@ source-text checks cannot establish runtime semantics.
 
 ## Output
 
-A caller-specified layout (named fields, one line per field, JSON) overrides
-any list or table shape: put every change in its named field on one line,
+A caller-specified layout overrides this format; follow it exactly. When it asks
+for one line per field or newline-separated fields, start each field on its own line and put every change in its named field on one line,
 separated by `; ` or inline `(1) ... (2) ...`, contract snippets in backticks,
 no headings, bullets, fenced blocks, or extra lines. That includes verification
 scenarios in EVIDENCE: write them inline as `(1) ...; (2) ...`, never as a

@@ -31,7 +31,7 @@ Invocation: `/autoresearch [<subcommand>] [Goal:|Metric:|Verify:|Scope:|Guard:|I
 
 - Never push, publish, or deploy without explicit user approval.
 - Bounded by default. Only `Iterations: unlimited` removes the bound.
-- One change per iteration; commit before verifying so a revert is one command (`git revert HEAD --no-edit`).
+- One idea per iteration, of any size; commit before verifying so a revert is one command (`git revert HEAD --no-edit`).
 - Verify mechanically: a command whose output is a number or a count. A metric that needs judgment is not a loop metric (see failure modes).
 - Revert on regression, guard failure, crash, an unparseable metric, a gain within noise (`Min-delta`), fewer scored cases (`coverage-loss`), or a gain that rests on one group (`fragile`). Never keep a change because it "looks better".
 - Freeze the plan (`plan.md`, hashed in the TSV) before the first Verify run; settings picked after seeing results, and cases inspected before the freeze, are exploratory.
@@ -81,7 +81,7 @@ Overlap with other skills: `security` loops `skill://security-review` over every
 
 ### Active marker
 
-`<project>/autoresearch/.active` in the project root holds one line: the run directory relative to the project root. Setup writes it after the baseline; completion and abort delete it. A hook keyed on this file blocks `git push`, `git reset --hard`, `git clean -f`, and `rm -rf` while it exists. Stale-marker rule: if the marker exists at start and its run directory's newest results TSV is more than 30 minutes old (or the directory is gone), refuse to start and offer to delete the marker; if the TSV is fresh, another run is active, so stop. Full lifecycle in the contracts.
+`<project>/autoresearch/.active` in the project root holds one line: the run directory relative to the project root. Setup writes it after the baseline; completion and abort delete it. A hook keyed on this file blocks `git push`, `git reset --hard`, `git clean -f`, and `rm -rf` while it exists. Stale-marker rule: if the marker exists at start and its run directory's newest results TSV is more than 30 minutes old (or the directory is gone), refuse to start and offer to delete the marker, giving the TSV's age (a slow Verify or a fork round in progress can look stale); if the TSV is fresh, another run is active, so stop. Full lifecycle in the contracts.
 
 ### Commit signing check
 
@@ -119,7 +119,7 @@ Paths are relative to this skill directory (the `scripts` directory sits next to
 - **Gaming the metric.** Editing the verify script, the guard, or tests to pass them is a failure; revert and log `discard`. Keep verify and guard outside `Scope:`. Leakage is the same failure: a change that reads expected outputs or the `Cases:` file, branches on a case id, or uses information not available before the outcome it predicts (lookahead).
 - **Counting findings.** A findings metric that grows by splitting one cause into several rows, or by logging unreproduced claims, measures effort, not progress. `debug` counts distinct root causes, each with a failing repro.
 - **Scorer error.** The known-bad check shows Verify is sensitive, not that its number is right, and a fresh re-run repeats any scorer bug. Before the summary, re-derive 1 to 3 decisive cases without Verify (loop: Hand recount).
-- **Same-signal acceptance.** Optimizing and accepting on one signal overfits. Acceptance runs on a held-out set separate from the signal that chose the change. A high-impact change accepted on the working signal sets `pending_verify`; `next-hop` then routes to an independent `verify` hop (dispatched to `reason` or `predict` as an adversarial check) before `DONE` or ship. A held-out re-run alone does not clear it. Performance goals follow `references/behavior-preserving-optimization.md`.
+- **Same-signal acceptance.** Optimizing and accepting on one signal overfits. Acceptance runs on a held-out set separate from the signal that chose the change. A high-impact change accepted on the working signal sets `pending_verify`; `next-hop` then routes to an independent `verify` hop (dispatched to `reason` or `predict` as an adversarial check) before `DONE` or ship. A held-out re-run alone does not clear it. Run that hop once (`predict Depth: shallow` or `reason Rounds: 2`), reproduce each objection yourself before it counts as a gap, then set `pending_verify` to false. Performance goals follow `references/behavior-preserving-optimization.md`.
 - **Wrong mechanism.** A kept gain shows the change helped, not why. Before the summary names a cause, run the mechanism control (loop: Mechanism control); a placebo that gains as much means the named cause is unsupported.
 - **Noise-level wins.** A gain smaller than the run-to-run spread is a coin flip; keeping it ratchets noise into the incumbent. Measure the spread at baseline and log such gains `inconclusive`. Measure incumbent and candidate in alternating pairs so drift hits both.
 - **Shrinking denominator.** A metric that improves because fewer cases were scored (collection errors, skipped tests) is not a win; log `coverage-loss`. Missing results are not passes, and missing annotations are not negatives: an unscored case is unknown.
@@ -130,4 +130,4 @@ Paths are relative to this skill directory (the `scripts` directory sits next to
 - **Unbounded loops.** Not passing a bound is never a license to run forever; default bounds apply.
 - **Stale marker.** A crashed run leaves `<project>/autoresearch/.active`; the guard stays on until it is deleted. Follow the stale-marker rule.
 - **Rationalizations.** "One more tweak before logging", "the guard failure is unrelated", "I'll skip the revert, it is nearly better": each produces an unlogged or unverified state. Log, revert, move on.
-- **Ignoring the caller's layout.** When the request names an output layout (named fields, one line per field, JSON), put the answer inline in its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+- **Ignoring the caller's layout.** A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put the answer inline in its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.

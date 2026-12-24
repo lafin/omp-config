@@ -62,12 +62,13 @@ async def score_response(response, prompt, criteria, rubric, model):
     result = await generate_text(
         model=model,
         system=system_prompt,
-        prompt=user_prompt,
-        temperature=0.3  # Lower temperature for consistency
+        prompt=user_prompt
     )
     
     return parse_scores(result.text)
 ```
+
+Measure judge consistency with repeated trials; set sampling parameters only if the judge model supports them.
 
 ### Bias Mitigation Layer
 
@@ -114,8 +115,7 @@ async def quick_screen(response, prompt, threshold=0.7):
     """Fast, cheap screening for obvious passes/fails."""
     result = await generate_text(
         model=SCREEN_MODEL,  # Lower-cost screening judge
-        prompt=f"Rate 0-1 if this response adequately addresses the prompt:\n\nPrompt: {prompt}\n\nResponse: {response}",
-        temperature=0
+        prompt=f"Rate 0-1 if this response adequately addresses the prompt:\n\nPrompt: {prompt}\n\nResponse: {response}"
     )
     score = float(result.text.strip())
     return score, score > threshold
@@ -129,8 +129,7 @@ async def detailed_evaluation(response, prompt, criteria):
     result = await generate_text(
         model=JUDGE_MODEL,  # Higher-capability judge
         system=DETAILED_EVALUATION_PROMPT,
-        prompt=build_detailed_prompt(response, prompt, criteria),
-        temperature=0.3
+        prompt=build_detailed_prompt(response, prompt, criteria)
     )
     return parse_detailed_scores(result.text)
 ```

@@ -139,7 +139,7 @@ function activeRun(cwd: string): string | undefined {
 
 function summary(runDir: string, runPath: string): string {
   const parts = [`Autoresearch run ${runPath} is active (marker ${MARKER}).`];
-  for (const name of ["handoff.json", "orchestrator-state.json"]) {
+  for (const name of ["plan.md", "handoff.json", "orchestrator-state.json"]) {
     const text = readText(join(runDir, name));
     if (text) parts.push(`${name}:\n${text.length > STATE_CHARS ? `${text.slice(0, STATE_CHARS)}\n…(truncated)` : text}`);
   }
@@ -169,7 +169,7 @@ export default function autoresearch(pi: ExtensionAPI): void {
     if (!hit) return;
     return {
       block: true,
-      reason: `Autoresearch run ${run || "(unnamed)"} is active; ${hit} is blocked during loops. Revert with \`git revert HEAD --no-edit\` instead, and never push. If the run crashed and the marker is stale, delete ${join(ctx.cwd, MARKER)} (plain \`rm\` of that file is allowed).`,
+      reason: `Autoresearch run ${run || "(unnamed)"} is active; ${hit} is blocked during loops. To undo an experiment commit, use \`git revert HEAD --no-edit\`. For cleanup, remove the named files without a recursive forced delete. Do not push. If the marker looks stale, ask the user before deleting ${join(ctx.cwd, MARKER)}.`,
     };
   });
 

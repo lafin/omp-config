@@ -31,7 +31,7 @@ Do not skip evidence because the user prefers speed. Do not ask the user for a v
 
 ### 0. Preflight evidence channels
 
-Before relying on a channel, check that it is available: repository search, installed package metadata, the package manager or registry, network fetch, and any local documentation snapshot. Name every skipped or unavailable channel in the result. Never imply a complete search over a channel that was not checked.
+Before relying on a channel, check that it is available: repository search, installed package metadata, the package manager or registry, network fetch, and any local documentation snapshot. Name each unavailable or unchecked channel that leaves a gap in the evidence; omit channels you did not need. Never imply a complete search over a channel that was not checked.
 
 ### 1. Identify the version-sensitive decision
 
@@ -45,7 +45,7 @@ Inspect the narrowest repository evidence that can establish the effective versi
 4. imports, generated clients, vendored headers, or source metadata;
 5. broad manifest ranges only when nothing stronger exists.
 
-Read only relevant files and sections. Record both the declared and resolved versions when they differ. An import proves use, not a version. A broad constraint is not an exact installed version. If conflicting evidence could change the implementation, surface the conflict; ask only after further repository evidence cannot resolve it.
+Read only relevant files and sections. Record both the declared and resolved versions when they differ. An import proves use, not a version. A broad constraint is not an exact installed version. If conflicting evidence could change the implementation, report what does not match, which version you used, and why. If repository evidence cannot settle it, label the dependent behavior `UNVERIFIED` as in step 6 instead of asking.
 
 ### 2. Retrieve narrow primary evidence
 
@@ -118,7 +118,7 @@ Before returning, confirm:
 
 ## Output
 
-A caller-specified layout (named fields, one line per field, JSON) overrides
-any list shape: put versions, sources, and steps in their named field on one
-line, separated by `; ` or inline `(1) ... (2) ...`, links and snippets inline,
+A caller-specified layout overrides this format; follow it exactly. When it asks
+for one line per field or newline-separated fields, start each field on its own line and put versions, sources, and steps in their named field on
+one line, separated by `; ` or inline `(1) ... (2) ...`, links and snippets inline,
 no headings, bullets, fenced blocks, or extra lines.

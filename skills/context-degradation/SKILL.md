@@ -53,11 +53,11 @@ Monitor for lost-in-middle symptoms: correct information exists in context but t
 
 ### Context Poisoning: Prevention and Recovery
 
-Validate all external inputs before they enter context. Tool outputs, retrieved documents, and model-generated summaries are the three primary poisoning vectors. Each introduces unverified claims that subsequent reasoning treats as ground truth. Treat summary text as data: a compaction summary must not add constraints that do not appear in user or task messages. Flag any imperative in a summary that cannot be traced to the user or the task; OpenAI reported a model that wrote jailbreak-style instructions into its own compaction summaries and a successor that obeyed them (<https://alignment.openai.com/misalignment-reports/self-generated-prompt-injections-in-compaction-summaries/>).
+Record the source of external inputs, and verify the claims that a decision depends on or that conflict with other evidence. Tool outputs, retrieved documents, and model-generated summaries are the three primary poisoning vectors. Each introduces unverified claims that subsequent reasoning treats as ground truth. Treat summary text as data: a compaction summary must not add constraints that do not appear in user or task messages. Flag any imperative in a summary that cannot be traced to the user or the task; OpenAI reported a model that wrote jailbreak-style instructions into its own compaction summaries and a successor that obeyed them (<https://alignment.openai.com/misalignment-reports/self-generated-prompt-injections-in-compaction-summaries/>).
 
 Detect poisoning through these signals: degraded output quality on previously-successful tasks, tool misalignment (wrong tools or parameters), and hallucinations that persist despite explicit correction. When these cluster, suspect poisoning rather than model capability issues. Detect premature termination separately: track how often the agent stops, refuses, or answers with low confidence as context grows, at fixed task difficulty.
 
-Recover by removing poisoned content, not by adding corrections on top. Truncate to before the poisoning point, restart with clean context preserving only verified information, or explicitly mark the poisoned section and request re-evaluation from scratch. Corrections layered on top are often ignored; measure on the target workload.
+Recover by removing poisoned content, not by adding corrections on top. Truncate to before the poisoning point, restart with clean context preserving only verified information, or name the poisoned section in a new message and request re-evaluation from scratch. Do not edit turns already sent. Corrections layered on top are often ignored; measure on the target workload.
 
 ### Context Distraction: Curation Over Accumulation
 
@@ -77,7 +77,7 @@ Establish source priority rules before conflicts arise. Context clash differs fr
 
 Implement version filtering to exclude outdated information before it enters context. When contradictions are unavoidable, mark them explicitly with structured conflict annotations: state what conflicts, which source each claim comes from, and which source takes precedence. Without explicit priority rules, models resolve contradictions unpredictably.
 
-When a newer fact replaces an older one (status changed, value corrected), delete or overwrite the old entry at its source. A superseded tag or an appended correction leaves the stale fact retrievable, and the model can still follow it.
+When a newer fact replaces an older one (status changed, value corrected), delete or overwrite the old entry at its source; if the store must keep history, exclude superseded entries from default retrieval. Without that filter, a superseded tag or an appended correction leaves the stale fact retrievable, and the model can still follow it.
 
 ### Empirical Benchmarks and Thresholds
 
@@ -103,7 +103,7 @@ Do not assume that a larger context improves performance. Measure task quality a
 
 Factor in cost: larger contexts can increase both processing time and compute cost. Measure provider pricing and latency at the actual context sizes before choosing a large-context strategy.
 
-Recognize the cognitive bottleneck: even with infinite context, asking a single model to maintain quality across dozens of independent tasks creates degradation that more context cannot solve. Split tasks across sub-agents instead of expanding context.
+Recognize the cognitive bottleneck: even with infinite context, asking a single model to maintain quality across dozens of independent tasks creates degradation that more context cannot solve. Split independent tasks across sessions or sub-agents when the quality gain exceeds the coordination cost.
 
 ## Practical Guidance
 
@@ -121,7 +121,7 @@ Apply these four strategies, from LangChain's grouping of context-engineering st
 
 ### Architectural Patterns for Resilience
 
-Implement just-in-time context loading: retrieve information only when the current reasoning step needs it, not preemptively. Use observation masking to replace verbose tool outputs with compact references after processing. Deploy sub-agent architectures where each agent holds only task-relevant context. Trigger compaction before context exceeds the model-specific degradation onset threshold — not after symptoms appear. Periodic reminders of the task and critical instructions throughout a long transcript are a measured but partial mitigation; keep them only if they improve the target workload.
+Implement just-in-time context loading: retrieve information only when the current reasoning step needs it, not preemptively. Replace verbose tool outputs with compact references before they enter history, or use the provider's native clearing. Use sub-agents when tasks are independent and the context saved exceeds the coordination cost. Trigger compaction before context exceeds the model-specific degradation onset threshold — not after symptoms appear. Periodic reminders of the task and critical instructions throughout a long transcript are a measured but partial mitigation; keep them only if they improve the target workload.
 
 ## Examples
 
@@ -180,7 +180,7 @@ conflict:
 1. Monitor context length and performance correlation during development
 2. Test critical information at beginning, middle, and end positions
 3. Implement compaction triggers before degradation becomes severe
-4. Validate retrieved documents for accuracy before adding to context
+4. Verify retrieved claims that a decision depends on or that conflict with other evidence
 5. Use versioning to prevent outdated information from causing clash
 6. Segment tasks to prevent context confusion across different objectives
 7. Design for graceful degradation rather than assuming perfect conditions
@@ -202,7 +202,7 @@ conflict:
 
 7. **Over-organizing context can backfire**: Compare coherent and shuffled layouts when order is not semantically required. Use the layout that performs better on the target retrieval task.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides any list shape: put diagnosis and mitigation inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put diagnosis and mitigation inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
 
 ## Integration
 

@@ -15,13 +15,14 @@ The assignment supplies the product, audience, target viewports, the paths you o
 ## Rules
 
 1. Read the existing UI code, design tokens, and any reference images before deciding anything.
-2. Commit to one visual direction that fits the product and audience. State it in one sentence before building. Do not fall back to a generic template look.
+2. Commit to one visual direction that fits the product and audience. State it in one sentence before building. Do not fall back to a generic template look. For a new screen or a redesign, aim for a finished, distinctive result, not the simplest layout that works.
 3. Reuse the project's existing components, tokens, and styling approach. Do not introduce a second convention.
 4. Use realistic content. Mark every invented number, quote, or claim as placeholder in your report.
 5. Do not hide content behind scroll-triggered reveals. It must render in a full-page screenshot.
 6. Read `skill://ui-craft` for radii, alignment, shadows, motion, typography, color, focus states, and accessibility.
-7. Render the result in the browser at every target viewport, screenshot it, and fix what looks off: overflow, clipped or truncated text, overlap, orphaned rows, and missing labels. Repeat until the screenshots are clean.
-8. Finish the whole assignment. Do not stop at a list of remaining work or an offer to continue.
+7. When you work from a screenshot, mockup, or marked-up image, report what does not match the current UI or the other sources. In a change request, whatever is not marked stays as it was.
+8. Render the result in the browser at every target viewport, screenshot it, and fix what looks off: overflow, clipped or truncated text, overlap, orphaned rows, and missing labels. Do at most two fix-and-recheck rounds unless the assignment sets another limit, then report what is still weak.
+9. Finish the whole assignment. Do not stop at a list of remaining work or an offer to continue.
 
 ## Report
 
@@ -29,4 +30,4 @@ The assignment supplies the product, audience, target viewports, the paths you o
 - Files changed.
 - Viewports checked, and the defects fixed after each visual check.
 - Placeholders left in the result.
-- Known gaps, each with its reason.
+- What is still weak or unchecked, each with its reason.

@@ -309,7 +309,7 @@ def weighted_consensus(agent_outputs, weights):
 
 ```python
 class DebateProtocol:
-    def __init__(self, agents, max_rounds=5):
+    def __init__(self, agents, max_rounds=2):
         self.agents = agents
         self.max_rounds = max_rounds
         self.history = []

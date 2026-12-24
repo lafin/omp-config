@@ -79,7 +79,7 @@ Pick the shallowest memory layer that satisfies the persistence requirement. Eac
 
 | Layer | Persistence | Implementation | When to Use |
 |-------|------------|----------------|-------------|
-| **Working** | Context window only | Scratchpad in system prompt | Always — optimize with attention-favored positions |
+| **Working** | Context window only | Scratchpad in a file or in appended messages | Always — optimize with attention-favored positions |
 | **Short-term** | Session-scoped | File-system, in-memory cache | Intermediate tool results, conversation state |
 | **Long-term** | Cross-session | Key-value store → graph DB | User preferences, domain knowledge, entity registries |
 | **Entity** | Cross-session | Entity registry + properties | Maintaining identity ("John Doe" = same person across conversations) |
@@ -100,7 +100,7 @@ Hybrid approaches reduce active context by retrieving only relevant subgraphs or
 
 ### Memory Consolidation
 
-Run consolidation periodically to prevent unbounded growth, because unchecked memory accumulation degrades retrieval quality over time. **Invalidate but do not discard** — set `valid_until` on superseded facts instead of deleting them, because temporal queries need history to reconstruct past states. Trigger consolidation on memory count thresholds, degraded retrieval quality, or scheduled intervals. See [Implementation Reference](skill://memory-systems/references/implementation.md) for a consolidation example.
+Run consolidation periodically to prevent unbounded growth, because unchecked memory accumulation degrades retrieval quality over time. **Invalidate but do not discard** — set `valid_until` on superseded facts instead of deleting them, because temporal queries need history to reconstruct past states. Exclude expired facts from default retrieval; return them only for time-scoped queries. Trigger consolidation on memory count thresholds, degraded retrieval quality, or scheduled intervals. See [Implementation Reference](skill://memory-systems/references/implementation.md) for a consolidation example.
 
 ## Practical Guidance
 
@@ -115,7 +115,7 @@ Run consolidation periodically to prevent unbounded growth, because unchecked me
 
 ### Integration with Context
 
-Load memories just-in-time rather than preloading everything, because large context payloads are expensive and degrade attention quality. Place retrieved memories in attention-favored positions (beginning or end of context) to maximize their influence on generation.
+Load memories just-in-time rather than preloading everything, because large context payloads are expensive and degrade attention quality. Append memories retrieved mid-session at the end of context; place memories at the beginning only when you build a new session.
 
 ### Error Recovery
 
@@ -202,7 +202,7 @@ results = await cognee.search(
 7. **Stale memory poisoning**: Old memories that contradict the current state corrupt agent behavior silently. Implement expiry policies or confidence decay so the agent deprioritizes aged facts, and surface contradictions explicitly when detected.
 8. **Memory-context mismatch**: Retrieving memories that are topically related but contextually wrong (e.g., a memory about "Python" the snake when the agent is discussing Python the language). Mitigate by including session or domain metadata in memory entries and filtering on it during retrieval.
 
-A caller-specified layout (named fields, one line per field, JSON) overrides any list shape: put the design inline in its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put the design inline in its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
 
 ## Integration
 

@@ -45,7 +45,8 @@ each by name.>
 
 ORCHESTRATION (parallel runs)
 
-Use concurrent agents aggressively and dynamically. Do not use fixed
+Use concurrent agents where routes are independent, up to <cap>, and
+reallocate them dynamically. Do not use fixed
 assignments such as "N agents for strategy X". Manage the search with
 these heuristics:
 - Begin with a genuinely diverse portfolio of substantially different
@@ -79,13 +80,16 @@ only when that contract is satisfied. Each contract states:
 - the command that verifies the work, with its output in the report
 Keep each role to one line; put task-specific detail in contracts and
 in the call order. A worker sees only its prompt and the workspace, so
-every spawn names the earlier-stage artifacts it must use. Simulating
-a worker inside the orchestrator's own turn does not count.
+every spawn names the earlier-stage artifacts it must use. Reporting a
+worker call that was not made does not count, and the orchestrator does
+not author a delegated stage's output.
 
 VERIFICATION
 
-Use adversarial reviewer agents with fresh context throughout. Every
-candidate must be checked against this list:
+Use a fresh-context adversarial reviewer for each result proposed for
+return. Intermediate results need only their contract checks, unless a
+later stage depends on a claim no command can check. Check each
+proposed result against this list:
 <Enumerate the domain-specific ways a candidate can look right and be
 wrong: the known confounders, degenerate cases, circular arguments,
 leakage paths, and too-good-to-be-true signatures of this field.
@@ -107,7 +111,11 @@ check, a counterexample, a reproduction), that a candidate violates
 the TASK predicate, a contract check, or the checklist above. Log
 every other finding as non-blocking. Send each blocking finding back
 to the responsible worker as a recall: the failed checks, a narrowed
-scope, acceptance criteria, and a retry cap of <N>.
+scope, acceptance criteria, and a retry cap of <N>. The worker may
+refute the finding with evidence; the auditor then withdraws it or
+answers that evidence. When the cap is reached, the orchestrator
+reassigns the work, marks the route blocked, or takes the
+budget-exhaustion return.
 
 Structure the final artifact modularly so each part can be verified
 in isolation, with its premises and conclusion stated locally.
@@ -122,13 +130,14 @@ explanation of why the problem is difficult.
 
 If the externally enforced budget is exhausted first, return the
 strongest rigorously verified derivation and its exact remaining gap,
-clearly labeled as incomplete.
+clearly labeled as incomplete. With any return, list open non-blocking
+findings and anything left unchecked.
 
 EFFORT
 
-Spend at least <floor> before considering returning or giving up. Do
-not return merely because current approaches fail; launch new rounds
-and search for fresh formulations.
+Spend at least <floor> before giving up; return as soon as the RETURN
+CONDITION holds. Do not return merely because current approaches
+fail; launch new rounds and search for fresh formulations.
 
 CONTAMINATION
 
@@ -177,7 +186,8 @@ Answer each before launching a run that delegates to workers or gates return on 
 - Is every mechanically checkable part of the TASK predicate expressed as a runnable check?
 - Does the brief say which audit findings block return, and route each one back as a recall with acceptance criteria and a retry cap?
 - Does the agent that acts on audit findings get as much capability and prompt design as the auditor?
-- Will the brief be judged across several runs, with at least one check that sits outside the model loop?
+- If the brief will be reused or compared with another, will it be judged across several runs rather than one?
+- Is there at least one check outside the model loop for results that matter?
 
 ## Red-team pass
 

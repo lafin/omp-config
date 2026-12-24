@@ -88,8 +88,8 @@ In an orchestrated run, done is defined at every handoff, not once at the end. M
 - Name each check after the failure it rules out and make it typed, so the next agent and the harness can read it without judgment.
 - Place each check at the stage that can introduce the error, and start downstream work only when that stage's contract is satisfied.
 - List the degenerate values checks must reject: too-good-to-be-true metrics, quantities that should differ but match, placeholders, NaN or empty results treated as passing. Run each check once on a known-bad input; a vacuous check certifies the failure it was meant to catch.
-- Route a failed check back to the responsible worker as a recall with the failed checks, a narrowed scope, acceptance criteria, and a retry cap. The fix request carries its own definition of done instead of reopening the whole artifact.
-- Require real delegation. An orchestrator that writes a worker's output in its own turn has simulated the handoff, and simulation does not count.
+- Route a failed check back to the responsible worker as a recall with the failed checks, a narrowed scope, acceptance criteria, and a retry cap. The fix request carries its own definition of done instead of reopening the whole artifact. The worker may refute the finding with evidence; the auditor then withdraws it or answers that evidence. When the cap is reached, the orchestrator reassigns the work, marks the route blocked, or takes the budget-exhaustion return.
+- Delegate stages that need parallel work, an isolated context, or independence from the builder, and do not author their output in the orchestrator's turn. The orchestrator may do other small stages itself and report them as its own. Never report a worker call that did not happen, and never let the orchestrator stand in for the independent auditor.
 
 The annotated workflow, evolved gates, and the authors' execution directive are in [the MASS reference](skill://long-horizon-prompting/references/mass-handoff-contracts.md).
 
@@ -105,7 +105,7 @@ Role labels alone do not create diversity. [Dated parallel-search evidence](skil
 
 ### Stop Conditions, Effort, and Progress State
 
-[Dated long-horizon studies](skill://long-horizon-prompting/references/research-evidence.md#give-up-drift-and-premature-termination-2025-08-to-2026-06) report drift toward uncertainty and abandonment and agents that stop before the requested work is verifiably complete. Countermeasures that belong in the brief: an explicit effort floor ("spend at least this much effort before considering returning"), assume-solvable framing where a solution plausibly exists, and a return condition phrased as a predicate over the artifact rather than over the agent's confidence. Countermeasures that belong outside the prompt: an externally maintained ledger of verified progress re-injected each round, which the same evidence section links to PushBench comparisons against prompt-only and completion-gated configurations; and time and token budgets enforced by the harness without showing the model a remaining-token countdown, which [Anthropic reports](skill://long-horizon-prompting/references/vendor-guidance.md#prompting-best-practices-and-claude-fable-5-guidance-living-docs-current-mid-2026) can trigger premature handoff. For reporting, [Anthropic's mid-2026 guidance](skill://long-horizon-prompting/references/vendor-guidance.md#prompting-best-practices-and-claude-fable-5-guidance-living-docs-current-mid-2026) recommends tracing every progress claim to a current-session tool result or artifact.
+[Dated long-horizon studies](skill://long-horizon-prompting/references/research-evidence.md#give-up-drift-and-premature-termination-2025-08-to-2026-06) report drift toward uncertainty and abandonment and agents that stop before the requested work is verifiably complete. Countermeasures that belong in the brief: an explicit effort floor ("spend at least this much effort before giving up"), assume-solvable framing where a solution plausibly exists, and a return condition phrased as a predicate over the artifact rather than over the agent's confidence. Countermeasures that belong outside the prompt: an externally maintained ledger of verified progress re-injected each round, which the same evidence section links to PushBench comparisons against prompt-only and completion-gated configurations; and time and token budgets enforced by the harness, with the real limits stated once in the brief but no running remaining-token countdown, which [Anthropic reports](skill://long-horizon-prompting/references/vendor-guidance.md#prompting-best-practices-and-claude-fable-5-guidance-living-docs-current-mid-2026) can trigger premature handoff. For reporting, [Anthropic's mid-2026 guidance](skill://long-horizon-prompting/references/vendor-guidance.md#prompting-best-practices-and-claude-fable-5-guidance-living-docs-current-mid-2026) recommends tracing every progress claim to a current-session tool result or artifact.
 
 ### Lean and Outcome-First
 
@@ -155,7 +155,7 @@ The transformation workflow for a scientist or engineer with a hard problem: sta
 
 ### Pre-Launch Evaluation
 
-Score any long-horizon brief against these questions before committing agent time. Any "no" is a defect to fix, not a judgment call:
+Score any long-horizon brief against these questions before committing agent time. Any "no" to a question that applies to this run is a defect to fix:
 
 - Can an adversarial reader determine unambiguously whether a given artifact satisfies the success predicate?
 - Is every plausible near miss explicitly listed as non-counting?
@@ -168,7 +168,7 @@ Score any long-horizon brief against these questions before committing agent tim
 - Does every delegated worker return a contract with named checks that downstream work waits on?
 - Is every mechanically checkable part of the predicate expressed as a runnable check?
 - Does the brief state which audit findings block return, and how a blocking finding is recalled?
-- Will the brief be judged across several runs rather than one? In [MASS](skill://long-horizon-prompting/references/research-evidence.md#handoff-contracts-and-homogeneous-loops-2026-10), byte-identical prompts with the same seed diverged completely.
+- If the brief will be reused or compared with another, will it be judged across several runs rather than one? In [MASS](skill://long-horizon-prompting/references/research-evidence.md#handoff-contracts-and-homogeneous-loops-2026-10), byte-identical prompts with the same seed diverged completely.
 - Is anything in the prompt a constraint that must survive optimization pressure? Move it to the harness (`harness-engineering`); prompt-stated constraints are advisory.
 
 ## Examples
@@ -198,7 +198,7 @@ CONTRACTS (orchestrated runs)
   Downstream work waits for a satisfied contract.
 
 VERIFICATION
-  Adversarial audit of every candidate against:
+  Adversarial audit of each result proposed for return against:
   <domain failure-mode checklist> <degenerate values to reject>
   Workers return concrete artifacts; status reports are rejected.
   Only evidenced violations block; recall each one with acceptance
@@ -207,11 +207,15 @@ VERIFICATION
 RETURN CONDITION
   Return only when every contract check passes and no blocking
   finding is open. Do not return a reduction, partial result, or
-  explanation of difficulty.
+  explanation of difficulty. If the externally enforced budget runs
+  out first, return the strongest verified result and its exact
+  remaining gap, labeled incomplete. With any return, list open
+  non-blocking findings and anything left unchecked.
 
 EFFORT
-  Assume a solution exists. Spend at least <floor> before considering
-  returning.
+  <If a solution plausibly exists:> Assume a solution exists. Spend
+  at least <floor> before giving up. Return as soon as the RETURN
+  CONDITION holds, even if that is before the floor.
 
 CONTAMINATION
   External search only for <background>; never for <the answer>.
@@ -277,7 +281,7 @@ The weak version spends its words on a persona and an adjective. The strong vers
 15. Define done at every handoff: each delegated worker returns a contract with named, typed checks, and downstream work waits for it.
 16. Keep roles to one line; put task-specific detail in contracts and call order.
 17. State which audit findings block return, log the rest as non-blocking, and recall blocking findings with acceptance criteria and a retry cap.
-18. Judge a brief across several runs, and keep at least one check outside the model loop.
+18. Judge a reusable brief across several runs, and keep at least one check outside the model loop for results that matter.
 
 ## Gotchas
 
@@ -289,14 +293,14 @@ The weak version spends its words on a persona and an adjective. The strong vers
 6. **Status-report theater**: [Anthropic's mid-2026 guidance](skill://long-horizon-prompting/references/vendor-guidance.md#prompting-best-practices-and-claude-fable-5-guidance-living-docs-current-mid-2026) recommends auditing each progress claim against current-session tool evidence. Reject "on track" without a pointer.
 7. **Effort floors are permissions, not schedules**: The [CDC run provenance](skill://long-horizon-prompting/references/cdc-prompt-annotated.md#run-provenance-published-2026-07-10-checked-2026-07-11) reports completion in under one hour despite the prompt's eight-hour effort floor. A floor removes permission to quit early; it neither guarantees nor bounds runtime. Enforce actual time and cost budgets in the harness.
 8. **Prompt-stated budgets decay**: [Long-horizon progress studies](skill://long-horizon-prompting/references/research-evidence.md#give-up-drift-and-premature-termination-2025-08-to-2026-06) support re-injecting verified-progress state from outside the loop each round.
-9. **Token countdowns trigger early handoff**: [Anthropic's Claude Fable 5 guidance](skill://long-horizon-prompting/references/vendor-guidance.md#prompting-best-practices-and-claude-fable-5-guidance-living-docs-current-mid-2026) reports that a harness showing a remaining-token countdown can make the model suggest a new session, summarize and hand off, or trim its work. Enforce time and token budgets in the harness, do not surface the countdown, and if it must be shown, add a reassurance that context remains ample.
+9. **Token countdowns trigger early handoff**: [Anthropic's Claude Fable 5 guidance](skill://long-horizon-prompting/references/vendor-guidance.md#prompting-best-practices-and-claude-fable-5-guidance-living-docs-current-mid-2026) reports that a harness showing a remaining-token countdown can make the model suggest a new session, summarize and hand off, or trim its work. Enforce time and token budgets in the harness. State the real deadline and spend limit once in the brief, and let the agent read elapsed time from a clock. Do not inject a running remaining-token count; if the runtime shows one, say what happens at the limit (compaction, saved state, or a hard stop), and say that context is ample only when it is.
 10. **Assume-solvable on ill-posed problems**: Solvability framing counters give-up drift but instructs the model to never conclude "no solution exists". On genuinely open or ill-posed questions, pair it with a counterexample track or drop it so the return condition permits a supported negative result.
 11. **Over-prescription can backfire on some models**: [OpenAI's April–July 2026 guidance](skill://long-horizon-prompting/references/vendor-guidance.md#gpt-55-prompt-guidance-april-2026-and-gpt-56-sol-guidance-june-july-2026) and [Anthropic's mid-2026 guidance](skill://long-horizon-prompting/references/vendor-guidance.md#prompting-best-practices-and-claude-fable-5-guidance-living-docs-current-mid-2026) both recommend removing inherited instruction stacks and stale prescriptive scaffolding. Migrate by starting from the minimal brief, not by accretion. Lean does not mean silent on autonomy: [OpenAI's GPT-6 guidance](skill://long-horizon-prompting/references/vendor-guidance.md#gpt-6-prompting-guidance-current-october-2026) reports that GPT-6 Astra asks more clarifying questions and may delegate less than desired, so state the autonomy grant and delegation intent explicitly.
 12. **The review slot machine**: A fresh adversarial reviewer always finds something. If "survives the audit" is undefined, a persistent run churns until the budget ends or the orchestrator decides privately which findings matter. Write the blocking rule before launch.
-13. **Simulated delegation**: Under pressure, orchestrators write a worker's output themselves and report the stage as done. Require real worker calls and list simulation as non-counting.
+13. **Simulated delegation**: Under pressure, orchestrators write a worker's output themselves and report the stage as done. Require real worker calls for delegated stages and list claimed but unmade worker calls as non-counting.
 14. **Strong auditor, weak reviser**: In [MASS](skill://long-horizon-prompting/references/research-evidence.md#handoff-contracts-and-homogeneous-loops-2026-10), upgrading only the verifier helped less than upgrading the verifier and the agent acting on its findings. Accurate findings stall when the root cannot turn them into a better next round.
-15. **One run is an anecdote**: In [MASS](skill://long-horizon-prompting/references/research-evidence.md#handoff-contracts-and-homogeneous-loops-2026-10), byte-identical prompts with the same seed produced one complete win and one loop-detection halt. Do not accept or reject a brief on a single run.
-16. **Ignoring the caller's layout**: When the request names an output layout (named fields, one line per field, JSON), put the brief inside its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+15. **One run is an anecdote**: In [MASS](skill://long-horizon-prompting/references/research-evidence.md#handoff-contracts-and-homogeneous-loops-2026-10), byte-identical prompts with the same seed produced one complete win and one loop-detection halt. Do not accept or reject a reusable brief on a single run.
+16. **Ignoring the caller's layout**: A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put the brief inside its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
 
 ## Integration
 

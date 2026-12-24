@@ -33,6 +33,8 @@ Not all observations should be masked equally. Consider masking observations tha
 
 ### Masking Implementation
 
+Apply masking before an observation is first sent, or when building a new context. Do not rewrite turns already sent; use the provider's native clearing for those.
+
 ```python
 def selective_mask(observations: List[Dict], current_task: Dict) -> List[Dict]:
     """

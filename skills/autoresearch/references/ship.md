@@ -57,7 +57,7 @@ With `--checklist-only`, output the checklist and stop.
 
 ## Phase 4: Prepare
 
-Execute the pre-ship tasks: run the test suite, type checker, and linter; check the diff for secrets, absolute local paths (`/Users/`, `/home/`, `C:\`), and third-party data shipped without its license terms; validate configs. Flag blockers (must fix) versus warnings (can ship with). If blockers exist, STOP, report them, and ask the user to fix.
+Execute the pre-ship tasks: run the test suite, type checker, and linter, except those that already passed at this exact commit, with a clean tree, in a preceding run (cite that result); check the diff for secrets, absolute local paths (`/Users/`, `/home/`, `C:\`), and third-party data shipped without its license terms; validate configs. Flag blockers (must fix) versus warnings (can ship with). If blockers exist, STOP, report them, and ask the user to fix.
 
 ## Phase 5: Dry-run
 

@@ -161,7 +161,7 @@ MCP servers (revision 2026-07-28) also need:
 
 **Example 1: Well-Designed Tool**
 ```python
-def get_customer(customer_id: str, format: str = "concise"):
+def get_customer(customer_id: str, response_format: str = "concise"):
     """
     Retrieve customer information by ID.
 
@@ -172,7 +172,7 @@ def get_customer(customer_id: str, format: str = "concise"):
 
     Args:
         customer_id: Format "CUST-######" (e.g., "CUST-000001")
-        format: "concise" for key fields, "detailed" for complete record
+        response_format: "concise" for key fields, "detailed" for complete record
 
     Returns:
         Customer object with requested fields
@@ -218,7 +218,7 @@ def search(query):
 7. **Over-consolidation**: Making a single tool handle unrelated workflows produces a parameter surface that agents struggle to use. Split it when evaluation shows selection or argument errors caused by fundamentally different use cases.
 8. **Parameter explosion**: Too many optional parameters overwhelm agent decision-making. Each parameter the agent must evaluate adds cognitive load. Provide sensible defaults, group related options into format presets, and move rarely-used parameters into an `options` object.
 9. **Missing error context**: Error messages that say only "failed" or "invalid input" without specifying which input, why it failed, or what a valid input looks like leave agents unable to self-correct. Include the invalid value, the expected format, and a concrete example in every error response.
-10. **Ignoring the caller's layout**: When the request names an output layout (named fields, one line per field, JSON), put schemas, descriptions, and error messages inside their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines. Each named field starts its own line, so the answer has exactly as many lines as fields.
+10. **Ignoring the caller's layout**: A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put schemas, descriptions, and error messages inside their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines. Each named field starts its own line, so the answer has exactly as many lines as fields.
 
 ## Integration
 

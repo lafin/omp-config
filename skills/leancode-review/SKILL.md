@@ -51,9 +51,10 @@ into one line or widen a range to cover both: two dependencies on L1 and L2 are
 two lines, `L1:` and `L2:`. A location shared by two findings is listed on
 each.
 
-A caller-specified layout (named fields, one line per field) overrides
-line-per-finding: keep each finding with its own location, separated by `; `
-inside the named field, and end that field with the net line.
+A caller-specified layout overrides this format; follow it exactly. When it
+asks for one line per field or newline-separated fields, start each field on its own line and keep each finding with
+its own location, separated by `; ` inside the named field, and end that field
+with the net line.
 
 Tags:
 
@@ -66,10 +67,10 @@ Tags:
 
 ## Examples
 
-❌ "This EmailValidator class might be more complex than necessary, have you
-considered whether all these validation rules are needed at this stage?"
+❌ "This date parser might be more complex than necessary, have you considered
+whether all this handling is needed at this stage?"
 
-✅ `L12-38: stdlib: 27-line validator class. "@" in email, 1 line, real validation is the confirmation mail.`
+✅ `L12-38: stdlib: 27-line hand-written ISO date parser. datetime.fromisoformat, 1 line.`
 
 ✅ `L4: native: moment.js imported for one format call. Intl.DateTimeFormat, 0 deps.`
 

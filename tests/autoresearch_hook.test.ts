@@ -148,8 +148,10 @@ describe("autoresearch hook: session.compacting", () => {
   test("includes run summary, state files, and header + last 10 TSV rows", async () => {
     const cwd = project(true, 15);
     writeFileSync(join(cwd, RUN, "handoff.json"), JSON.stringify({ schema_version: 1, goal: "fewer failures" }));
+    writeFileSync(join(cwd, RUN, "plan.md"), "Verify: python3 metric.py\n");
     const context = await loadHook().compact(cwd);
     expect(context).toHaveLength(2);
+    expect(context?.[0]).toContain("Verify: python3 metric.py");
     expect(context?.[0]).toContain(RUN);
     expect(context?.[0]).toContain("fewer failures");
     expect(context?.[1]).toContain(HEADER);

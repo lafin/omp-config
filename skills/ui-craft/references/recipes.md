@@ -103,7 +103,7 @@ No motion library: keep both icons mounted, stack them, toggle a class.
   transform-origin: var(--radix-dropdown-menu-content-transform-origin, top left);
 }
 .menu[data-state="closed"] {
-  animation: menu-out 150ms ease-out forwards;
+  animation: menu-out 150ms ease-in forwards;
 }
 @keyframes menu-out {
   to { opacity: 0; scale: 0.97; filter: blur(4px); }
@@ -189,9 +189,9 @@ a {
 ```css
 :root {
   /* primitives: referenced only by tokens */
-  --gray-1: oklch(0.99 0 0);
-  --gray-6: oklch(0.88 0 0);
-  --gray-12: oklch(0.21 0 0);
+  --gray-1: oklch(0.99 0.005 260);
+  --gray-6: oklch(0.88 0.005 260);
+  --gray-12: oklch(0.21 0.005 260);
   --brand-9: oklch(0.62 0.19 260);
 
   /* tokens: what components use */
@@ -202,9 +202,9 @@ a {
 }
 .dark {
   /* separate dark primitives, not an inversion of the light scale */
-  --color-bg: oklch(0.17 0 0);
-  --color-border: oklch(0.32 0 0);
-  --color-text: oklch(0.95 0 0);
+  --color-bg: oklch(0.17 0.005 260);
+  --color-border: oklch(0.32 0.005 260);
+  --color-text: oklch(0.95 0.005 260);
   --color-accent-solid: oklch(0.68 0.17 260);
 }
 .button-primary { background: var(--color-accent-solid); }

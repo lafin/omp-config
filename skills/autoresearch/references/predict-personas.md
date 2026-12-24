@@ -47,7 +47,7 @@ Replace default personas with hostile reviewers:
 2. Findings reported with confidence score (0-100%)
 3. Cross-examination: personas challenge each other's findings
 4. Synthesizer aggregates, removes duplicates, resolves conflicts
-5. Anti-herd check: if all personas agree, synthesizer must find at least 1 counter-argument
+5. Anti-herd check: if all personas agree, the synthesizer checks the strongest counter-argument and reports it only if it holds
 6. Final consensus: ranked findings with persona attribution
 
 ## Output Format
