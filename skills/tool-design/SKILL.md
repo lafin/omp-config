@@ -1,6 +1,6 @@
 ---
 name: tool-design
-description: "This skill should be used for the tool-interface layer of an agent system specifically: writing tool descriptions agents can route on, designing tool schemas and response formats, naming conventions, actionable error recovery messages, MCP server design, tool-set consolidation, and deciding when to add or remove an individual tool. Use this when the unit of work is a single tool or a set of tools. Route project-shape, pipeline architecture, and task-model-fit decisions to project-development; route deciding whether to introduce sub-agents to multi-agent-patterns."
+description: "This skill should be used for the tool-interface layer of an agent system specifically: writing tool descriptions agents can route on, designing tool schemas and response formats, naming conventions, actionable error recovery messages, MCP server design, tool-set consolidation, and deciding when to add or remove an individual tool. Use this when the unit of work is a single tool or a set of tools. Not for project shape, pipeline architecture, task-model fit, or deciding whether to introduce sub-agents."
 license: MIT
 metadata:
   upstream: "muratcankoylan/Agent-Skills-for-Context-Engineering"
@@ -14,7 +14,7 @@ metadata:
 
 Design every tool as a contract between a deterministic system and a non-deterministic agent. Unlike human-facing APIs, agent-facing tools must make the contract unambiguous through the description alone: agents infer intent from descriptions and generate calls that must match expected formats. Every ambiguity becomes a potential failure mode that no amount of prompt engineering can fix.
 
-The unit of work for this skill is a single tool or a tool catalog. Project-shape, pipeline architecture, task-model-fit, and cost-at-the-project-level decisions belong to `project-development`. Deciding whether to introduce sub-agents belongs to `multi-agent-patterns`. This skill owns the interface layer that connects deterministic code to the agent.
+The unit of work for this skill is a single tool or a tool catalog. Project shape, pipeline architecture, task-model fit, project-level cost, and whether to introduce sub-agents are out of scope. This skill owns the interface layer that connects deterministic code to the agent.
 
 ## When to Activate
 
@@ -27,10 +27,10 @@ Activate this skill when the unit of work is a tool:
 - Naming tools and parameters consistently across a catalog (MCP namespacing, verb-noun naming).
 - Evaluating a third-party tool against the consolidation principle before adding it.
 
-Do not activate this skill for adjacent work owned by other skills:
+Do not activate this skill for adjacent work:
 
-- Deciding whether the project should use LLMs at all, or what the pipeline stages should be: `project-development`.
-- Deciding whether to split work across sub-agents or run a single agent with more tools: `multi-agent-patterns`.
+- Deciding whether the project should use LLMs at all, or what the pipeline stages should be.
+- Deciding whether to split work across sub-agents or run a single agent with more tools.
 - Reducing the token weight of tool outputs at the trajectory level (observation masking, format-option choice at scale): `context-optimization`.
 
 ## Core Concepts
@@ -224,8 +224,6 @@ def search(query):
 
 This skill owns the tool-interface layer. Adjacent decisions are owned elsewhere:
 
-- `project-development`: shape of the project, choice of pipeline stages, task-model-fit, cost estimation at the project level. If the question is "what is the right pipeline architecture" rather than "what is the right tool API," route there.
-- `multi-agent-patterns`: deciding whether one agent with more tools is better than two agents with smaller tool catalogs. If the question is "should this split into sub-agents," route there.
 - `context-optimization`: trajectory-level token efficiency, observation masking, choosing response-format options across many tool calls. If the question is "how do we reduce token weight of accumulated tool outputs," route there.
 - `evaluation`: judging whether the tool set improved agent outcomes overall.
 

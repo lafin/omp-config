@@ -80,11 +80,10 @@ each turn and cleared on exit. Requires `agtermctl` on `PATH`.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-python -m pip install -r requirements-validation.txt -r requirements-examples.txt
+python -m pip install -r requirements-validation.txt
 python3 scripts/validate_skills.py
 python3 evals/run.py --check
 python3 -m unittest discover -s tests
-python3 -m unittest discover -s skills/context-compression/tests
 python3 -m unittest discover -s skills/autoresearch/tests
 bun test tests/leancode_hook.test.ts tests/autoresearch_hook.test.ts tests/dir_context.test.ts tests/kessel_refusal.test.ts tests/agterm_status.test.ts
 ```
@@ -102,10 +101,10 @@ script contracts, stable example output, and the evaluation runner. See [CONTRIB
 
 ## Context engineering
 
-- **Foundations:** `context-degradation`, `context-compression`, `context-optimization`
-- **Systems:** `memory-systems`, `filesystem-context`, `tool-design`
-- **Workflows:** `multi-agent-patterns`, `harness-engineering`, `long-horizon-prompting`, `project-development`
-- **Evaluation:** `evaluation`, `advanced-evaluation`
+- `context-optimization` — cut token cost with prefix caching, observation masking, compaction, and partitioning.
+- `tool-design` — design agent tool descriptions, schemas, responses, and errors.
+- `harness-engineering` — design autonomous agent loops: locked surfaces, logs, rollback, and approvals.
+- `evaluation` — build agent evaluations, regression suites, and quality gates.
 
 ## Writing
 
@@ -117,7 +116,6 @@ script contracts, stable example output, and the evaluation runner. See [CONTRIB
 - `api-and-interface-design` — design public interfaces: REST/GraphQL/module contracts, errors, idempotency, and compatible evolution.
 - `source-driven-development` — implement against the pinned version of an external package or API using version-matched primary sources.
 - `security-review` — find and fix exploitable defects at application trust boundaries.
-- `ml-system-design-review` — review ML/AI system designs and implementation evidence.
 - `ui-craft` — build or review web UI details: radii, alignment, shadows, motion, typography, color tokens, accessibility basics, spacing, and microcopy.
 
 ## Languages and storage
@@ -133,6 +131,6 @@ script contracts, stable example output, and the evaluation runner. See [CONTRIB
 ## Credentials
 
 - The Context Engineering skills are derived from [Agent Skills for Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) at commit `58b55a8921758d13453b440704fb1b5b208c0b0e`, © 2025 Context Engineering Agent Skills Contributors, under the MIT License. See [ATTRIBUTION.md](ATTRIBUTION.md) and [LICENSE-context-engineering](LICENSE-context-engineering).
-- `lossless-doc-compress` and `ml-system-design-review` contain imported or adapted material from [MLSystemDesign](https://github.com/ML-SystemDesign/MLSystemDesign). See [ATTRIBUTION.md](ATTRIBUTION.md) for exact commits and scopes and [LICENSE-ml-system-design](LICENSE-ml-system-design) for the required notice.
+- `lossless-doc-compress` contains adapted material from [MLSystemDesign](https://github.com/ML-SystemDesign/MLSystemDesign). See [ATTRIBUTION.md](ATTRIBUTION.md) for exact commits and scopes and [LICENSE-ml-system-design](LICENSE-ml-system-design) for the required notice.
 - The `leancode` lineage is recorded against the observed external comparison commit without inferring copying direction. See [ATTRIBUTION.md](ATTRIBUTION.md).
 - The root [LICENSE](LICENSE) covers repository-original material only; upstream notices continue to apply to imported material.

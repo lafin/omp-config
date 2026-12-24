@@ -12,23 +12,14 @@ Fetched commit: `58b55a8921758d13453b440704fb1b5b208c0b0e` (upstream v2.6.0,
 synced 2026-10-06). The original import used
 `c578e85e40fe2bda7c1fec91ff64cf5285434934`. Between the two commits, upstream
 changed 12 of the 17 imported skills not at all. From the remaining changes,
-this repository adopted the retired-model-ID fix in
-`skills/project-development/scripts/pipeline_template.py` and the prefix-cache edit
-cost sentence in `context-optimization`. It did not import the new
+the retained skills adopted the prefix-cache edit cost sentence in
+`context-optimization`. This repository did not import the new
 `self-managed-context` skill or the routing lines that point to it; see
 [conditional skill decisions](docs/conditional-skill-decisions.md#self-managed-context).
 
 Re-reviewed 2026-10-26 against `9ff0c99108b36d3b886defd825d8ac1f47dba374`
-(upstream PR #141, 2026-10-11). Only `long-horizon-prompting` changed; the
-other 16 imported skills keep their `58b55a89` pin because their upstream
-paths are unchanged. Adopted, with `claim-*` IDs rewritten as dated
-`skill://` evidence links: the MASS handoff-contract additions to
-`skills/long-horizon-prompting/SKILL.md`,
-`skills/long-horizon-prompting/references/research-evidence.md`,
-`skills/long-horizon-prompting/references/task-brief-template.md`, and the
-new `skills/long-horizon-prompting/references/mass-handoff-contracts.md`.
-The upstream researcher claims-corpus wiring was not imported, consistent
-with the original import scope.
+(upstream PR #141, 2026-10-11). The retained skills keep their `58b55a89` pin
+because their upstream paths are unchanged.
 
 Copyright (c) 2025 Context Engineering Agent Skills Contributors. Imported
 materials are provided under the MIT License; see
@@ -36,6 +27,8 @@ materials are provided under the MIT License; see
 
 Import scope: the 17 direct child skill directories from upstream `skills/`,
 including their `SKILL.md` files, references, and illustrative scripts.
+Retained: `context-optimization`, `evaluation`, `harness-engineering`, and
+`tool-design`. The others were removed as unused; Git history keeps them.
 Upstream plugin, researcher, and examples infrastructure was excluded.
 
 Import date: 2026-07-18.
@@ -44,20 +37,16 @@ Import date: 2026-07-18.
 
 Source: https://github.com/ML-SystemDesign/MLSystemDesign
 
-The following local skills contain material from the named source snapshots:
+The following local skill contains material from the named source snapshot:
 
 | Local skill | Source path | Source commit | Adaptation |
 |---|---|---|---|
 | `lossless-doc-compress` | `skills/lossless-doc-compress` | `61b9bcdb971e7424cdc4d400085338dc35da910e` | Modified (hedging examples, self-check, templates, exclusions; 2026-10-06) |
-| `ml-system-design-review` | `skills/ml-system-design-review` | `90830cd7e52dc2cd6ff2a0d69d96f042759d3430` | Modified (metadata; rubric and pass^k additions, 2026-10-06) |
 
-The upstream repository distributes these skills under the MIT License. Keep
+The upstream repository distributes this skill under the MIT License. Keep
 the upstream notice in
 [LICENSE-ml-system-design](LICENSE-ml-system-design). The exact
-`lossless-doc-compress` snapshot includes that license. The license file was
-added after the `ml-system-design-review` snapshot, at upstream commit
-`d330164abcfe296330180962a5b8a92aeb736842`. This record distinguishes the
-content snapshot from the later repository license record.
+`lossless-doc-compress` snapshot includes that license.
 
 ## Leancode Skills
 

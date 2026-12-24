@@ -1,2 +1,0 @@
-# Supported Python: 3.10+
-numpy>=1.21.2

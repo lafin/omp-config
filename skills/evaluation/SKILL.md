@@ -26,9 +26,7 @@ Activate this skill when:
 - Evaluating production systems continuously
 
 Do not activate this skill for adjacent work owned by other skills:
-- Designing the LLM judge itself, pairwise comparison, judge calibration, or bias mitigation: `advanced-evaluation`.
 - Designing autonomous control surfaces, novelty gates, rollback, or PR approval boundaries: `harness-engineering`.
-- Debugging a specific context failure mode before measuring it: `context-degradation`.
 
 ## Core Concepts
 
@@ -36,7 +34,7 @@ Focus evaluation on outcomes rather than execution paths, because agents may fin
 
 Use multi-dimensional rubrics instead of single scores because one number hides critical failures in specific dimensions. Capture factual accuracy, completeness, citation accuracy, source quality, and tool efficiency as separate dimensions, then weight them for the use case.
 
-Use model-judged evaluation only after deterministic checks and rubrics are stable. When the work centers on judge prompts, pairwise comparison, calibration, or bias mitigation, switch to Advanced Evaluation.
+Use model-judged evaluation only after deterministic checks and rubrics are stable.
 
 Run deterministic validation before LLM judgment whenever the artifact has machine-checkable structure. Schema validity, duplicate keys, rubric math, manifest sync, retrieval status, and required evidence paths should fail fast before an evaluator spends tokens or returns a subjective score.
 
@@ -269,15 +267,11 @@ A caller-specified layout overrides this format; follow it exactly. When it asks
 
 ## Integration
 
-This skill owns outcome measurement and quality gates. Adjacent skills own specialized evaluator design and control-loop governance:
+This skill owns outcome measurement and quality gates. Adjacent skills own control-loop governance and the systems under test:
 
-- `advanced-evaluation`: LLM-as-judge prompt design, pairwise comparison, calibration, and bias mitigation.
 - `harness-engineering`: locked evaluators, editable surfaces, rollback, and human approval boundaries.
-- `context-degradation`: detecting and measuring degradation patterns.
 - `context-optimization`: measuring token, cost, latency, and quality effects of optimizations.
-- `multi-agent-patterns`: evaluating coordination quality and parallelization trade-offs.
 - `tool-design`: evaluating tool selection and recovery effectiveness.
-- `memory-systems`: evaluating memory retrieval and retention quality.
 
 ## References
 

@@ -28,8 +28,6 @@ Activate this skill when:
 Do not activate this skill for adjacent work owned by other skills:
 - General quality gates, regression suites, or outcome metrics without autonomous control surfaces: `evaluation`.
 - Tool schemas, response formats, and recovery errors for harness tools: `tool-design`.
-- Project-level task-model fit, pipeline shape, and cost planning: `project-development`.
-- Wording of the launch brief itself (success predicate, non-counting outcomes, effort floor, return condition): `long-horizon-prompting`.
 
 ## Core Concepts
 
@@ -222,11 +220,7 @@ A caller-specified layout overrides this format; follow it exactly. When it asks
 This skill connects to:
 
 - evaluation - Rubrics and quality gates provide the locked feedback surface
-- advanced-evaluation - Pairwise comparison and bias mitigation improve proposal review
-- filesystem-context - Durable logs, scratchpads, and thread files preserve state
-- multi-agent-patterns - Researcher, verifier, monitor, and writer agents need isolated contexts
 - tool-design - Harness tools must expose clear contracts and recovery errors
-- project-development - File-based pipelines and task-model fit analysis keep loops simple
 
 ## References
 

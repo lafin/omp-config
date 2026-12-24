@@ -1,6 +1,6 @@
 ---
 name: api-and-interface-design
-description: "Design public application interfaces: REST and GraphQL APIs, module and library boundaries, type and schema contracts, structured errors, validation, idempotency, and compatibility. Use when consumers need a stable callable or wire contract. Route agent or MCP tool schemas to tool-design and whole-project pipeline shape to project-development. Not for operational rollout or removal of an already deprecated contract."
+description: "Design public application interfaces: REST and GraphQL APIs, module and library boundaries, type and schema contracts, structured errors, validation, idempotency, and compatibility. Use when consumers need a stable callable or wire contract. Route agent or MCP tool schemas to tool-design. Not for whole-project pipeline shape, or for operational rollout or removal of an already deprecated contract."
 license: MIT
 metadata:
   upstream: "https://github.com/addyosmani/agent-skills"
@@ -23,8 +23,8 @@ no consumer needs.
 Use this skill when the unit of work is a public application interface: REST,
 GraphQL, module or library exports, serialized schemas, boundary validation,
 error envelopes, idempotency, and changes whose safety depends on what current
-consumers can observe. Route agent or MCP tool schemas to `tool-design`,
-whole-project or pipeline shape to `project-development`. This skill defines the
+consumers can observe. Route agent or MCP tool schemas to `tool-design`.
+Whole-project or pipeline shape is out of scope. This skill defines the
 replacement interface and its compatibility boundary. Operational rollout or
 removal of a deprecated contract is outside it: if the task includes that work,
 do it with the repository's normal workflow.

@@ -1,6 +1,6 @@
 ---
 name: source-driven-development
-description: "Use when implementing or reviewing code whose correctness depends on a pinned external package, API, framework, runtime, or standard: detect the effective version from repository evidence, reconcile narrow primary documentation, cite non-obvious behavior, and mark evidence gaps unverified. Excludes project shaping (project-development), agent tool schemas (tool-design), and generic context budgeting (context-optimization)."
+description: "Use when implementing or reviewing code whose correctness depends on a pinned external package, API, framework, runtime, or standard: detect the effective version from repository evidence, reconcile narrow primary documentation, cite non-obvious behavior, and mark evidence gaps unverified. Excludes project shaping, agent tool schemas (tool-design), and generic context budgeting (context-optimization)."
 license: MIT
 metadata:
   upstream: "https://github.com/addyosmani/agent-skills"
@@ -20,7 +20,6 @@ Use this skill when external version semantics determine code: API signatures, d
 
 Route adjacent units elsewhere:
 
-- Whether an LLM is appropriate and how to shape a project or multi-stage pipeline: `project-development`.
 - Agent or MCP tool descriptions, schemas, responses, and error contracts: `tool-design`.
 - Prompt-context budgets, retrieval scope, masking, and token cost: `context-optimization`.
 - Ordinary implementation whose correctness does not depend on external version semantics: use the repository's normal implementation workflow.

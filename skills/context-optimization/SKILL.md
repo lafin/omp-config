@@ -24,11 +24,6 @@ Activate this skill when:
 - Context partitioning can extend effective capacity across agents
 - Budget triggers are needed for masking, compaction, or partitioning
 
-Do not activate this skill for adjacent work owned by other skills:
-- Diagnosing active lost-in-middle, poisoning, distraction, confusion, or clash: `context-degradation`.
-- Designing a structured handoff summary for a long conversation: `context-compression`.
-- Storing large outputs, plans, or logs as files: `filesystem-context`.
-
 ## Core Concepts
 
 Apply four primary strategies in this priority order:
@@ -49,7 +44,7 @@ The governing principle: context quality matters more than quantity. Every optim
 
 Trigger compaction at the workload's `measured_safe_limit`, before context pressure causes missed instructions or truncation. Apply masking first, then compact whichever measured category consumes the most tokens rather than assuming tool outputs always dominate. Never compress the system prompt. Set token-reduction and quality-loss targets from a measured task baseline.
 
-What a summary must preserve, how to structure it, and how to probe it belong to `context-compression`. When a request also asks for summary sections or probe questions, give only the trigger and budget policy, and name `context-compression` as the owner of the rest.
+The summary must preserve task goals, user constraints, decisions, changed files, and next steps. Check it with probe questions that a continuing agent must answer from the summary alone.
 
 ### Observation Masking
 
@@ -181,7 +176,7 @@ triggers:
 
 2. **Timestamps in system prompts destroy cache hit rates**: Including `Current date: {today}` or similar dynamic content in the system prompt forces a full cache miss on every new day (or every request, if using time-of-day). Move dynamic metadata into a user message or a separate tool result appended after the stable prefix.
 
-3. **Compaction under pressure loses critical state**: A model performing compaction near its context limit can omit task goals, user constraints, or nuanced state. Trigger compaction at the measured safe limit, not the window limit. If compaction must happen late, use a separate model call with a clean context containing only the material to summarize; `context-compression` covers validating the summary afterward.
+3. **Compaction under pressure loses critical state**: A model performing compaction near its context limit can omit task goals, user constraints, or nuanced state. Trigger compaction at the measured safe limit, not the window limit. If compaction must happen late, use a separate model call with a clean context containing only the material to summarize, then probe the summary before relying on it.
 
 4. **Masking error outputs breaks debugging loops**: Over-aggressive masking hides error messages, stack traces, and failure details that the agent needs in subsequent turns to diagnose and fix issues. During active debugging, preserve error-related observations until the issue is resolved.
 
@@ -193,14 +188,9 @@ A caller-specified layout overrides this format; follow it exactly. When it asks
 
 ## Integration
 
-This skill owns token-efficiency tactics and budget policy. Adjacent skills own diagnosis, storage, and architecture:
+This skill owns token-efficiency tactics and budget policy. An adjacent skill owns measurement:
 
-- `context-degradation`: diagnosis when output quality has already dropped.
-- `context-compression`: lossy summarization and handoff strategy.
-- `filesystem-context`: file-backed offloading for full outputs and logs.
-- `multi-agent-patterns`: partitioning work across isolated agent contexts.
 - `evaluation`: measuring whether the optimization improved quality, cost, or latency.
-- `memory-systems`: persistent retrieval layers that feed context just in time.
 
 ## References
 
@@ -218,7 +208,6 @@ Runnable script:
 - **Failure:** The demo exits non-zero only on an uncaught Python error. Repair the reported import, invalid argument, or input-type error; an optimization recommendation is report data, not a process failure.
 
 Related skills in this collection:
-- context-degradation - Read when: diagnosing why agent performance has dropped and needing to identify which degradation pattern is occurring before selecting an optimization
 - evaluation - Read when: setting up metrics and benchmarks to measure whether an optimization technique actually improved outcomes
 
 External resources:

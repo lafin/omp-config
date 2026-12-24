@@ -1,6 +1,6 @@
 ---
 name: sqlite
-description: "Use when writing or reviewing code that stores data in SQLite, in any language and especially Rust with rusqlite: connection setup and PRAGMAs, WAL and locking, SQLITE_BUSY, transactions, STRICT schemas, user_version migrations, queries and upserts, error codes, FTS5 integrity, backups, VACUUM, and corruption. Not for general Rust code (rust), other database engines, exploit review (security-review), or choosing an agent memory architecture (memory-systems)."
+description: "Use when writing or reviewing code that stores data in SQLite, in any language and especially Rust with rusqlite: connection setup and PRAGMAs, WAL and locking, SQLITE_BUSY, transactions, STRICT schemas, user_version migrations, queries and upserts, error codes, FTS5 integrity, backups, VACUUM, and corruption. Not for general Rust code (rust), other database engines, exploit review (security-review), or choosing an agent memory architecture."
 license: MIT
 metadata:
   provenance: repository-original

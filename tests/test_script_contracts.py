@@ -1,5 +1,4 @@
 import importlib.util
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -8,41 +7,18 @@ import sys
 import tempfile
 import unittest
 
-import numpy as np
-
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_PATHS = sorted(ROOT.glob("skills/*/scripts/*.py"))
-TEMPLATE_PATHS = {
-    Path("skills/project-development/scripts/pipeline_template.py"),
-}
 PRODUCTION_PATHS = {
     Path("skills/autoresearch/scripts/orchestrate.py"),
     Path("skills/autoresearch/scripts/score_regression.py"),
 }
 BOUNDARY_TERMS = {
-    Path("skills/context-compression/scripts/compression_evaluator.py"): (
-        "heuristic stub",
-        "mock response",
-        "simplified heuristics",
-        "token estimation",
-        "fact extraction",
-        "no model api is called",
-    ),
     Path("skills/evaluation/scripts/evaluator.py"): (
         "scoring is heuristic",
         "simulated agent output",
         "no agent or model is executed",
-    ),
-    Path("skills/memory-systems/scripts/memory_store.py"): (
-        "stub vectors",
-        "storage is in-memory",
-        "consolidation is not implemented",
-        "no embedding model is called",
-    ),
-    Path("skills/multi-agent-patterns/scripts/coordination.py"): (
-        "rule-based simulations",
-        "no agents, models, or remote workers are invoked",
     ),
 }
 
@@ -71,15 +47,13 @@ class ScriptContractTests(unittest.TestCase):
                 self.assertEqual(1, len(status_lines))
                 relative_path = path.relative_to(ROOT)
                 expected = (
-                    "Status: Template"
-                    if relative_path in TEMPLATE_PATHS
-                    else "Status: Production helper"
+                    "Status: Production helper"
                     if relative_path in PRODUCTION_PATHS
                     else "Status: Example"
                 )
                 self.assertEqual(expected, status_lines[0])
 
-    def test_stub_and_template_boundaries_are_public(self) -> None:
+    def test_stub_boundaries_are_public(self) -> None:
         for relative_path in BOUNDARY_TERMS:
             with self.subTest(script=relative_path):
                 doc = import_script(ROOT / relative_path).__doc__ or ""
@@ -87,11 +61,6 @@ class ScriptContractTests(unittest.TestCase):
                 self.assertTrue(
                     any(term in doc.lower() for term in ("heuristic", "simulat", "stub"))
                 )
-
-        for relative_path in TEMPLATE_PATHS:
-            with self.subTest(script=relative_path):
-                doc = import_script(ROOT / relative_path).__doc__ or ""
-                self.assertIn("Replacement points:", doc)
 
     def test_skill_docs_publish_actionable_script_contracts(self) -> None:
         for path in SCRIPT_PATHS:
@@ -116,8 +85,6 @@ class ScriptContractTests(unittest.TestCase):
                     body,
                     "Run must give a repository-root command",
                 )
-                if relative_path in TEMPLATE_PATHS:
-                    self.assertIn("**Replacement points:**", body)
 
     def test_example_demos_run_without_credentials(self) -> None:
         env = os.environ.copy()
@@ -131,8 +98,6 @@ class ScriptContractTests(unittest.TestCase):
             env.pop(name, None)
 
         for path in SCRIPT_PATHS:
-            if path.relative_to(ROOT) in TEMPLATE_PATHS:
-                continue
             with self.subTest(script=path.relative_to(ROOT)), tempfile.TemporaryDirectory() as cwd:
                 # Production helpers are argument-driven CLIs; --help is their credential-free entry point.
                 extra = ["--help"] if path.relative_to(ROOT) in PRODUCTION_PATHS else []
@@ -150,43 +115,6 @@ class ScriptContractTests(unittest.TestCase):
                     self.assertIn("boundary:", stdout)
                     for term in BOUNDARY_TERMS[path.relative_to(ROOT)]:
                         self.assertIn(term, stdout)
-
-    def test_embeddings_are_stable_across_fresh_processes(self) -> None:
-        path = ROOT / "skills/memory-systems/scripts/memory_store.py"
-        program = """
-import json
-import runpy
-import sys
-module = runpy.run_path(sys.argv[1])
-store = module["VectorStore"](dimension=32)
-index = store.add("stable embedding contract")
-print(json.dumps(store.vectors[index].tolist()))
-"""
-        outputs = []
-        for hash_seed in ("1", "2"):
-            env = os.environ.copy()
-            env["PYTHONHASHSEED"] = hash_seed
-            completed = subprocess.run(
-                [sys.executable, "-c", program, str(path)],
-                env=env,
-                capture_output=True,
-                text=True,
-                check=True,
-                timeout=30,
-            )
-            outputs.append(json.loads(completed.stdout))
-
-        self.assertEqual(outputs[0], outputs[1])
-
-    def test_embedding_does_not_mutate_global_numpy_rng(self) -> None:
-        module = import_script(ROOT / "skills/memory-systems/scripts/memory_store.py")
-        np.random.seed(2026)
-        expected = np.random.random(8)
-        np.random.seed(2026)
-
-        module.VectorStore(dimension=16).add("local generator")
-
-        np.testing.assert_array_equal(expected, np.random.random(8))
 
 
 if __name__ == "__main__":

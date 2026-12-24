@@ -14,7 +14,7 @@ Simplified Engineering English (SEE) is a controlled-language workflow for softw
 
 Use SEE when prose controls an operation, implementation, test, audit, translation, agent action, or consequential reader decision.
 
-Do not use SEE to decide architecture, code structure, implementation, test design, or rendered accessibility behavior. Do not use it for marketing, casual chat, or code identifiers. Route information-preserving document compression to `lossless-doc-compress`, session handoffs to `context-compression`, evaluation design to `evaluation`, tool interfaces to `tool-design`, project and pipeline design to `project-development`, ML design review to `ml-system-design-review`, implementation minimality to `leancode`, and source-code complexity review to `leancode-review`.
+Do not use SEE to decide architecture, code structure, implementation, test design, or rendered accessibility behavior. Do not use it for marketing, casual chat, or code identifiers. Route information-preserving document compression to `lossless-doc-compress`, evaluation design to `evaluation`, tool interfaces to `tool-design`, implementation minimality to `leancode`, and source-code complexity review to `leancode-review`.
 
 ## Preservation Invariant
 
