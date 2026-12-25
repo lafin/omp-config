@@ -110,10 +110,9 @@ https://github.com/addyosmani/agent-skills, originally at commit
 upstream JavaScript idempotency example, and a reworded React 19 quote. None
 apply: the local skill replaced that example with language-neutral pseudocode
 (its error envelope is already `{error: {code, message}}`) and did not port the
-React citation example. The rejected
-`deprecation-and-migration` proposal is retained at git tag
-`admit/deprecation-and-migration-treatment`. The upstream MIT notice is
-preserved in [LICENSE-addy-agent-skills](LICENSE-addy-agent-skills).
+React citation example. The rejected `deprecation-and-migration` proposal was
+never added to the catalog, and its text was not retained. The upstream MIT
+notice is preserved in [LICENSE-addy-agent-skills](LICENSE-addy-agent-skills).
 
 ## ECC Adaptations
 
@@ -125,9 +124,6 @@ that commit. The upstream MIT notice is preserved in [LICENSE-ecc](LICENSE-ecc).
 - `skills/security-review/` (admitted): modified from
   https://github.com/affaan-m/ECC/blob/4eb71d92a39cab44ad40ac9d8a6a5ccb4029d6c2/skills/security-review/SKILL.md
   and https://github.com/affaan-m/ECC/blob/4eb71d92a39cab44ad40ac9d8a6a5ccb4029d6c2/skills/security-review/cloud-infrastructure-security.md.
-- `deprecation-and-migration/references/database-migrations.md` (rejected
-  proposal, git tag `admit/deprecation-and-migration-treatment`): modified from
-  https://github.com/affaan-m/ECC/blob/4eb71d92a39cab44ad40ac9d8a6a5ccb4029d6c2/skills/database-migrations/SKILL.md.
 - `skills/source-driven-development/SKILL.md` step 0 and the
   adopt / extend / build decision (admitted): inspired by
   https://github.com/affaan-m/ECC/blob/4eb71d92a39cab44ad40ac9d8a6a5ccb4029d6c2/skills/search-first/SKILL.md.

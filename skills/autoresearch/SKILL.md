@@ -1,17 +1,15 @@
 ---
 name: autoresearch
 description: >
-  Bounded modify, verify, keep-or-revert loops toward a mechanical metric,
-  plus the subcommands built on them: plan, debug, fix, security, ship,
-  scenario, predict, learn, reason, probe, evals, improve, regression. One
-  change per iteration, committed, verified by a command that prints a number
-  or error count, reverted if worse, logged to a results TSV. Use when the
-  user says "autoresearch", "iterate until the tests pass", "optimize X
-  against this command", "fix errors one by one until zero", "keep trying
-  until the metric improves", "run a regression gate", or "/autoresearch".
-  Not for a one-shot security review (security-review) or over-engineering
-  review (leancode-review), designing evals or rubrics (evaluation), or
-  optimizing an agent's own harness or prompts (harness-engineering).
+  Bounded loops toward a mechanical metric: one committed change per
+  iteration, verified by a command that prints a number or error count, kept
+  or reverted. Use for "autoresearch", "/autoresearch" and its subcommands,
+  "iterate until the tests pass", "optimize X against this command", "fix
+  errors one by one until zero", "keep trying until the metric improves", or
+  "run a regression gate". Not for a one-shot security review
+  (security-review) or over-engineering review (leancode-review), designing
+  evals or rubrics (evaluation), or designing agent harnesses
+  (harness-engineering).
 license: MIT
 metadata:
   upstream: "uditgoenka/autoresearch"

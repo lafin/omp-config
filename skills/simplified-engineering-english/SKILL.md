@@ -1,6 +1,6 @@
 ---
 name: simplified-engineering-english
-description: "Use this skill when writing or reviewing software-engineering prose that people or agents must act on: procedures, runbooks, requirements, contracts, API reference, design documents, ADRs, PRs, issues, comments, error messages, incident records, and diagnostics. It preserves facts, conditions, qualifiers, numbers, units, versions, identifiers, commands, quotations, obligation force, uncertainty, and causal claims while reducing ambiguity. Route document compression, session summaries, evaluation design, tool and project architecture, implementation minimality, ML architecture review, and source-code review to their dedicated skills; SEE governs prose only."
+description: "Use this skill when writing or reviewing software-engineering prose that people or agents must act on: procedures, runbooks, requirements, contracts, API reference, design documents, ADRs, PRs, issues, comments, error messages, incident records, and diagnostics. It reduces ambiguity while preserving facts, conditions, numbers, identifiers, commands, quotations, obligation force, uncertainty, and causal claims. Not for document compression (lossless-doc-compress), evaluation design, tool design, implementation minimality, or source-code review; SEE governs prose only."
 license: MIT
 metadata:
   provenance: repository-original

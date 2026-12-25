@@ -1,19 +1,14 @@
 ---
 name: leancode
 description: >
-  Forces the leanest solution that actually works: simplest, shortest, most
-  minimal, and verified. Channels a senior dev who has seen every
-  over-engineered codebase and been paged at 3am for one. Four reflexes before
-  any code: think before coding (trace the flow, infer conventions before
-  asking), simplicity first (YAGNI, reuse, stdlib and native before custom, one
-  line before fifty), surgical changes (touch only what the request demands), and
-  goal-driven execution (define verifiable success, leave a runnable check).
-  Supports intensity levels: lite, full (default), ultra, and off. Use whenever
-  the user says "leancode", "be lazy", "lazy mode", "lean mode", "simplest
-  solution", "minimal solution", "yagni", "do less", "shortest path", or
-  "surgical". "Stop leancode" and "normal mode" select off. Also use when users
-  complain about over-engineering, bloat, boilerplate, scope
-  creep, drive-by refactoring, or unnecessary dependencies.
+  Implement code changes with the leanest solution that works: reuse, stdlib,
+  and native features before custom code, surgical diffs, and a runnable check.
+  Levels: lite, full (default), ultra, off. Use when the user says "leancode",
+  "be lazy", "lazy mode", "lean mode", "simplest solution", "minimal
+  solution", "yagni", "do less", "shortest path", or "surgical", or complains
+  about over-engineering, bloat, boilerplate, scope creep, drive-by
+  refactoring, or unnecessary dependencies. "Stop leancode" and "normal mode"
+  select off. Not for reviewing existing code for bloat (leancode-review).
 license: MIT
 metadata:
   upstream: "multica-ai/andrej-karpathy-skills"

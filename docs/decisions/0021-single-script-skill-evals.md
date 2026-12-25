@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-24
-- **Supersedes:** 0001, 0016, 0018, 0020, and the evaluation gates in the plans under `docs/`
+- **Supersedes:** decisions 0001–0020 and the plans under `docs/`, now only in Git history (commit `5a44c0a`); conclusions that still apply are in [skill decisions](../conditional-skill-decisions.md)
 
 ## Context
 
@@ -16,4 +16,4 @@ The suite manifest, revision pins, holdout lifecycle, and admission gates needed
 
 - The judge is a model, by default from the same family as the model under test. Each run tests it against the stored bad answers.
 - There is no unseen data. A skill can be overfitted to its cases; add cases from real failures.
-- Recorded results were deleted. Links to `evals/` files in earlier decisions, plans, and `backlog.md` resolve only in Git history before this change.
+- Recorded results were deleted. They exist only in Git history before this change.

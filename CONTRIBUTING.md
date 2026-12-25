@@ -104,4 +104,4 @@ Before requesting review:
 4. Confirm that `evals/run.py` reports no regression for every changed skill.
 5. Record unresolved evidence as a blocker.
 
-Objective validation does not prove trigger quality, exclusion completeness, workflow correctness, semantic overlap, or exit-evidence adequacy. Those decisions require contributor review and, where applicable, live evaluation. Required human review, qualified technical attestation, durable external artifact storage, and credentials must be supplied by authorized people or systems; contributors must not synthesize them.
+Objective validation does not prove trigger quality, exclusion completeness, workflow correctness, semantic overlap, or exit-evidence adequacy. Those decisions require contributor review and, where applicable, live evaluation. Contributors must not synthesize a required human review.

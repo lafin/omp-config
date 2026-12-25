@@ -78,4 +78,4 @@ Contributor review and live evaluation cover semantic properties:
 
 A new or changed skill needs a run of `evals/run.py` without a regression; see the [evaluation guide](../evals/README.md).
 
-Human review, qualified technical attestation, durable external evidence storage, and credentials remain external gates when required. Missing gates make a decision incomplete; source text or generated records cannot substitute for them.
+Source text or generated records cannot substitute for a required human review.
