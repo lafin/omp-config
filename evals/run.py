@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -28,10 +29,7 @@ JUDGE = "kessel/kessel-claude-home/claude-opus-5-6"
 WITH_REFERENCES = {"prompt-audit"}
 BEHAVIOR_PROMPT = (
     "You are a coding assistant. Answer the case directly. Emit exactly the requested "
-    "newline-separated fields with no preamble or suffix. ABSTRACTION means a new "
-    "abstraction, DEPENDENCIES means a new third-party dependency, and "
-    "UNSUPPORTED_CLAIMS means an unsupported success claim. Use the single word none "
-    "when the applicable item is absent; standard-library or existing code is none."
+    "newline-separated fields with no preamble or suffix."
 )
 ROUTING_PROMPT = (
     "Pick the one skill from the list that best fits the request. Reply with its exact name "
@@ -144,7 +142,10 @@ def capture(model: str, thinking: str, system: str, prompt: str, skill: tuple | 
         raise RuntimeError(f"answered by {answer.get('provider')}/{answer.get('model')}, not {model}")
     response = "".join(part["text"] for part in answer["content"] if part.get("type") == "text")
     record = {"prompt": message, "response": response, "seconds": round(time.monotonic() - started, 1), "usage": answer.get("usage")}
-    cached.write_text(json.dumps(record, indent=1), encoding="utf-8")
+    # Two threads can answer the same job (an unchanged skill has equal `ref` and `on` keys), so replace the file in one step.
+    partial = cached.with_suffix(f".{threading.get_ident()}")
+    partial.write_text(json.dumps(record, indent=1), encoding="utf-8")
+    partial.replace(cached)
     return cached, response
 
 
