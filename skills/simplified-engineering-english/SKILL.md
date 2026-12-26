@@ -79,7 +79,7 @@ If the source reports an observation but no failure, do not add an unknown-cause
 1. Honor an explicit no-op constraint before applying style guidance. Then identify the audience, publication channel, artifact card, and selected profile.
 2. Inventory source facts, typed technical roles and relations, conditions, exceptions, modal, temporal, and provenance qualifiers, numbers, units, versions, status codes, protected spans, quotations, obligation force, uncertainty, and causal claims. Keep descriptive facts separate from obligations: never add a declared obligation keyword to a statement that does not contain one. Preserve authorization tense and exclusive scope.
 3. Identify authorized redactions and authoritative ecosystem or project terminology.
-4. Apply the dictionary and detailed rules without changing the inventory.
+4. Apply the rules in this file without changing the inventory. Read `references/rules.md` for the strict profile or a review that cites rule IDs. Read `references/dictionary.md` when terminology is in question.
 5. Restructure the artifact only as much as the identified defects require.
 6. Report consequential source ambiguity instead of selecting an unsupported interpretation. Before reporting an ambiguity, identify at least two materially different interpretations supported by the source and the consequential difference. The absence of an unstated detail and the conventional omitted subject of an imperative are not ambiguities by themselves. A vague term, placeholder noun, or underdefined criterion in the source can be ambiguous when it permits materially different actions, referents, or verification verdicts; report those interpretations and their consequence. If the source does not support two interpretations, do not report an ambiguity; preserve explicit uncertainty or an evidence limitation as a fact.
 7. Run a literal-preservation gate before returning: for each exact token, protected name, command, value, and quotation, search for the exact source bytes in the rewritten content. A copy in an ambiguity, rationale, or metadata field does not satisfy preservation in the rewrite. If a span is missing, paste the source span back without retyping or editing it. Check punctuation immediately before and after quotations separately. Then compare the rewrite with the full inventory and resolve every unexplained difference.
@@ -116,7 +116,7 @@ Do not describe text as SEE-conforming unless every applicable rule has an enfor
 
 ## References
 
-- Detailed rules, sources, profiles, severities, enforcement classes, examples, and legacy-rule inventory: `references/rules.md`
+- Detailed rules, sources, profiles, severities, enforcement classes, and examples: `references/rules.md`
 - Material terminology distinctions, lexical defaults, project glossary governance, and exemptions: `references/dictionary.md`
 
 SEE derives its controlled-language structure from ASD-STE100. The detailed reference identifies adopted, adapted, SEE-policy, house-style, and heuristic relationships. SEE reproduces no official STE dictionary and makes no certification claim.

@@ -1,6 +1,6 @@
 ---
 name: context-optimization
-description: "This skill should be used for improving context efficiency: context budgeting, observation masking, prefix or KV-cache strategy, partitioning, token-cost reduction, retrieval scoping, and extending effective context capacity without lowering answer quality."
+description: "This skill should be used for improving context efficiency: context budgeting, observation masking, prefix or KV-cache strategy, partitioning, token-cost reduction, retrieval scoping, and extending effective context capacity without lowering answer quality. Not for auditing instruction files (prompt-audit) or shortening documents (lossless-doc-compress)."
 license: MIT
 metadata:
   upstream: "muratcankoylan/Agent-Skills-for-Context-Engineering"
@@ -52,11 +52,11 @@ Mask observations selectively based on recency and ongoing relevance — not uni
 
 - **Never mask**: Observations critical to the current task, observations from the most recent turn, observations used in active reasoning chains, and error outputs when debugging is in progress.
 - **Mask after relevance ends**: Verbose outputs whose key points have already been extracted into the conversation flow. Through native clearing or at a context reset, replace with a compact reference: `[Obs:{ref_id} elided. Key: {summary}. Full content retrievable.]`
-- **Mask before first send**: Repeated/duplicate outputs and boilerplate headers and footers. Shorten them when the tool returns, before they enter history. Do not rewrite turns already sent: some APIs reject changed history, tools, or system prompts when reasoning blocks are replayed. For those turns, use the provider's native clearing or start a new context from a summary.
+- **Mask before first send**: Repeated/duplicate outputs and boilerplate headers and footers. Shorten them when the tool returns, before they enter history. Do not rewrite turns already sent: some APIs reject changed history, tools, or system prompts when reasoning blocks are replayed. For those turns, use the provider's server-side compaction or native clearing, or start a new context from a summary.
 
 Measure masking by reduced observation tokens and retained task quality. Keep the full content externally and a reference ID in context so the agent can request the original when needed.
 
-Prefer native clearing when the provider offers it: Anthropic's tool-result clearing (`clear_tool_uses_20250919`, <https://platform.claude.com/docs/en/build-with-claude/context-editing>) clears old tool results once context passes a configured threshold. Clear in large batches, because each clear invalidates the cache from the cleared point onward; `clear_at_least` sets the minimum cleared per activation.
+For long agent tasks, prefer the provider's server-side compaction. Use tool-result clearing (Anthropic: `clear_tool_uses_20250919`, beta, <https://platform.claude.com/docs/en/build-with-claude/context-editing>) only when it measures better on total cost and task completion. Clear in large batches, because each clear invalidates the cache from the cleared point onward; `clear_at_least` sets the minimum cleared per activation.
 
 ### KV-Cache Optimization
 
@@ -73,7 +73,7 @@ Design prompts for cache stability: remove timestamps, session counters, and req
 
 Provider cache rules (Anthropic <https://platform.claude.com/docs/en/build-with-claude/prompt-caching>, OpenAI <https://developers.openai.com/api/docs/guides/prompt-caching>, Gemini <https://ai.google.dev/gemini-api/docs/caching>):
 - Changing tool definitions invalidates the cache for everything after them.
-- To limit tools for one request, use `tool_choice` or `allowed_tools` instead of removing definitions.
+- To limit tools, keep the definitions unchanged and use the provider's mechanism: OpenAI `allowed_tools`; on Anthropic models that support it, a `tool_removal` block in an appended system message (beta). Anthropic `tool_choice` cannot select a subset. Also reject disallowed calls in the harness.
 - The cache TTL sets the idle budget between agent turns; a turn that starts after expiry rebuilds the prefix. If commands or human replies often pause longer than the default TTL, select the provider's longer TTL if it offers one.
 - Each provider has a minimum cacheable prefix length; shorter prefixes are not cached.
 
@@ -184,7 +184,7 @@ triggers:
 
 6. **Cache miss cost spikes after deployment changes**: Reordering tools, rewording the system prompt, or changing few-shot examples between deployments invalidates the changed prefix. Roll out prompt changes gradually and monitor cache hit rate during deployment windows.
 
-A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put rules and budgets inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+If the caller specifies a layout, follow it exactly.
 
 ## Integration
 
@@ -203,8 +203,8 @@ Runnable script:
 
 - **Status:** Example.
 - **Boundary:** Uses illustrative token, summary, and cache heuristics without a tokenizer, model, or inference service. Token counts use a caller-supplied `count_tokens` function, or a labeled 4-characters-per-token fallback. It does not prove quality, savings, or cache behavior in production.
-- **Run:** From the repository root, run `python skills/context-optimization/scripts/compaction.py`. The demo accepts no arguments or credentials and uses built-in text and budget data. `ContextBudget` takes one trigger threshold, `measured_safe_limit`.
-- **Output:** Writes human-readable token estimates, masking and retrieval status, budget advice, prompt stabilization, and a summary to standard output. Library callers receive strings, tuples, and dictionaries from the exported functions and classes.
+- **Run:** Run `python3 skill://context-optimization/scripts/compaction.py`. The demo accepts no arguments or credentials and uses built-in text and budget data. `ContextBudget` takes one trigger threshold, `measured_safe_limit`.
+- **Output:** Writes human-readable token estimates, masking and retrieval status, budget advice, and a summary to standard output. Library callers receive strings, tuples, and dictionaries from the exported functions and classes.
 - **Failure:** The demo exits non-zero only on an uncaught Python error. Repair the reported import, invalid argument, or input-type error; an optimization recommendation is report data, not a process failure.
 
 Related skills in this collection:

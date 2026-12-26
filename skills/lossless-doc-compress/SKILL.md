@@ -1,6 +1,6 @@
 ---
 name: lossless-doc-compress
-description: Use when asked to compress, tighten, shorten, condense, or de-slop a design doc, PRD, RFC, architecture note, or similar prose "without losing information". Removes only provable redundancy — filler, hedging, LLM-slop, restated content — never a fact, number, decision, or caveat, and flags every judgment call for the author. Returns a compressed document, a categorized removal log, and a shareable scorecard.
+description: Use when asked to compress, tighten, shorten, condense, or de-slop a design doc, PRD, RFC, architecture note, or similar prose "without losing information". Removes only provable redundancy — filler, hedging, LLM-slop, restated content — never a fact, number, decision, or caveat, and flags every judgment call for the author. Returns a compressed document, a categorized removal log, and a shareable scorecard. Not for prompts, skills, or AGENTS.md (prompt-audit), or rewriting for clarity (simplified-engineering-english).
 license: MIT
 metadata:
   upstream: "ML-SystemDesign/MLSystemDesign"
@@ -116,4 +116,4 @@ Format per `references/output-templates.md`: three artifacts, always.
 Name the saved file paths at the end of the run. Per-run outputs are not committed to any
 repo.
 
-A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put the result, removals, and flags inline in their named fields, one line per field, separated by `; `, with no headings, bullets, extra lines, or saved-file note. The scorecard content keeps its template wording inline: the verdict (`Tightened −<percent>% · lossless ✓ · <n> flags`) and `Words: <before> → <after>` as two bare numbers joined by the arrow.
+A layout that the caller specifies overrides this one; follow it exactly. The scorecard content keeps its template wording: the verdict (`Tightened −<percent>% · lossless ✓ · <n> flags`) and `Words: <before> → <after>` as two bare numbers joined by the arrow.

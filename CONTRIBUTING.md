@@ -54,8 +54,10 @@ Before each catalog release, check every pinned upstream for drift and record ea
 
 ```sh
 gh api "repos/<owner>/<repo>/compare/<pinned-sha>...HEAD" \
-  --jq '.files[] | select(.filename | startswith("skills/")) | "\(.status) \(.filename)"'
+  --jq '.files[] | select(.filename | startswith("<upstream directory or file>")) | "\(.status) \(.filename)"'
 ```
+
+Take the directory or file from the pin's import scope; it is not always under `skills/`. For a gist, compare the pinned revision with `gh api gists/<id>/commits`.
 
 ## References and progressive disclosure
 

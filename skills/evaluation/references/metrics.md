@@ -124,7 +124,7 @@ EVALUATION_DIMENSIONS = {
     },
     "tool_efficiency": {
         "weight": 0.20,
-        "minimum": 0.3,
+        "minimum": 0.0,
         "description": "Right tools used reasonably",
         "levels": {
             "excellent": 1.0,

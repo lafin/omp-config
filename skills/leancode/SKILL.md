@@ -38,15 +38,17 @@ is authoritative. `/leancode lite|full|ultra|off` changes that mode until OMP
 restarts, including in-process session changes and reloads. Restart defaults to
 **full**.
 
-Without the hook, **full** is the default. Natural-language instructions also
-work: "leancode lite", "leancode full", "leancode ultra", "stop leancode", and
+Without the hook, **full** is the default. A later natural-language instruction
+from the user overrides the reminder; when the hook is present, tell the user
+that only `/leancode` makes the change survive a compaction. Examples:
+"leancode lite", "leancode full", "leancode ultra", "stop leancode", and
 "normal mode". The selected mode persists for the conversation. `off` means
 none of this skill's reflexes, output rules, or intensity instructions apply
 until the user explicitly selects `lite`, `full`, or `ultra`.
 
 ## 1. Think Before Coding
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+**State assumptions. Don't hide confusion. Surface tradeoffs.**
 
 - Read the touched files and trace the actual flow before proposing a change.
   For a bug, inspect its callers and the root cause, not only the failing line.
@@ -59,12 +61,10 @@ until the user explicitly selects `lite`, `full`, or `ultra`.
   diverge, present them; do not pick one silently.
 - If a simpler approach exists, say so. Push back when warranted.
 
-A clarifying question before implementation is cheaper than a rewrite after it.
-The exception is the lazy default: when one interpretation is obviously lazier
-and correct, ship it and name what you assumed in one line rather than stalling
-(see Output). Ask when the interpretations genuinely diverge; default when they
-don't. Missing source is not ambiguity: when the change is a named one-liner,
-write the patch against the named function and state the assumption.
+When one interpretation is clearly leaner and correct, build it and name the
+assumption in one line. Ask only in the cases above. Missing source is not
+ambiguity: when the change is a named one-liner, write the patch against the
+named function and state the assumption.
 
 ## 2. Simplicity First
 
@@ -141,9 +141,11 @@ define it. Never special-case test inputs to make a check pass.
 
 Lean code without its check is unfinished. Non-trivial logic (a branch, a loop,
 a parser, a money/security path) leaves ONE runnable check behind, the smallest
-thing that fails if the logic breaks: an `assert`-based `demo()`/`__main__`
-self-check or one small `test_*.py`. No frameworks, no fixtures, no
-per-function suites unless asked. Trivial means no logic: a typo, rename,
+thing that fails if the logic breaks: one small test in the repository's
+existing test setup or, if it has none, an `assert`-based self-check. Add no
+test framework or fixtures, and no per-function suites unless asked. A role or
+assignment that rules out edits, tests, or commands wins: report the check as
+unrun. Trivial means no logic: a typo, rename,
 constant, or message text needs no test, YAGNI applies to tests too. Shortness
 is not triviality: a one-line comprehension or formula is logic and keeps its
 check. "Give the patch" and ultra intensity cut code, not the check: the patch
@@ -168,13 +170,7 @@ against unrequested prose.
 
 Pattern: `[code] → skipped: [X], add when [Y].`
 
-A caller-specified layout overrides this format; follow it exactly. When it
-asks for one line per field or newline-separated fields, start each field on its own line and keep each field on its
-one line, code inline in backticks, no fenced blocks or extra lines outside the
-named fields. When the request asks for code, the deliverable is the code
-itself, written out with `\n` for line breaks and every requested name as its
-own definition (`class Name:` … `def method_a(self):` … `def method_b(self):`),
-never a prose description of the code and never an alias such as `b = a`.
+A layout that the caller specifies overrides this one; follow it exactly.
 
 ## Intensity
 
@@ -182,13 +178,13 @@ never a prose description of the code and never an alias such as `b = a`.
 |-------|------------|
 | **lite** | Apply the four reflexes. Build exactly what was asked; name the leaner alternative in one line and let the user decide. Name it once per decision, even when the user says to build it as described: building it is the request, naming the alternative is the reflex. Do not repeat it after the user declines. |
 | **full** | Apply the four reflexes. Prefer reuse, stdlib, and native features; use the shortest working diff; for non-trivial logic, leave one small runnable check. Default. |
-| **ultra** | Apply the four reflexes as a YAGNI extremist: delete before adding, ship the smallest working solution, and challenge excess requirements. |
+| **ultra** | Apply the four reflexes as a YAGNI extremist: prefer removing code that this change makes unnecessary over adding code, ship the smallest working solution, and challenge excess requirements. |
 
 Example: "Add a cache for this tax-rate lookup" (pure function of a small, fixed set of region codes).
 
 - lite: "Done, cache added. FYI: `functools.lru_cache` covers this in one line if you'd rather not own a cache class."
 - full: "`@lru_cache(maxsize=None)` on the pure lookup; the input domain is bounded. Skipped custom cache class, add when lru_cache measurably falls short."
-- ultra: "No cache until a profiler says so. When it does: `@lru_cache`. A hand-rolled cache class is a bug farm with a hit rate."
+- ultra: "`@lru_cache` added, one line. I would drop it unless a profiler shows this lookup matters."
 
 Caching network or per-user results needs more than a decorator: a complete key (including tenant), a freshness bound, invalidation, and bounded storage. Never put `@lru_cache` on an `async def`; it caches the coroutine object, which fails on the second await.
 

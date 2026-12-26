@@ -51,10 +51,8 @@ into one line or widen a range to cover both: two dependencies on L1 and L2 are
 two lines, `L1:` and `L2:`. A location shared by two findings is listed on
 each.
 
-A caller-specified layout overrides this format; follow it exactly. When it
-asks for one line per field or newline-separated fields, start each field on its own line and keep each finding with
-its own location, separated by `; ` inside the named field, and end that field
-with the net line.
+A layout that the caller specifies overrides this one; follow it exactly. Each
+finding still has its own location.
 
 Tags:
 

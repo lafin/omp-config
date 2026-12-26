@@ -80,10 +80,11 @@ class ScriptContractTests(unittest.TestCase):
                 body = match.group("body")
                 for field in ("Status", "Boundary", "Run", "Output", "Failure"):
                     self.assertIn(f"**{field}:**", body)
-                self.assertIn(
-                    f"`python {relative_path.as_posix()}",
+                self.assertRegex(
                     body,
-                    "Run must give a repository-root command",
+                    rf"`(python {re.escape(relative_path.as_posix())}|python3 skill://"
+                    rf"{re.escape(relative_path.relative_to('skills').as_posix())})",
+                    "Run must give a runnable command",
                 )
 
     def test_example_demos_run_without_credentials(self) -> None:
@@ -115,6 +116,35 @@ class ScriptContractTests(unittest.TestCase):
                     self.assertIn("boundary:", stdout)
                     for term in BOUNDARY_TERMS[path.relative_to(ROOT)]:
                         self.assertIn(term, stdout)
+
+
+class ScriptBehaviorTests(unittest.TestCase):
+    def test_zero_factual_accuracy_fails_despite_high_overall(self) -> None:
+        evaluator = import_script(ROOT / "skills/evaluation/scripts/evaluator.py")
+        result = evaluator.AgentEvaluator().evaluate(
+            task={"type": "research", "requirements": ["capital"], "requires_citations": True},
+            output="The capital is Lyon [1], according to a study with data from and reported by the census.",
+            ground_truth={"answer": "Paris"},
+            tool_calls=[{"tool": "search"}],
+        )
+        self.assertEqual(0.0, result["dimension_scores"]["factual_accuracy"]["score"])
+        self.assertGreaterEqual(result["overall_score"], 0.7)
+        self.assertFalse(result["passed"])
+
+    def test_tool_result_is_categorized_as_tool_output(self) -> None:
+        compaction = import_script(ROOT / "skills/context-optimization/scripts/compaction.py")
+        categories = compaction.categorize_messages(
+            [{"role": "user", "type": "tool_result", "content": "42 rows"}]
+        )
+        self.assertEqual(1, len(categories["tool_output"]))
+
+    def test_masked_observations_stay_retrievable(self) -> None:
+        compaction = import_script(ROOT / "skills/context-optimization/scripts/compaction.py")
+        store = compaction.ObservationStore()
+        first = store.store("first observation")
+        for index in range(1000):
+            store.store(f"observation {index}")
+        self.assertEqual("first observation", store.retrieve(first))
 
 
 if __name__ == "__main__":

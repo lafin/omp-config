@@ -12,7 +12,6 @@ Functions:
     estimate_message_tokens(messages, count_tokens=None) -> int
     categorize_messages(messages) -> dict
     summarize_content(content, category, max_length) -> str
-    design_stable_prompt(template, dynamic_values) -> str
     calculate_cache_metrics(requests, cache) -> dict
 
 Classes:
@@ -50,7 +49,6 @@ __all__ = [
     "summarize_general",
     "ObservationStore",
     "ContextBudget",
-    "design_stable_prompt",
     "calculate_cache_metrics",
     "generate_cache_recommendations",
 ]
@@ -124,7 +122,7 @@ def categorize_messages(messages: List[Dict]) -> Dict[str, List[Dict]]:
 
         if role == "system":
             categories["system_prompt"].append({**msg, "category": "system_prompt"})
-        elif "tool_use" in msg.get("type", ""):
+        elif msg.get("type") == "tool_result":
             categories["tool_output"].append({**msg, "category": "tool_output"})
         elif role == "user":
             categories["conversation"].append({**msg, "category": "conversation"})
@@ -251,17 +249,15 @@ class ObservationStore:
 
     Example::
 
-        store = ObservationStore(max_size=500)
+        store = ObservationStore()
         masked, ref_id = store.mask(long_tool_output, max_length=200)
         # masked: "[Obs:a1b2c3d4 elided. Key: ... Full content retrievable.]"
         # Later retrieval:
         original = store.retrieve(ref_id)
     """
 
-    def __init__(self, max_size: int = 1000) -> None:
+    def __init__(self) -> None:
         self.observations: Dict[str, Dict] = {}
-        self.order: List[str] = []
-        self.max_size = max_size
 
     def store(self, content: str, metadata: Optional[Dict] = None) -> str:
         """Store observation and return reference ID."""
@@ -273,12 +269,6 @@ class ObservationStore:
             "stored_at": time.time(),
             "last_accessed": time.time(),
         }
-        self.order.append(ref_id)
-
-        # Evict oldest if over limit
-        if len(self.order) > self.max_size:
-            oldest = self.order.pop(0)
-            del self.observations[oldest]
 
         return ref_id
 
@@ -429,32 +419,6 @@ class ContextBudget:
 # Cache optimization
 # ---------------------------------------------------------------------------
 
-def design_stable_prompt(template: str, dynamic_values: Optional[Dict] = None) -> str:
-    """
-    Stabilize a prompt template for maximum KV-cache hit rate.
-
-    Use when: constructing system prompts or few-shot prefixes that will
-    be reused across many requests. Replaces dynamic content (timestamps,
-    session IDs, counters) with stable placeholders so the prefix hash
-    remains constant.
-    """
-    result = template
-
-    # Replace timestamps
-    date_pattern = r'\d{4}-\d{2}-\d{2}'
-    result = re.sub(date_pattern, '[DATE_STABLE]', result)
-
-    # Replace session IDs
-    session_pattern = r'Session \d+'
-    result = re.sub(session_pattern, 'Session [STABLE]', result)
-
-    # Replace counters
-    counter_pattern = r'\d+/\d+'
-    result = re.sub(counter_pattern, '[COUNTER_STABLE]', result)
-
-    return result
-
-
 def calculate_cache_metrics(
     requests: List[Dict], cache: Dict[str, Dict]
 ) -> Dict[str, object]:
@@ -522,7 +486,7 @@ if __name__ == "__main__":
     print(f"1. Token estimate for {len(sample_text)}-char text: ~{tokens} tokens\n")
 
     # 2. Observation masking
-    store = ObservationStore(max_size=100)
+    store = ObservationStore()
     long_output = (
         "Result: 42 items found\n"
         "Total processing time: 3.2s\n"
@@ -546,15 +510,9 @@ if __name__ == "__main__":
     )
     print(f"   Should optimize: {should_opt}, reasons: {reasons}\n")
 
-    # 4. Cache-stable prompt
-    raw_prompt = "Session 42 started on 2025-12-20. Progress: 3/10 tasks."
-    stable = design_stable_prompt(raw_prompt)
-    print(f"4. Original prompt:  {raw_prompt}")
-    print(f"   Stabilized:       {stable}\n")
-
-    # 5. Summarization
+    # 4. Summarization
     tool_out = "count: 150\nstatus: success\nFound 3 errors in module A."
     summary = summarize_content(tool_out, "tool_output", max_length=200)
-    print(f"5. Tool output summary: {summary}\n")
+    print(f"4. Tool output summary: {summary}\n")
 
     print("=== Demo complete ===")

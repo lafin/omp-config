@@ -13,7 +13,7 @@ metadata:
 
 Rules for `std` Rust applications and libraries. Priority order: correctness, safety, determinism, maintainability. Optimize only after measuring.
 
-**MUST / MUST NOT** is required; an exception needs a written reason in the repository. **SHOULD / SHOULD NOT** is the default; departing from it needs a concrete reason in review.
+Rules worded with **MUST**, **never**, or **no** are required; an exception needs a written reason in the repository. The other rules are defaults; departing from one needs a concrete reason in review.
 
 ## Scope
 
@@ -167,7 +167,7 @@ debug-assertions = true
 - Crate roots and integration test files may start with the line below. The `allow-*-in-tests` options in `clippy.toml` are not enough: they skip helper functions in integration tests.
 
   ```rust
-  #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing, clippy::string_slice, reason = "tests may panic"))]
+  #![cfg_attr(test, allow(missing_docs, clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing, clippy::string_slice, reason = "tests may panic"))]
   ```
 
 - Suppress a lint with `#[expect(lint, reason = "...")]` on the narrowest item, never for the whole workspace to fix one call site.
@@ -193,6 +193,6 @@ In CI, set `CARGO_BUILD_WARNINGS=deny` where the toolchain supports it: Cargo's 
 
 ## Output
 
-Return the change, or review findings as `path:line`, the rule broken, the consequence, and the fix. Name the checks you ran and their results, and any MUST rule left unmet with its reason.
+Return the change, or review findings as `path:line`, the rule broken, the consequence, and the fix. Name the checks you ran and their results, and any required rule left unmet with its reason.
 
-A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and keep each field on its one line, code inline, with no headings, fenced blocks, or extra lines.
+A layout that the caller specifies overrides this one; follow it exactly.

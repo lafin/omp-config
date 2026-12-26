@@ -49,7 +49,7 @@ Not errors, but handle them: `stop_reason` can be `refusal` or `schema_enforceme
 
 ## Add only when the behavior was observed
 
-Keep a prompt that works on Opus 5.5. These texts are for applications that call the API directly; Claude Code does not need them.
+Keep a prompt that works on Opus 5.5. Except for "Does unrequested work", which also suits a CLAUDE.md, these texts are for applications that call the API directly; Claude Code does not need them.
 
 - **Reads too much on research** (not coding), at the start of the system prompt: "Keep each tool output small. Use narrow search terms and print only the few lines or the one section you need. Widen only if the first look misses. The reader sees only your final answer, not your research, so anything you found and left out is lost to them." Cut cost 10 to 33% on document and research tasks, but slightly lowered scores on web research and workflow evaluations.
 - **Starts without a plan**: "Before you start, tell the user in a sentence or two what you plan to do."

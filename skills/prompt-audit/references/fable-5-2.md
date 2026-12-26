@@ -21,7 +21,7 @@ Checked 2026-12-26 against the pages under Sources. Built for demanding reasonin
 - No `temperature`, `top_p`, or `top_k`. No prefilled final assistant turn.
 - When thinking blocks are sent back, `system`, `tools`, and earlier messages must be unchanged. Append new instructions in the newest turn. To shorten the history, use context editing, or compaction that keeps no earlier turns after the summary.
 - Computer use: `computer_toolset_20260801`; the older `computer_20251124` works only on Amazon Bedrock.
-- At most 20 strict tools. An advisor must be Fable 5.2 or Mythos 5.2.
+- Schemas: `oneOf`, `not`, `minimum`, and recursive schemas fail. At most 20 strict tools, 24 optional parameters, and 16 union-type parameters. An advisor must be Fable 5.2 or Mythos 5.2.
 - `fallbacks` (beta header `server-side-fallback-2026-07-01`): `"default"`, where the refusal category picks the model and some categories have none, or a list from `claude-fable-5-1`, `claude-opus-5`, `claude-opus-4-8`. Handle `stop_reason: "refusal"`.
 
 Not an error, but handle it: text between tool calls arrives in `thinking` blocks, which are empty at the default `display: "omitted"`. To show progress, send `thinking: {"type": "adaptive", "display": "updates"}` with the `thinking-display-updates-2026-08-18` beta, or `"summarized"`.
@@ -36,12 +36,12 @@ Not an error, but handle it: text between tool calls arrives in `thinking` block
 
 | In the file | Problem | Fix |
 | --- | --- | --- |
-| "Answer directly", "don't deliberate" | Does not stop thinking at `medium` and above | Delete; lower the effort |
+| "Answer directly", "don't deliberate", when used to reduce thinking | Does not stop thinking at `medium` and above | Delete; lower the effort |
 | Standing orders to delegate | It already delegates readily where prompts invite it; subagents can be a large part of the cost | If it delegates too much, delete the lines, or say when delegation is worth its cost and how to brief a subagent |
 | A large token budget shown in the prompt | In coding tests at `high` and `xhigh`, removing it lowered cost with equivalent performance | Delete and test without it. This does not cover the API's task budgets |
 | "Never retry", "stop at the first error", old cautions | Followed literally; blocks autonomous work | Delete if the reason is gone; otherwise state scope, reason, and exception |
 | Vague approval rules such as "before sending messages to people outside this conversation" | In simulated tasks with nobody there to approve, held back about half of routine requests to colleagues | Name the exact risky actions, and the routine steps that need no approval |
-| `never` where a person can approve it | Read as absolute | "Ask for approval before ..." |
+| `never`, when the file or the owner shows that a person may approve the action | Read as absolute | "Ask for approval before ..."; otherwise keep the prohibition and ask the owner |
 | Hard sentence limits ("20 words or fewer") | Followed closely; choppy prose | Delete, or ask for plain full sentences |
 | "Treat that answer as done" | At `high`, it became far less likely to point out its own earlier mistakes | Delete where re-examination matters; elsewhere, test before keeping it |
 | Requests to write out reasoning | Can cause a `reasoning_extraction` refusal | Ask for a short explanation or evidence |
@@ -67,3 +67,5 @@ Not an error, but handle it: text between tool calls arrives in `thinking` block
 - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2
 - https://platform.claude.com/docs/en/build-with-claude/effort
 - https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/fallback-models
+- https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules
+- https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models

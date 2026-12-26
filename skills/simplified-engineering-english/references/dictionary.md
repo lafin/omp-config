@@ -120,7 +120,7 @@ A mean latency is a measurement claim. State whether the decision needs a mean, 
 
 ## Lexical Defaults
 
-Apply these replacements only to surrounding prose, not protected or quoted text. A replacement must preserve technical meaning.
+Apply these replacements only to surrounding prose, not protected or quoted text. A replacement must preserve technical meaning. Delete a term only when it adds no claim. If it makes a claim that the source does not quantify, keep it and report it.
 
 | Avoid | Replace with |
 | --- | --- |

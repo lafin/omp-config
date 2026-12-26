@@ -22,6 +22,7 @@ The same text is about 30% more tokens than on Haiku 4.5, so recount limits and 
 - `tool_choice`: forcing with `any` or a named tool **is allowed**. A forced call skips thinking and any text before the call.
 - Omit `temperature`, `top_p`, and `top_k`. No prefilled final assistant turn, even with thinking off; use structured outputs or enum fields.
 - Keep the conversation append-only when thinking blocks are sent back.
+- Schemas: `oneOf`, `not`, `minimum`, and recursive schemas fail. At most 20 strict tools, 24 optional parameters, and 16 union-type parameters.
 - Computer use: `computer_toolset_20260801`; `computer_20251124` works only on Amazon Bedrock.
 - No server-side fallback: a `fallbacks` list fails. Handle `stop_reason: "refusal"` in the client.
 
@@ -37,7 +38,7 @@ Not an error, but handle it: a response can start with `thinking` blocks, so sel
 
 | In the file | Problem | Fix |
 | --- | --- | --- |
-| "Answer directly" and similar | Did not stop thinking in testing | Delete; lower the effort or turn thinking off |
+| "Answer directly" and similar, when used to reduce thinking | Did not stop thinking in testing | Delete; lower the effort or turn thinking off |
 | "Search for any present-day factual question, regardless of how confident you are" | Searches on half of the prompts that need none, with no more correct answers | Use the targeted search text below |
 | A search tool but no date | Answers from stale knowledge | Add "The current date is {{current_date}}.", rendered once per conversation; give a later date in the newest turn |
 | User text inside `tool_result`, or in a system message right after one | Can be ignored as untrusted | Append it as a text block after the last `tool_result`. Send harness notices separately, never in the same block |
@@ -71,3 +72,5 @@ Not an error, but handle it: a response can start with `thinking` blocks, so sel
 - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5
 - https://platform.claude.com/docs/en/build-with-claude/effort
 - https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
+- https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules
+- https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models

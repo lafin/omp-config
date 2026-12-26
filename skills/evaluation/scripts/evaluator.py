@@ -55,12 +55,14 @@ class RubricDimension:
     weight: float
     description: str
     levels: Dict[str, str]  # level_name -> description
+    minimum: float = 0.0
 
 
 DEFAULT_RUBRIC: Dict[str, RubricDimension] = {
     "factual_accuracy": RubricDimension(
         name="factual_accuracy",
         weight=0.30,
+        minimum=0.8,
         description="Claims in output match ground truth",
         levels={
             "excellent": "All claims verified, no errors",
@@ -73,6 +75,7 @@ DEFAULT_RUBRIC: Dict[str, RubricDimension] = {
     "completeness": RubricDimension(
         name="completeness",
         weight=0.25,
+        minimum=0.6,
         description="Output covers all requested aspects",
         levels={
             "excellent": "All aspects thoroughly covered",
@@ -85,6 +88,7 @@ DEFAULT_RUBRIC: Dict[str, RubricDimension] = {
     "citation_accuracy": RubricDimension(
         name="citation_accuracy",
         weight=0.15,
+        minimum=0.6,
         description="Citations match claimed sources",
         levels={
             "excellent": "All citations accurate and complete",
@@ -97,6 +101,7 @@ DEFAULT_RUBRIC: Dict[str, RubricDimension] = {
     "source_quality": RubricDimension(
         name="source_quality",
         weight=0.10,
+        minimum=0.3,
         description="Uses appropriate primary sources",
         levels={
             "excellent": "Primary sources, authoritative",
@@ -109,6 +114,7 @@ DEFAULT_RUBRIC: Dict[str, RubricDimension] = {
     "tool_efficiency": RubricDimension(
         name="tool_efficiency",
         weight=0.20,
+        minimum=0.0,
         description="Uses right tools reasonable number of times",
         levels={
             "excellent": "Optimal tool selection and count",
@@ -182,7 +188,8 @@ class AgentEvaluator:
         result: Dict[str, Any] = {
             "overall_score": overall,
             "dimension_scores": scores,
-            "passed": bool(scored) and overall >= 0.7,
+            "passed": bool(scored) and overall >= 0.7
+            and all(s["score"] >= self.rubric[k].minimum for k, s in scored.items()),
             "timestamp": time.time(),
         }
 

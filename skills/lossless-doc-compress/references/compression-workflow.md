@@ -9,7 +9,7 @@ step.
   sections tell you whether an earlier passage is a genuine restatement or a distinct
   point.
 - Measure the starting word count. Use one consistent method (whitespace-separated tokens
-  of the prose body, excluding code blocks and tables) and use the *same* method for the
+  of the prose body, excluding code blocks, tables, and FLAG comments) and use the *same* method for the
   final count so the reduction figure is honest.
 
 ## 2. Classify Every Span

@@ -385,6 +385,4 @@ verdict: `Block` if any HIGH remains, `Needs changes` for MEDIUM/LOW only,
 `Approve` when nothing actionable remains. No findings → say "No actionable
 UI-craft findings", list checks, `Approve`. Never pad to look thorough.
 
-A caller-specified layout overrides this format; follow it exactly. When it
-asks for one line per field or newline-separated fields, start each field on its own line and keep each field on its
-one line, CSS and code inline in backticks, no fenced blocks or extra lines.
+A layout that the caller specifies overrides this one; follow it exactly.

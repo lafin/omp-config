@@ -31,7 +31,7 @@ Do not activate this skill for adjacent work:
 
 - Deciding whether the project should use LLMs at all, or what the pipeline stages should be.
 - Deciding whether to split work across sub-agents or run a single agent with more tools.
-- Reducing the token weight of tool outputs at the trajectory level (observation masking, format-option choice at scale): `context-optimization`.
+- Reducing the token weight of tool outputs at the trajectory level (observation masking): `context-optimization`.
 
 ## Core Concepts
 
@@ -50,7 +50,7 @@ Design each tool as a self-contained contract. When humans call APIs, they read 
 Write tool descriptions knowing they load directly into agent context and collectively steer behavior. A vague description like "Search the database" with cryptic parameter names forces the agent to guess -- and guessing produces incorrect calls. Instead, include usage context, parameter format examples, and sensible defaults. Every word in the description either helps or hurts tool selection accuracy.
 
 **Namespacing and Organization**
-Namespace tools under common prefixes as the collection grows (`db_*`, `web_*`, or dotted `db.query`) so related tools group together and similar names stay distinguishable. Anthropic reports wrong tool selection and wrong parameters as the most common large-catalog failures, especially among similarly named tools ([source](https://www.anthropic.com/engineering/advanced-tool-use)).
+Namespace tools under common prefixes as the collection grows (`db_*`, `web_*`) so related tools group together and similar names stay distinguishable. Anthropic reports wrong tool selection and wrong parameters as the most common large-catalog failures, especially among similarly named tools ([source](https://www.anthropic.com/engineering/advanced-tool-use)).
 
 ### The Consolidation Principle
 
@@ -68,7 +68,7 @@ Keep tools separate when they have fundamentally different behaviors, serve diff
 Architectural reduction removes specialized tools in favor of primitive, general-purpose capabilities. Vercel reported that this approach improved its d0 evaluation, but the small internal comparison does not establish a general advantage. See the [dated Vercel evidence](skill://tool-design/references/d0-evidence.md#evidence-vercel-d0-architectural-reduction-december-2025).
 
 **The File System Agent Pattern**
-Provide direct file system access through a single command execution tool instead of building custom tools for data exploration, schema lookup, and query validation. The agent uses standard Unix utilities (grep, cat, find, ls) to explore and operate on the system. This works because file systems are a proven abstraction that models understand deeply, standard tools have predictable behavior, agents can chain primitives flexibly rather than being constrained to predefined workflows, and good documentation in files replaces summarization tools.
+Provide direct file system access through a single command execution tool instead of building custom tools for data exploration, schema lookup, and query validation. Run it in a sandbox that limits files, network, and credentials, and give database tools a read-only role unless writes are required. The agent uses standard Unix utilities (grep, cat, find, ls) to explore and operate on the system. This works because file systems are a proven abstraction that models understand deeply, standard tools have predictable behavior, agents can chain primitives flexibly rather than being constrained to predefined workflows, and good documentation in files replaces summarization tools.
 
 **When Reduction Outperforms Complexity**
 Choose reduction when the data layer is well-documented and consistently structured, the model has sufficient reasoning capability, specialized tools were constraining rather than enabling the model, or more time is spent maintaining scaffolding than improving outcomes. Avoid reduction when underlying data is messy or poorly documented, the domain requires specialized knowledge the model lacks, safety constraints must limit agent actions, or operations genuinely benefit from structured workflows.
@@ -105,13 +105,13 @@ Establish a consistent schema across all tools. Use verb-noun pattern for tool n
 
 ### Tool Collection Design
 
-Limit tool collections to the smallest set with non-overlapping purposes, because description overlap causes model confusion. When several narrow lookups differ only by key (by id, by email, by name), consolidate them into one tool with an identifier parameter instead of adding another lookup, and say so in those words. When a catalog is large because it covers many distinct capabilities (many MCP servers, 100+ tools), consider deferred loading or a tool-search tool before merging tools that do different things: keep the few most-used tools loaded and let the agent discover the rest on demand. Anthropic's reported context and accuracy gains from tool search are vendor-scoped; measure on your catalog ([source](https://www.anthropic.com/engineering/advanced-tool-use)). Other selection aids: namespacing, example-based hints, and umbrella tools that route to sub-tools.
+Limit tool collections to the smallest set with non-overlapping purposes, because description overlap causes model confusion. When several narrow lookups differ only by key (by id, by email, by name), consolidate them into one tool with an identifier parameter instead of adding another lookup. When a catalog is large because it covers many distinct capabilities (many MCP servers, 100+ tools), consider deferred loading or a tool-search tool before merging tools that do different things: keep the few most-used tools loaded and let the agent discover the rest on demand. Anthropic's reported context and accuracy gains from tool search are vendor-scoped; measure on your catalog ([source](https://www.anthropic.com/engineering/advanced-tool-use)). Other selection aids: namespacing, example-based hints, and umbrella tools that route to sub-tools.
 
 ### MCP Tool Naming
 
 Pinned to MCP specification revision [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools); recheck when the revision changes.
 
-- **Server authors** choose names of 1-128 characters from `A-Z a-z 0-9 _ - .`, case-sensitive and unique within the server. Use dots or underscores for namespaces (`billing.get_invoice`); no spaces, colons, or slashes.
+- **Server authors** choose names of 1-128 characters from `A-Z a-z 0-9 _ - .`, case-sensitive and unique within the server. Use underscores for namespaces (`billing_get_invoice`). MCP permits dots, but the Anthropic and OpenAI APIs do not, and OpenAI limits names to 64 characters. No spaces, colons, or slashes.
 - **Hosts and clients** disambiguate across servers, for example by prefixing a server identifier. The server `name` is not guaranteed unique, so do not rely on it.
 - **Prompts** refer to a tool by the exact name the host exposes to the model, not by an invented `Server:tool` string.
 
@@ -119,7 +119,7 @@ Pinned to MCP specification revision [2026-07-28](https://modelcontextprotocol.i
 
 Feed observed tool failures back to an agent to diagnose issues and improve descriptions: give it the tool spec and failure transcripts, ask why calls failed and what is missing or ambiguous, then rerun the same tasks against the revised description. Treat reported efficiency gains as workload-specific until reproduced on the target tool catalog.
 
-Whenever a tool is reported as misused (wrong arguments, wrong dialect, timeouts, unbounded results), the answer includes this loop as the method, not only the fixed description: transcripts of the failing calls plus the spec go to an agent for diagnosis, and the same failing tasks are rerun after the revision to compare. Name both steps (failure transcripts, rerun of the same tasks) in the answer. System-prompt reminders and silent input-rewriting wrappers are not substitutes.
+When a tool is misused, diagnose it from the transcripts of the failing calls and the tool spec, fix the description or schema, and rerun the same tasks. If you cannot do this yourself, recommend both steps: reading the failure transcripts and rerunning the same tasks. Do not patch over it with system-prompt reminders or wrappers that silently rewrite input.
 
 ### Testing Tool Design
 
@@ -213,18 +213,18 @@ def search(query):
 2. **Cryptic parameter names**: Parameters named `x`, `val`, or `param1` force agents to guess meaning. Use descriptive names that convey purpose without reading further documentation.
 3. **Missing error recovery guidance**: Tools that fail with generic messages like "Error occurred" provide no recovery signal. Every error response must tell the agent what went wrong and what to try next.
 4. **Inconsistent naming across tools**: Using `id` in one tool, `identifier` in another, and `customer_id` in a third creates confusion. Standardize parameter names across the entire tool collection.
-5. **MCP namespace collisions**: Two servers can both expose `search`, and a server author cannot fix that alone. Keep names specific and unique within the server (`tickets.search`), rely on the host's disambiguation, audit the merged catalog the host exposes when adding providers, and refer to tools in prompts by that exposed name.
+5. **MCP namespace collisions**: Two servers can both expose `search`, and a server author cannot fix that alone. Keep names specific and unique within the server (`tickets_search`), rely on the host's disambiguation, audit the merged catalog the host exposes when adding providers, and refer to tools in prompts by that exposed name.
 6. **Tool description rot**: Descriptions become inaccurate as underlying APIs evolve -- parameters get added, return formats change, error codes shift. Treat descriptions as code: version them, review them during API changes, and test them against current behavior.
 7. **Over-consolidation**: Making a single tool handle unrelated workflows produces a parameter surface that agents struggle to use. Split it when evaluation shows selection or argument errors caused by fundamentally different use cases.
 8. **Parameter explosion**: Too many optional parameters overwhelm agent decision-making. Each parameter the agent must evaluate adds cognitive load. Provide sensible defaults, group related options into format presets, and move rarely-used parameters into an `options` object.
 9. **Missing error context**: Error messages that say only "failed" or "invalid input" without specifying which input, why it failed, or what a valid input looks like leave agents unable to self-correct. Include the invalid value, the expected format, and a concrete example in every error response.
-10. **Ignoring the caller's layout**: A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put schemas, descriptions, and error messages inside their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines. Each named field starts its own line, so the answer has exactly as many lines as fields.
+10. **Ignoring the caller's layout**: If the caller specifies a layout, follow it exactly.
 
 ## Integration
 
 This skill owns the tool-interface layer. Adjacent decisions are owned elsewhere:
 
-- `context-optimization`: trajectory-level token efficiency, observation masking, choosing response-format options across many tool calls. If the question is "how do we reduce token weight of accumulated tool outputs," route there.
+- `context-optimization`: trajectory-level token efficiency, observation masking. If the question is "how do we reduce token weight of accumulated tool outputs," route there.
 - `evaluation`: judging whether the tool set improved agent outcomes overall.
 
 ## References
@@ -239,7 +239,7 @@ Runnable script:
 
 - **Status:** Example.
 - **Boundary:** Scores descriptions with deterministic text heuristics. Generated parameter prose omits enum constraints, and generated descriptions cannot satisfy every evaluator signal. It invokes no model and does not exercise a live tool, so its score does not prove routing, schema, or runtime correctness.
-- **Run:** From the repository root, run `python skills/tool-design/scripts/description_generator.py`. The demo accepts no arguments or credentials and uses a built-in customer-tool specification.
+- **Run:** Run `python3 skill://tool-design/scripts/description_generator.py`. The demo accepts no arguments or credentials and uses a built-in customer-tool specification.
 - **Output:** Writes the built specification, generated description, criterion scores, and a sample actionable error message to standard output. Library callers receive a `ToolSpec`, rendered strings, and score dictionaries.
 - **Failure:** The demo exits non-zero only on an uncaught Python error. Library generation can raise `KeyError` when a specification or error-template context omits required fields; an unknown error type falls back to the `INVALID_INPUT` template. Supply the required schema fields and template placeholders before retrying. Heuristic criterion scores are report data and do not change the exit status.
 

@@ -217,9 +217,11 @@ Success and known failure are not the only outcomes. A timeout after calling an
 external system is an unknown outcome, not a failure: the effect may have
 happened. Record intent (the key, state `in_progress`, and a reference passed to
 the provider) before the effect. On timeout keep the key, mark it unknown, and
-reconcile by looking up the provider's status by that reference. State the rule
-explicitly in the answer: no retry repeats the call until the lookup confirms
-the effect did not happen. Shorter timeouts or backoff never make a repeat safe.
+reconcile by looking up the provider's status by that reference. State the retry
+rule explicitly in the answer. If the provider honors idempotency keys, retry
+with the same key and payload within its retention period. Otherwise, do not
+repeat the call until the lookup confirms the effect did not happen. Shorter
+timeouts or backoff never make a repeat safe.
 Define which terminal failures are replayed and which permit a corrected new
 intent.
 
@@ -306,9 +308,4 @@ source-text checks cannot establish runtime semantics.
 
 ## Output
 
-A caller-specified layout overrides this format; follow it exactly. When it asks
-for one line per field or newline-separated fields, start each field on its own line and put every change in its named field on one line,
-separated by `; ` or inline `(1) ... (2) ...`, contract snippets in backticks,
-no headings, bullets, fenced blocks, or extra lines. That includes verification
-scenarios in EVIDENCE: write them inline as `(1) ...; (2) ...`, never as a
-bulleted list under the field. No blank lines between fields.
+If the caller specifies a layout, follow it exactly.

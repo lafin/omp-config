@@ -10,7 +10,7 @@ metadata:
 
 Rules for applications that own a SQLite database file. API names are from `rusqlite`; in another language use the driver's equivalent. The SQL, PRAGMAs, and locking rules are the same.
 
-**MUST / MUST NOT** is required; an exception needs a written reason in the repository. **SHOULD / SHOULD NOT** is the default.
+Rules worded with **MUST**, **never**, or **no** are required; an exception needs a written reason in the repository. The other rules are defaults; departing from one needs a concrete reason.
 
 ## Scope
 
@@ -21,13 +21,13 @@ Rules for applications that own a SQLite database file. API names are from `rusq
 ## Workflow
 
 1. Find the linked SQLite version (`SELECT sqlite_version()`), the function that opens connections, the migration mechanism, and who else opens the file. Features below are marked with the first SQLite release that has them. The repository's own rules win over this skill.
-2. Apply the sections that the change touches. Do not rewrite an existing schema or change durability settings unasked; report the gap.
+2. Apply the sections that the change touches. Never rewrite an existing schema or change durability settings unasked; report the gap.
 3. Test against a file-backed database and report the results.
 
 ## Library and build
 
 - The linked SQLite MUST be 3.51.3 or later when WAL is used, or a patch release with the backported fix (3.50.7, 3.44.6). Other versions from 3.7.0 to 3.51.2 have the WAL-reset bug: a commit on one connection during a checkpoint on another can lose committed pages and corrupt the file ([wal §11](https://www.sqlite.org/wal.html#the_wal_reset_bug)).
-- With `rusqlite`, use the `bundled` feature so the crate version pins SQLite, and set `default-features = false`. Assert `rusqlite::version_number() >= 3_051_003` in a test: `LIBSQLITE3_SYS_USE_PKG_CONFIG` links the host's SQLite in spite of `bundled`.
+- With `rusqlite`, use the `bundled` feature so the crate version pins SQLite, and set `default-features = false` with the features you use: `cache` for `prepare_cached`, `backup` for `Connection::backup`. Assert `rusqlite::version_number() >= 3_051_003` in a test: `LIBSQLITE3_SYS_USE_PKG_CONFIG` links the host's SQLite in spite of `bundled`.
 - Link exactly one copy of SQLite into a process. Two copies keep separate POSIX lock lists, and closing a file in one can drop the other's locks ([howtocorrupt §2.3](https://www.sqlite.org/howtocorrupt.html)). Check `cargo tree -i libsqlite3-sys` after adding a dependency.
 
 ## Opening a connection
@@ -47,7 +47,7 @@ One function creates every connection, applies these settings, and checks the va
 | `PRAGMA secure_delete` | `ON` for sensitive data | per connection | Overwrites deleted content with zeros. FTS5 needs its own persistent `secure-delete` option too ([fts5 §6.13](https://www.sqlite.org/fts5.html#the_secure_delete_configuration_option)). |
 | `PRAGMA journal_size_limit` | explicit | per connection | The WAL file does not stay at its peak size after a checkpoint. |
 | `PRAGMA optimize=0x10002` | once, last | writer only | For long-lived connections, since 3.46.0. It writes statistics, so it fails on a read-only connection. |
-| `PRAGMA application_id` | the application's fixed value | stored in the file | Set at creation. On open, a different non-zero value is a typed error, so the application never writes to another program's file. |
+| `PRAGMA application_id` | the application's fixed value | stored in the file | Set at creation. On open, a different non-zero value is a typed error, so the application never writes to another program's file. Read it and `user_version` before applying any other setting: `journal_mode = WAL` already writes to the file. |
 
 Use `pragma_update` or `pragma_update_and_check`, not string formatting.
 
@@ -91,7 +91,7 @@ Use `pragma_update` or `pragma_update_and_check`, not string formatting.
   1. Turn `foreign_keys` off *before* `BEGIN`; the pragma does nothing inside a transaction.
   2. Create `new_X`, copy the rows, drop `X`, and rename `new_X` to `X`.
   3. Recreate indexes, triggers, and views.
-  4. Run `PRAGMA foreign_key_check`, commit, and turn `foreign_keys` back on.
+  4. Run `PRAGMA foreign_key_check`. If it returns any row, roll back and return an error; otherwise commit. In both cases, then turn `foreign_keys` back on.
 - Run `PRAGMA optimize` after a migration that creates indexes.
 
 ## Queries
@@ -145,6 +145,6 @@ Match codes, never message text. Use the primary code (`extended_code & 0xff`) f
 
 ## Output
 
-Return the change, or review findings as `path:line`, the rule broken, the consequence, and the fix. Name the SQLite version you relied on, the checks you ran and their results, and any MUST rule left unmet with its reason.
+Return the change, or review findings as `path:line`, the rule broken, the consequence, and the fix. Name the SQLite version you relied on, the checks you ran and their results, and any required rule left unmet with its reason.
 
-A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and keep each field on its one line, SQL and code inline, with no headings, fenced blocks, or extra lines.
+A layout that the caller specifies overrides this one; follow it exactly.

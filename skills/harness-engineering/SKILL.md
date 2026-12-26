@@ -1,6 +1,6 @@
 ---
 name: harness-engineering
-description: "This skill should be used when designing autonomous agent harnesses: research loops, evaluation scaffolds, locked and editable surfaces, durable logs, novelty gates, pruning, rollback, PR preparation, and human approval boundaries."
+description: "This skill should be used when designing autonomous agent harnesses: research loops, evaluation scaffolds, locked and editable surfaces, durable logs, novelty gates, pruning, rollback, PR preparation, and human approval boundaries. Not for running a metric loop (autoresearch), quality gates without autonomous control (evaluation), or tool schemas (tool-design)."
 license: MIT
 metadata:
   upstream: "muratcankoylan/Agent-Skills-for-Context-Engineering"
@@ -28,6 +28,7 @@ Activate this skill when:
 Do not activate this skill for adjacent work owned by other skills:
 - General quality gates, regression suites, or outcome metrics without autonomous control surfaces: `evaluation`.
 - Tool schemas, response formats, and recovery errors for harness tools: `tool-design`.
+- Running a bounded metric loop in the current repository: `autoresearch`.
 
 ## Core Concepts
 
@@ -88,7 +89,7 @@ For research-to-skill systems, track accepted mechanisms separately from prose. 
 
 ### Governance
 
-Autonomous agents may prepare PRs, but governance must be explicit. They can draft changes, run checks, and write PR summaries. They should not merge, deploy, or push without human approval unless the user has explicitly granted that permission for the specific action.
+Autonomous agents may prepare PRs, but governance must be explicit. They can draft changes, run checks, and write PR summaries. They must not merge, push, deploy, use production credentials, or run destructive operations until a human approves that one operation. Approval of one operation does not cover the next.
 
 ## Detailed Topics
 
@@ -107,7 +108,7 @@ Required properties:
 - The evaluator is outside the editable surface.
 - The feedback cadence is fixed enough to compare attempts.
 - Failed attempts leave an audit trail.
-- Rollback is cheap.
+- Rollback is cheap, undoes only the loop's own commits (for example with `git revert`), and leaves the logs and earlier uncommitted work intact.
 - The agent has a policy for crashes and timeouts.
 
 ### Research-To-Skill Loop
@@ -200,7 +201,7 @@ An agent prepares a branch and PR body after passing source, skill, and structur
 7. Prefer simplification when quality is equal.
 8. Separate PR preparation from merge authority.
 9. Revalidate harness changes with old and new evaluators.
-10. Define the loop's stop condition before launch: target met, budget spent, or <N> rounds without improvement. Treat a loop that stops before that condition as a harness failure, not an agent personality quirk, and re-arm it from outside the agent (scheduler, wakeup, or supervisor); do not re-arm after it. Prompt text alone did not keep agents running. Let a read-only monitor flag idle time.
+10. Define the loop's stop condition before launch: target met, budget spent, <N> rounds without improvement, or waiting for a required human approval. Treat a loop that stops before that condition as a harness failure, not an agent personality quirk, and re-arm it from outside the agent (scheduler, wakeup, or supervisor); do not re-arm after it. Prompt text alone did not keep agents running. Let a read-only monitor flag idle time.
 
 ## Gotchas
 
@@ -213,7 +214,7 @@ An agent prepares a branch and PR body after passing source, skill, and structur
 7. **Human approval ambiguity**: "Prepare a PR" is not "merge a PR." Make approval boundaries explicit in the harness.
 8. **Volatile source drift**: Fast-moving lab claims age quickly. Put dated evidence in references and schedule revalidation.
 
-A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put surfaces, gates, and evidence inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+If the caller specifies a layout, follow it exactly.
 
 ## Integration
 

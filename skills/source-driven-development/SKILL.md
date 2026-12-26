@@ -117,7 +117,4 @@ Before returning, confirm:
 
 ## Output
 
-A caller-specified layout overrides this format; follow it exactly. When it asks
-for one line per field or newline-separated fields, start each field on its own line and put versions, sources, and steps in their named field on
-one line, separated by `; ` or inline `(1) ... (2) ...`, links and snippets inline,
-no headings, bullets, fenced blocks, or extra lines.
+If the caller specifies a layout, follow it exactly.

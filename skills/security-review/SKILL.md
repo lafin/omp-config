@@ -112,7 +112,4 @@ Per finding: `SEVERITY`, location, input, exploit path, impact, why guards
 fail, fix, regression check. When nothing in scope is exploitable, say so and
 list the boundaries checked. An empty finding list is a valid result.
 
-A caller-specified layout overrides this format; follow it exactly. When it asks
-for one line per field or newline-separated fields, start each field on its own line and put each finding inline in its named field on one line,
-separated by `; ` or `(1) ... (2) ...`, with no headings, bullets, bold labels,
-fenced blocks, or extra lines.
+A layout that the caller specifies overrides this one; follow it exactly.

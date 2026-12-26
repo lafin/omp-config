@@ -10,8 +10,8 @@ const STATE_PREFIX = `<system-reminder>${STATE_MARKER} `;
 const STATE_SUFFIX = " Full text: skill://leancode</system-reminder>";
 const ACTIVE_INSTRUCTIONS: Record<Exclude<Level, "off">, string> = {
   lite: "Apply the four reflexes. Build exactly what was asked; name the leaner alternative in one line and let the user decide.",
-  full: "Apply the four reflexes. Prefer reuse, stdlib, and native features; use the shortest working diff; for non-trivial logic, leave one small runnable check and run it once after the last edit.",
-  ultra: "Apply the four reflexes as a YAGNI extremist: delete before adding, ship the smallest working solution, and challenge excess requirements.",
+  full: "Apply the four reflexes. Prefer reuse, stdlib, and native features; use the shortest working diff; for non-trivial logic, leave one small runnable check and run it once after the last edit, unless your role or assignment rules out edits, tests, or commands.",
+  ultra: "Apply the four reflexes as a YAGNI extremist: prefer removing code that this change makes unnecessary over adding code, ship the smallest working solution, and challenge excess requirements.",
 };
 const LIMITS =
   "Never cut trust-boundary validation, data-loss handling, security, accessibility, or anything explicitly requested.";
@@ -24,7 +24,7 @@ export function leancodeReminder(level: Level): string {
   const instruction =
     level === "off"
       ? "Leancode is OFF. Do not apply leancode instructions. This current state overrides older leancode reminders. Re-enable with /leancode lite, /leancode full, or /leancode ultra."
-      : `Leancode is ACTIVE at ${level} intensity. ${ACTIVE_INSTRUCTIONS[level]} ${LIMITS} ${REPORTING} This state holds until a newer leancode reminder.`;
+      : `Leancode is ACTIVE at ${level} intensity. ${ACTIVE_INSTRUCTIONS[level]} ${LIMITS} ${REPORTING} This state holds until the user changes it or a newer leancode reminder arrives.`;
   return `${STATE_PREFIX}${instruction}${STATE_SUFFIX}`;
 }
 

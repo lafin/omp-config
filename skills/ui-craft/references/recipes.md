@@ -2,6 +2,8 @@
 
 Load when writing or proposing a fix from `SKILL.md`. Translate each recipe
 into the project's styling system; Tailwind forms are shown where they differ.
+Where a recipe animates scale or position without a guard, put that part inside
+`@media (prefers-reduced-motion: no-preference)` and keep the opacity change.
 
 ## Layered shadow instead of a border
 
@@ -220,7 +222,7 @@ a {
 input:focus-visible, textarea:focus-visible { outline-offset: -2px; }
 ```
 
-Tailwind: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[--color-focus]`.
+Tailwind: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus)`.
 No `transition` on `outline`.
 
 ## Height animation without measuring

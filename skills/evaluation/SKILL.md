@@ -1,6 +1,6 @@
 ---
 name: evaluation
-description: "This skill should be used when building agent evaluation systems: deterministic checks, regression suites, multi-dimensional rubrics, quality gates, production monitoring, baseline comparison, and outcome measurement for agent pipelines."
+description: "This skill should be used when building agent evaluation systems: deterministic checks, regression suites, multi-dimensional rubrics, quality gates, production monitoring, baseline comparison, and outcome measurement for agent pipelines. Not for autonomous loop controls (harness-engineering) or running a keep-or-revert loop (autoresearch)."
 license: MIT
 metadata:
   upstream: "muratcankoylan/Agent-Skills-for-Context-Engineering"
@@ -58,7 +58,7 @@ Agent outputs vary between runs, so one run per task does not measure reliabilit
 - Keep two suites. A capability suite starts at a low pass rate and measures progress. A regression suite should pass at nearly 100% and blocks changes that break existing behavior. Move saturated capability tasks into the regression suite.
 - Write a reference solution for each task that passes every grader. It proves that the task is solvable and that the graders are configured correctly.
 - Before trusting a score, read the transcripts of failed trials, grouped by failure type when there are many, and a small sample of passed trials. A failure must show what the agent did wrong, not a grader that rejected a valid solution.
-- Treat 0% pass@100 as a broken task or grader until a transcript shows otherwise: say "broken", fix the task or grader first, and do not report it as an agent capability result.
+- Treat 0% pass@100 as a broken task or grader until a transcript shows otherwise: report it as presumed broken, fix the task or grader first, and do not report it as an agent capability result.
 
 ### Evaluation Challenges
 
@@ -84,7 +84,7 @@ Define rubrics covering key dimensions with descriptive levels from excellent to
 - Completeness: Output covers requested aspects (weight heavily for research tasks)
 - Citation accuracy: Citations match claimed sources (weight for trust-sensitive contexts)
 - Source quality: Uses appropriate primary sources (weight for authoritative outputs)
-- Tool efficiency: Uses right tools a reasonable number of times (weight for cost-sensitive systems)
+- Tool efficiency: report calls and cost; gate on them only when cost or latency is a release requirement
 
 **Convert Rubrics to Numeric Scores**
 
@@ -263,14 +263,14 @@ gate:
 7. **Not stratifying by difficulty**: Easy examples inflate overall scores, masking failures on hard cases. Report scores per complexity stratum and weight the overall score to prevent easy-case dominance.
 8. **Treating eval as one-time**: Evaluation must be continuous, not a launch gate. Agent quality drifts as models update, tools change, and usage patterns evolve. Run deterministic checks on every change, the affected eval cases on behavior changes, and the full suite before release and on a regular production cadence.
 
-A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put gates and metrics inline in their named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+If the caller specifies a layout, follow it exactly.
 
 ## Integration
 
 This skill owns outcome measurement and quality gates. Adjacent skills own control-loop governance and the systems under test:
 
 - `harness-engineering`: locked evaluators, editable surfaces, rollback, and human approval boundaries.
-- `context-optimization`: measuring token, cost, latency, and quality effects of optimizations.
+- `context-optimization`: token budgets, caching, masking, and compaction; the measurement stays here.
 - `tool-design`: evaluating tool selection and recovery effectiveness.
 
 ## References
@@ -284,7 +284,7 @@ Runnable script:
 
 - **Status:** Example.
 - **Boundary:** Uses heuristic scoring and simulated agent output. It does not execute an agent or model, so its scores do not prove production quality.
-- **Run:** From the repository root, run `python skills/evaluation/scripts/evaluator.py`. The demo accepts no arguments or credentials and uses its built-in test set.
+- **Run:** Run `python3 skill://evaluation/scripts/evaluator.py`. The demo accepts no arguments or credentials and uses its built-in test set.
 - **Output:** Writes a human-readable rubric, per-test progress, pass count, pass rate, dimension averages, and failures to standard output. A dimension without evidence scores `unknown` and is excluded from the weighted average; an output with no scored dimension fails. The built-in factual test fails because the simulated output lacks the expected answer. Library callers receive dictionaries from `AgentEvaluator`, `EvaluationRunner`, and `ProductionMonitor`.
 - **Failure:** The demo exits non-zero only on an uncaught Python error. Repair the reported import, environment, or input-type error; a low heuristic score is data in the report, not a process failure.
 

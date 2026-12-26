@@ -16,10 +16,8 @@ if a rewrite would lose any, it belongs as a FLAG instead (see `fidelity-rules.m
 
 - "This is basically a ranking problem." → "This is a ranking problem."
 - "We basically retry once." → "We retry once."
-- "We arguably need a fallback." → "We need a fallback." (If the doubt is real, keep it as
-  a stated uncertainty instead — see counter-examples.)
-- "It seems that throughput drops under load." → "Throughput drops under load." (Only if
-  the doc asserts it as fact elsewhere; if it is genuinely tentative, KEEP the hedge.)
+- "We arguably need a fallback." and "It seems that throughput drops under load.": FLAG,
+  unless the document states the same claim as fact elsewhere.
 
 ## LLM Slop
 
