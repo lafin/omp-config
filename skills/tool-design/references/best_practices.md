@@ -38,13 +38,13 @@ Good parameter names include customer_id, search_query, output_format, max_resul
 
 ### Enumeration Values
 
-When parameters accept enumerated values, use consistent naming across all tools. For boolean-style options, use prefix patterns like "include_" for affirmative options (include_history, include_metadata) and "exclude_" for negative options (exclude_archived, exclude_inactive). For categorical values, use consistent terminology like "format": "concise" | "detailed" rather than mixing "format": "short" | "long" in some tools and "format": "brief" | "complete" in others.
+When parameters accept enumerated values, use consistent naming across all tools. For boolean-style options, use prefix patterns like "include_" for affirmative options (include_history, include_metadata) and "exclude_" for negative options (exclude_archived, exclude_inactive). For categorical values, use consistent terminology like "response_format": "concise" | "detailed" rather than mixing "response_format": "short" | "long" in some tools and "response_format": "brief" | "complete" in others.
 
 ## Error Message Design
 
 ### The Dual Audience
 
-Error messages serve two audiences with different needs. Developers debugging issues need detailed technical information including stack traces and internal state. Agents recovering from failures need actionable guidance that tells them what went wrong and how to correct it.
+Error messages serve two audiences with different needs. Developers debugging issues need detailed technical information: log stack traces and internal state for them, and return only the cause and the correction to the agent. Agents recovering from failures need actionable guidance that tells them what went wrong and how to correct it.
 
 Design error messages with agent recovery as the primary consideration. Include what specifically went wrong in clear language. Provide resolution guidance describing what the agent should do next. Include corrected format for input errors. Add examples of valid input.
 
@@ -62,7 +62,7 @@ Design error messages with agent recovery as the primary consideration. Include 
             "example": "CUST-000001"
         },
         "resolution": "Provide a customer ID matching pattern CUST-######",
-        "retryable": true
+        "retryable": false
     }
 }
 ```

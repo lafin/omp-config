@@ -56,7 +56,7 @@ intact and unmodified — small text, never a header.
 
 **Result:** Tightened −<percent>% · <lossless ✓ | see flags> · <n> flags
 **Words:** <before> → <after>
-**Fidelity:** lossless — no facts, numbers, decisions, or caveats removed; numbers, identifiers, code blocks, and table cells byte-exact
+**Fidelity:** <lossless — no facts, numbers, decisions, or caveats removed; numbers, identifiers, code blocks, and table cells byte-exact | not confirmed: failed check>
 **Flags:** <n> judgment calls left for the author (see removal log)
 
 **Top flag:** <the single highest-value structural suggestion, or "none">

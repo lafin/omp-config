@@ -20,7 +20,7 @@ metadata:
     687bc381bc9091bf252c0a05303640561014a425 (Apache-2.0; skill/reference/,
     crates/foundation/src/registry.rs) and Nutlope/hallmark at
     407fa689f4a276f2fd389208d271d0fef08f5058 (MIT; skills/hallmark/references/,
-    skills/hallmark/scripts/sloplint.mjs), fetched 2026-10-24. No text copied.
+    skills/hallmark/scripts/sloplint.mjs), reviewed 2026-11-07. No text copied.
 ---
 
 # UI Craft

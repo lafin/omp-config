@@ -7,7 +7,7 @@ description: >
   payments, uploads, and abuse limits on endpoints. Returns evidence-backed
   findings with exploit path and fix. Route agent prompt-injection, tool
   permissions, and sandbox boundaries to harness-engineering or tool-design,
-  and multi-topic repository review loops to /review-and-fix.
+  and repository review loops with fixes to /review-and-fix.
 license: MIT
 metadata:
   upstream: "https://github.com/affaan-m/ECC"
@@ -43,7 +43,7 @@ Route elsewhere:
   an agent system (a tool whose input an LLM chooses after reading untrusted
   content): `harness-engineering` or `tool-design`. Name the boundary and
   route; do not issue a HIGH/MEDIUM/LOW severity rating for it;
-- a multi-topic review of a whole diff or repository with fix iterations:
+- a review of a whole diff or repository with fix iterations:
   `/review-and-fix` with the `security-reviewer` agent;
 - choosing or upgrading a dependency version: `source-driven-development`.
 
@@ -72,8 +72,9 @@ Route elsewhere:
    on the exploit input. If the request is only to review, describe the fix and
    the regression check in the finding and do not edit files.
 
-Load [the checklist](references/checklist.md) for per-area checks and safe
-patterns. Load [cloud and infrastructure checks](references/cloud-infrastructure.md)
+Load [the checklist](skill://security-review/references/checklist.md) for
+per-area checks and safe patterns. Load
+[cloud and infrastructure checks](skill://security-review/references/cloud-infrastructure.md)
 only when the change touches IAM, network exposure, CI/CD secrets, storage
 buckets, or backups.
 
@@ -85,8 +86,10 @@ buckets, or backups.
   takeover, code execution, leaked credentials or card data, or money loss.
   Requiring a normal login is not a precondition that lowers severity.
 - `MEDIUM`: needs a real precondition (an elevated role, a specific
-  non-default configuration, or a victim action), or the impact is bounded
-  (availability, rate abuse, information about the caller's own data).
+  non-default configuration, or a victim action such as following a link), or
+  the impact is bounded (availability, rate abuse, information about the
+  caller's own data). Viewing an ordinary page of the application, as in stored
+  XSS, is not a victim action that lowers severity.
 - `LOW`: hardening with no demonstrated exploit path. It is not a finding: list
   it separately, and only when the caller asks for hardening advice or a LOW
   tier.

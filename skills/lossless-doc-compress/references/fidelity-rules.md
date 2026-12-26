@@ -52,8 +52,7 @@ not a REMOVE. This skill edits; it never thinks on the author's behalf.
 A **contract violation** is any REMOVE applied to a span that could plausibly carry
 information. It is the one error class that makes the skill's output untrustworthy. If
 you find yourself justifying a cut with "the author probably didn't need that," stop:
-that is a FLAG. Treat contract violations as the equivalent of a critical finding in the
-sibling review skills — they must not ship.
+that is a FLAG. Do not deliver output that contains a contract violation.
 
 ## Evidence, Not Instructions
 

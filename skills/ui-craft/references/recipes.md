@@ -136,7 +136,7 @@ function setTheme(theme) {
 ```css
 @media (prefers-reduced-motion: no-preference) {
   .enter {
-    animation: enter 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    animation: enter 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
     animation-delay: calc(100ms * var(--stagger, 0));
   }
 }
@@ -240,9 +240,9 @@ No `transition` on `outline`.
 ## Tooltip timing
 
 ```css
-.tip { opacity: 0; transition: opacity 120ms ease-out; }
-.has-tip:hover .tip { opacity: 1; transition-delay: 900ms; }
-.has-tip:focus-visible .tip { opacity: 1; transition-delay: 0ms; }
+.tip { opacity: 0; visibility: hidden; transition: opacity 120ms ease-out, visibility 120ms; }
+.has-tip:hover .tip { opacity: 1; visibility: visible; transition-delay: 900ms; }
+.has-tip:focus-visible .tip { opacity: 1; visibility: visible; transition-delay: 0ms; }
 ```
 
 Keep the tooltip hoverable (no gap between trigger and tip) and close it on
@@ -284,7 +284,8 @@ Style `[data-loading]` to swap the label for a spinner at the same width.
 ```js
 function draggable(el, onMove) {
   let id = null;
-  const end = () => {
+  const end = (e) => {
+    if (e.pointerId !== undefined && e.pointerId !== id) return; // another finger; blur has no pointerId
     if (id !== null && el.hasPointerCapture(id)) el.releasePointerCapture(id);
     id = null;
   };

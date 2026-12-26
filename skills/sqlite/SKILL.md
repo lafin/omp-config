@@ -99,7 +99,7 @@ Use `pragma_update` or `pragma_update_and_check`, not string formatting.
 - Bind every value (`?1`, `:name`). A table or column name that must vary comes from a fixed enum that returns static strings.
 - Use `prepare_cached` for repeated statements and size the cache with `set_prepared_statement_cache_capacity`; the `rusqlite` default is 16.
 - Every multi-row query has a `LIMIT` or streams rows, and every `ORDER BY` ends with a unique tie-breaker (`..., id`).
-- Check hot queries with `EXPLAIN QUERY PLAN`. A test asserts the intended index (`SEARCH ... USING INDEX`) and no full `SCAN` of a large table.
+- Check hot queries with `EXPLAIN QUERY PLAN`. A test asserts the intended index (`SEARCH ... USING INDEX` or `USING COVERING INDEX`) and no full `SCAN` of a large table.
 - Upsert with `INSERT ... ON CONFLICT (...) DO UPDATE`, not read-then-write. When the rows come from a `SELECT`, add `WHERE true` so that `ON` parses as the upsert clause ([lang_upsert §2.2](https://www.sqlite.org/lang_upsert.html)).
 - Get generated values with `RETURNING` (3.35.0).
 - Many small queries are cheap because there is no network round trip ([np1queryprob](https://www.sqlite.org/np1queryprob.html)). Prefer clear queries unless a measurement says otherwise.
@@ -111,7 +111,7 @@ Match codes, never message text. Use the primary code (`extended_code & 0xff`) f
 
 | Code | Meaning for the caller |
 |---|---|
-| `SQLITE_BUSY`, `SQLITE_LOCKED` | Retryable, with the limit above |
+| `SQLITE_BUSY`, `SQLITE_LOCKED` | Retryable, with the limit above. For `SQLITE_LOCKED`, first finish or reset open statements on the same connection |
 | `SQLITE_CONSTRAINT_UNIQUE`, `SQLITE_CONSTRAINT_PRIMARYKEY` | Already exists |
 | `SQLITE_CONSTRAINT_FOREIGNKEY`, `_CHECK`, `_NOTNULL`, `_DATATYPE` | Domain validation error |
 | `SQLITE_CORRUPT`, `SQLITE_NOTADB` | Corruption: stop writing and report. Exception: check the extended code first; `SQLITE_CORRUPT_VTAB` from an FTS5 integrity check is repaired with `'rebuild'` |
@@ -123,7 +123,7 @@ Match codes, never message text. Use the primary code (`extended_code & 0xff`) f
 - An interrupted `VACUUM INTO` leaves an incomplete file. A snapshot counts only after the command returned and `PRAGMA integrity_check` on the snapshot gave `ok`. `quick_check` misses a damaged index, which `VACUUM INTO` copies as it is ([lang_vacuum §2.1](https://www.sqlite.org/lang_vacuum.html#vacuum_with_an_into_clause)).
 - For private data, create database and snapshot files yourself, empty, exclusively, and with mode 0600, before SQLite opens them; its default mode is 0644 ([compile options](https://www.sqlite.org/compile.html#default_file_permissions)). `VACUUM INTO` accepts an existing empty file, and `-wal` and `-shm` take the database's mode.
 - Never put a database file next to another database's `-wal` file ([howtocorrupt §1.4](https://www.sqlite.org/howtocorrupt.html)).
-- `PRAGMA quick_check` is O(N) and fits a health command. `PRAGMA integrity_check` is O(N log N) and also compares indexes with tables and checks `UNIQUE`. Neither checks foreign keys; use `PRAGMA foreign_key_check`. Any row other than `ok` is corruption.
+- `PRAGMA quick_check` is O(N) and fits a health command. `PRAGMA integrity_check` is O(N log N) and also compares indexes with tables and checks `UNIQUE`. Neither checks foreign keys; use `PRAGMA foreign_key_check`. For the first two, any row other than `ok` is corruption; for `foreign_key_check`, each row is a violation.
 - Neither check compares an external-content FTS5 index with its content table. Use `INSERT INTO ft(ft, rank) VALUES('integrity-check', 1)`; without the `1` it passes even when rows are missing. A mismatch is `SQLITE_CORRUPT_VTAB`; fix it with the `'rebuild'` command ([fts5 §6.7](https://www.sqlite.org/fts5.html#the_integrity_check_command)).
 - Run `PRAGMA optimize` on the writer on a schedule, for example hourly. Do not schedule `VACUUM`: it rewrites the file and needs free space of up to twice its size.
 

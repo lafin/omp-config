@@ -245,6 +245,7 @@ class ToolDescriptionEvaluator:
         """
         required_patterns: list[tuple[str, str]] = [
             ("description", r"## " + re.escape(str(getattr(tool_spec, "name", "")))),
+            ("usage", r"### When to Use\n- "),
             ("parameters", r"### Parameters"),
             ("returns", r"### Returns"),
             ("errors", r"### Errors"),
@@ -488,7 +489,7 @@ if __name__ == "__main__":
         required=True,
     )
     builder.add_parameter(
-        "format", "string",
+        "response_format", "string",
         '"concise" for key fields, "detailed" for complete record',
         required=False,
         default="concise",

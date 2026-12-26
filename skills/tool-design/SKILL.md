@@ -142,7 +142,7 @@ Use this checklist for every tool before adding it to an agent:
 
 1. **Name**: verb-noun, namespaced if the catalog has multiple domains.
 2. **Description**: states what the tool does, when to use it, and what it returns.
-3. **Schema**: every parameter has type, constraints, defaults, and example values.
+3. **Schema**: every parameter has a type and description, plus constraints, a default, and an example where they apply. In strict mode, put constraints that the provider's schema subset rejects in the description, and validate them in the tool.
 4. **Return shape**: success and error payloads are documented and machine-readable.
 5. **Recovery**: each error tells the agent what to change before retrying.
 6. **Overlap**: no other tool has the same activation scenario.
@@ -248,9 +248,6 @@ Related skills in this collection:
 
 External resources:
 - [MCP tools specification, revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) - Read when: implementing tools for multi-server agent environments or debugging tool routing failures
-- Framework tool conventions - Read when: adopting a new agent framework and need to map tool design principles to framework-specific APIs
-- API design best practices for agents - Read when: translating existing human-facing APIs into agent-facing tool interfaces
-- Vercel d0 agent architecture case study - Read when: evaluating whether to consolidate tools or seeking production evidence for architectural reduction
 
 ---
 

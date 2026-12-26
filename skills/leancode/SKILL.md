@@ -160,15 +160,12 @@ migrations, security boundaries, and hard-to-reproduce bugs.
 Lead with the code or result. Then a brief closing note in full sentences that
 always states failed or unrun checks, assumptions, and open decisions, and for
 a bug fix the cause.
-The skipped line is required whenever you chose the smaller design (no
-interface, no second backend, no retry): name it and its trigger, even if the
-user said nobody needs it.
+If you left out something the user might expect (an interface, a second
+backend, a retry), name it and when to add it, in one sentence.
 No essays, no feature tours, no design notes. Cut prose that only defends a
 simplification. Explanation the user explicitly asked for (a report, a
 walkthrough, per-phase notes) is not debt, give it in full, the rule is only
 against unrequested prose.
-
-Pattern: `[code] → skipped: [X], add when [Y].`
 
 A layout that the caller specifies overrides this one; follow it exactly.
 

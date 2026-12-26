@@ -69,7 +69,7 @@ Apply this ordering in every prompt:
 4. Conversation history (grows but shares prefix with prior turns)
 5. Current query and dynamic content (least stable — always last)
 
-Design prompts for cache stability: remove timestamps, session counters, and request IDs from the system prompt. Move dynamic metadata into a separate user message or tool result where it does not break the prefix. Even a single whitespace change in the prefix invalidates the entire cached block downstream of that change. The same rule prices any compaction or masking edit applied to earlier history: its cost is the text that follows it, so batch such edits and prefer them near the end of the context.
+Design prompts for cache stability: remove timestamps, session counters, and request IDs from the system prompt. Move dynamic metadata into the newest user message, where it does not break the prefix. Even a single whitespace change in the prefix invalidates the entire cached block downstream of that change. The same rule prices any compaction or masking edit applied to earlier history: its cost is the text that follows it, so batch such edits and prefer them near the end of the context.
 
 Provider cache rules (Anthropic <https://platform.claude.com/docs/en/build-with-claude/prompt-caching>, OpenAI <https://developers.openai.com/api/docs/guides/prompt-caching>, Gemini <https://ai.google.dev/gemini-api/docs/caching>):
 - Changing tool definitions invalidates the cache for everything after them.
@@ -174,7 +174,7 @@ triggers:
 
 1. **Whitespace breaks KV-cache**: Even a single whitespace or newline change in the prompt prefix invalidates the entire KV-cache block downstream of that point. Pin system prompts as immutable strings — do not interpolate timestamps, version numbers, or session IDs into them. Diff prompt templates byte-for-byte between deployments.
 
-2. **Timestamps in system prompts destroy cache hit rates**: Including `Current date: {today}` or similar dynamic content in the system prompt forces a full cache miss on every new day (or every request, if using time-of-day). Move dynamic metadata into a user message or a separate tool result appended after the stable prefix.
+2. **Timestamps in system prompts destroy cache hit rates**: Including `Current date: {today}` or similar dynamic content in the system prompt forces a full cache miss on every new day (or every request, if using time-of-day). Move dynamic metadata into the newest user message, after the stable prefix.
 
 3. **Compaction under pressure loses critical state**: A model performing compaction near its context limit can omit task goals, user constraints, or nuanced state. Trigger compaction at the measured safe limit, not the window limit. If compaction must happen late, use a separate model call with a clean context containing only the material to summarize, then probe the summary before relying on it.
 
@@ -195,7 +195,7 @@ This skill owns token-efficiency tactics and budget policy. An adjacent skill ow
 ## References
 
 Internal reference:
-- [Optimization Techniques Reference](skill://context-optimization/references/optimization_techniques.md) - Read when: implementing a specific optimization technique and needing detailed code patterns, threshold tables, or integration examples beyond what the skill body provides
+- [Optimization Techniques Reference](skill://context-optimization/references/optimization_techniques.md) - Read when: implementing a specific optimization technique and needing detailed code patterns or integration examples beyond what the skill body provides
 
 Runnable script:
 
@@ -209,11 +209,6 @@ Runnable script:
 
 Related skills in this collection:
 - evaluation - Read when: setting up metrics and benchmarks to measure whether an optimization technique actually improved outcomes
-
-External resources:
-- Research on context window limitations - Read when: evaluating model-specific context behavior (e.g., lost-in-the-middle effects, attention decay curves)
-- KV-cache optimization techniques - Read when: implementing prefix caching at the inference infrastructure level (vLLM, TGI, or cloud provider APIs)
-- Production engineering guides - Read when: deploying context optimization in a production pipeline and needing operability patterns (monitoring, alerting, rollback)
 
 ---
 

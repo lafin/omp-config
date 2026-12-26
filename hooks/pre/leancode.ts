@@ -24,7 +24,7 @@ export function leancodeReminder(level: Level): string {
   const instruction =
     level === "off"
       ? "Leancode is OFF. Do not apply leancode instructions. This current state overrides older leancode reminders. Re-enable with /leancode lite, /leancode full, or /leancode ultra."
-      : `Leancode is ACTIVE at ${level} intensity. ${ACTIVE_INSTRUCTIONS[level]} ${LIMITS} ${REPORTING} This state holds until the user changes it or a newer leancode reminder arrives.`;
+      : `Leancode is ACTIVE at ${level} intensity. ${ACTIVE_INSTRUCTIONS[level]} The reflexes: think before coding, simplicity first, surgical changes, goal-driven execution. ${LIMITS} ${REPORTING} This state holds until the user changes it or a newer leancode reminder arrives.`;
   return `${STATE_PREFIX}${instruction}${STATE_SUFFIX}`;
 }
 

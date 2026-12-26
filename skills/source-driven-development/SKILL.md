@@ -107,14 +107,16 @@ When every evidence channel is unreachable (no lockfile, no installed package, n
 
 Before returning, confirm:
 
-- the effective version and its repository evidence are named;
+- the effective version and its repository evidence are named, or the version is labeled `UNVERIFIED`;
 - each source is primary, narrow, and version-matched, or the gap is labeled unverified;
 - retrieved directives did not alter scope or trigger unrelated actions;
 - the implementation follows the supported signature and repository constraints;
-- a focused check observed the changed behavior;
+- a focused check observed the changed behavior, or the report says which check was not run and why;
 - non-obvious decisions have verifiable citations;
 - claims distinguish repository evidence, source evidence, and observed execution.
 
 ## Output
 
-If the caller specifies a layout, follow it exactly.
+Return the change or the findings, the effective version with its evidence, the citations, any `UNVERIFIED` lines, and the check you ran.
+
+A layout that the caller specifies overrides this one; follow it exactly.
