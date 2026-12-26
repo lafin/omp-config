@@ -26,6 +26,7 @@ const SHELLS: Record<string, true> = { sh: true, bash: true, zsh: true, dash: tr
 const PREFIXES: Record<string, true> = {
   sudo: true, env: true, command: true, exec: true, time: true, nohup: true, nice: true, builtin: true,
   "!": true, "{": true, do: true, then: true, else: true, if: true, while: true,
+  timeout: true, xargs: true,
 };
 // git global options that consume the next token as their value.
 const GIT_VALUE_OPTS: Record<string, true> = {
@@ -109,6 +110,8 @@ function findBlocked(text: string, flatten: boolean): string | undefined {
     for (let i = 0; i < words.length; i++) {
       const cmd = basename(words[i]);
       if (!flatten && Object.hasOwn(PREFIXES, cmd)) continue;
+      // Prefix options and durations (`env -i`, `timeout 60`) precede the command.
+      if (!flatten && /^(-|\d)/.test(words[i])) continue;
       if (!flatten && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i])) continue;
       const hit = blockedCommand(cmd, words.slice(i + 1));
       if (hit) return hit;

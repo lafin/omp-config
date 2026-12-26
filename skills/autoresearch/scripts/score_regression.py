@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scoring backend for `/autoresearch regression` (stdlib only).
+"""Scoring backend for `/skill:autoresearch regression` (stdlib only).
 
 Status: Production helper
 

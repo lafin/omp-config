@@ -3,7 +3,7 @@ name: autoresearch
 description: >
   Bounded loops toward a mechanical metric: one committed change per
   iteration, verified by a command that prints a number or error count, kept
-  or reverted. Use for "autoresearch", "/autoresearch" and its subcommands,
+  or reverted. Use for "autoresearch", "/skill:autoresearch" and subcommands,
   "iterate until the tests pass", "optimize X against this command", "fix
   errors one by one until zero", "keep trying until the metric improves", or
   "run a regression gate". Not for a one-shot security review
@@ -23,7 +23,7 @@ metadata:
 
 Goal-directed iteration against a mechanical signal. The unit of work is a bounded loop: make one change, commit it, run a verify command, keep the change if the number improved and the guard still passes, otherwise revert; append a row to the results TSV; repeat until the bound, the goal, or saturation. Git history is the loop's memory.
 
-Invocation: `/autoresearch [<subcommand>] [Goal:|Metric:|Verify:|Scope:|Guard:|Iterations:] ...`. `/skill:autoresearch` loads this skill without the dispatcher.
+Invocation: `/skill:autoresearch [<subcommand>] [Goal:|Metric:|Direction:|Verify:|Scope:|Guard:|Iterations:] ...`. omp's built-in `/autoresearch` is a different loop, which the safety hook does not guard.
 
 ## Safety invariants
 
@@ -91,7 +91,7 @@ A run is complete when: the bound, goal, convergence, or saturation condition wa
 
 ## Helper scripts
 
-Paths are relative to this skill directory (the `scripts` directory sits next to this file, never against the caller's working directory). Both helpers use only the Python standard library and do not mutate the repository.
+Paths are relative to this skill directory (the `scripts` directory sits next to this file, never against the caller's working directory). Both helpers use only the Python standard library and do not mutate the repository. During a run, run helpers from the project root, for example `python3 skill://autoresearch/scripts/orchestrate.py spent autoresearch <id>`, wherever a reference writes `python3 scripts/...`; file arguments are relative to the project.
 
 ### `orchestrate.py`
 
@@ -128,4 +128,4 @@ Paths are relative to this skill directory (the `scripts` directory sits next to
 - **Unbounded loops.** Not passing a bound is never a license to run forever; default bounds apply.
 - **Stale marker.** A crashed run leaves `<project>/autoresearch/.active`; the guard stays on until it is deleted. Follow the stale-marker rule.
 - **Rationalizations.** "One more tweak before logging", "the guard failure is unrelated", "I'll skip the revert, it is nearly better": each produces an unlogged or unverified state. Log, revert, move on.
-- **Ignoring the caller's layout.** A caller-specified layout overrides this format; follow it exactly. When it asks for one line per field or newline-separated fields, start each field on its own line and put the answer inline in its named fields, one line per field, numbered inline as `(1) ... (2) ...`, with no headings, bullets, numbered lines, fenced blocks, or extra lines.
+- **Ignoring the caller's layout.** A layout that the caller specifies overrides this one; follow it exactly.

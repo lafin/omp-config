@@ -8,7 +8,7 @@ extension package; files here are the source of truth.
 |---|---|
 | `skills/<name>/SKILL.md` | Skills, loaded on demand via `skill://<name>` |
 | `agents/*.md` | Task agents (`deep-verifier`, `fixer`, `designer`, `cad-engineer`; the last two run on the `designer` and `cad` roles) |
-| `commands/*.md` | Slash commands (`/review-and-fix`, `/autoresearch`) |
+| `commands/*.md` | Slash commands (`/review-and-fix`). Start autoresearch with `/skill:autoresearch [<subcommand>] ...`; omp's built-in `/autoresearch` is a different loop |
 | `hooks/pre/*.ts` | Hooks (`leancode`, `autoresearch`) |
 | `extensions/*.ts` | Extensions listed in `package.json#omp.extensions` (`dir-context`, `kessel-refusal`, `agterm-status`) |
 | `presets/*.yml` | `--config` overlays (`kessel-claude-home`, `kessel-claude-work`, `kessel-codex-home`) |

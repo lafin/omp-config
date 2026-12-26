@@ -216,12 +216,13 @@ Import scope: `.claude/skills/autoresearch/` (`SKILL.md`, references),
 `.claude/commands/autoresearch.md` and `.claude/commands/autoresearch/*.md`,
 scripts/orchestrate.sh, scripts/score-regression.sh,
 tests/test-orchestrator.sh, tests/test-regression.sh, and their fixtures.
-These became `skills/autoresearch/`, `commands/autoresearch.md`, and Python
-helpers and `unittest` tests under `skills/autoresearch/`.
+These became `skills/autoresearch/`, and Python helpers and `unittest` tests
+under it.
 
 Adaptation: modified. Frontmatter reduced to OMP-valid keys; the 13
 subcommand commands became `skills/autoresearch/references/*.md` behind one
-`/autoresearch <subcommand>` command; repeated blocks moved to
+`/skill:autoresearch <subcommand>` entry (the separate command file was removed
+on 2026-12-26 because omp's built-in `/autoresearch` shadows it); repeated blocks moved to
 `skills/autoresearch/references/contracts.md`; host tool names and paths rewritten to
 model-neutral wording and `skill://` URIs; helpers ported from Bash to Python
 with documented contract fixes; the simplify gate in `ship` became a

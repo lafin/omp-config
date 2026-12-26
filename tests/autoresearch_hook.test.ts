@@ -82,6 +82,9 @@ const BLOCKED = [
   "FOO=1 git push",
   "sudo rm -rf /tmp/x",
   "bash -c 'git push origin main'",
+  "timeout 60 git push",
+  "env -i git push",
+  "ls | xargs rm -rf",
 ];
 
 const ALLOWED = [
@@ -96,6 +99,7 @@ const ALLOWED = [
   "rm -r dir",
   "echo 'git push is blocked'",
   "git commit -m 'avoid git push' && git status",
+  "timeout 60 npm test",
 ];
 
 describe("autoresearch hook: tool_call", () => {

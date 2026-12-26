@@ -7,7 +7,7 @@ Ship anything through checklist, dry-run, approved ship, and verification. Not a
 - `Target:` or `--target` — what to ship (path, PR, artifact, deployment).
 - `--type <type>` — override auto-detection: `code-pr`, `code-release`, `deployment`, `content`, `docs`, `package`, `config`.
 - `--dry-run` — validate everything but do not ship.
-- `--auto` — treat approval as given if no errors were found. Never passed by the orchestrator; never applies to deploy, publish, or push to a protected target without the user having asked for it in this invocation.
+- `--auto` — if no errors were found, approves only creating or updating a PR and pushing its unprotected branch. Release, publish, deploy, and any push to a protected branch still need the user's approval after the dry-run. Never passed by the orchestrator.
 - `--force` — skip non-critical items (blockers are still enforced).
 - `--rollback` — undo the last ship action.
 - `--monitor N` — post-ship monitoring for N minutes.

@@ -41,7 +41,7 @@ Resolve product context in priority order:
 3. `package.json`, `pyproject.toml`, or `Cargo.toml` description (at least 10 characters): use it.
 4. If ALL the above are absent AND NOT `--no-discover`: auto-discover by scanning 10 key files (manifest, routes, models, config), capped at 1500 tokens.
 5. With `--discover`: force the scan regardless of the above.
-6. If nothing is found, warn: "No product context. Run `/autoresearch learn Mode: summarize` for better results."
+6. If nothing is found, warn: "No product context. Run `/skill:autoresearch learn Mode: summarize` for better results."
 
 ## Phase 2: Research loop
 

@@ -21,11 +21,11 @@ Every subcommand reference points here for the blocks that used to be repeated p
 
 ## Verify safety screen
 
-Screen every derived or user-supplied `Verify:`, `Guard:`, and `Target:` command before its first dry-run with `python3 scripts/orchestrate.py screen-cmd "<command>"` (path relative to the skill directory). `refuse` blocks the command: it flags `rm -rf` in any flag arrangement, `curl|sh` style pipes, fork bombs, embedded credentials, and outbound writes. Report the refusal and ask for a different command. The screen is a heuristic, not a sandbox: also read the command and refuse anything that mutates state outside the working tree.
+Screen every derived or user-supplied `Verify:`, `Guard:`, and `Target:` command before its first dry-run with `python3 scripts/orchestrate.py screen-cmd "<command>"` (path relative to the skill directory). `refuse` blocks the command: it flags `rm -rf` in any flag arrangement, `curl|sh` style pipes, pipes to `nc`, fork bombs, disk-destroying commands, and a few credential patterns. It also refuses `$VAR`, `$(...)`, and backticks; put such commands in a script file and read that file too. It does not detect pushes, publishes, uploads, or HTTP writes: check for those yourself. Report the refusal and ask for a different command. The screen is a heuristic, not a sandbox: also read the command and refuse anything that mutates state outside the working tree.
 
 ## Run directory
 
-`autoresearch/<subcommand>-<YYMMDD>-<HHMM>/` under the project root. Contents:
+`autoresearch/<subcommand>-<YYMMDD>-<HHMM>/` under the project root. Before creating it, keep it out of git: `git check-ignore -q autoresearch/ || printf '/%sautoresearch/\n' "$(git rev-parse --show-prefix)" >> "$(git rev-parse --git-path info/exclude)"`. Contents:
 
 | File | When |
 |---|---|
@@ -37,7 +37,7 @@ Screen every derived or user-supplied `Verify:`, `Guard:`, and `Target:` command
 
 ## Active marker
 
-File `autoresearch/.active` in the project root. Content: one line, the run directory path relative to the project root, for example `autoresearch/fix-261020-1405`. A run-scoped git guard hook keys only on this file's existence: while it exists, `git push`, `git reset --hard`, `git clean -f`, and `rm -rf` are blocked, and context compaction re-injects `plan.md` or the orchestrator state when present, and the last TSV rows.
+File `autoresearch/.active` in the project root. Content: one line, the run directory path relative to the project root, for example `autoresearch/fix-261020-1405`. A run-scoped git guard hook keys only on this file's existence: while it exists, `git push`, `git reset --hard`, `git clean -f`, and `rm -rf` are blocked, and context compaction re-injects `plan.md` or the orchestrator state when present, and the last TSV rows. The project root is the directory the session was started in; from any other directory the guard is off. The guard is a safety net and can miss wrapped commands.
 
 | Command | Writes marker |
 |---|---|
@@ -71,7 +71,7 @@ Common columns, in this order: `iteration`, `commit`, `metric`, `delta`, `guard`
 | `iteration` | Integer. `0` = baseline. Rounds (`reason`, `probe`) and phases (`ship`) use the same column |
 | `commit` | Short SHA of the iteration commit, or `-` |
 | `metric` | The command's number: loop metric, error count, cumulative findings, score. Reference states it |
-| `delta` | `metric` minus the previous iteration's `metric`; `0` at baseline |
+| `delta` | Loop family: `metric` minus the last kept `metric` (paired runs: the median pair difference). Other commands: minus the previous row's `metric`. `0` at baseline |
 | `guard` | `pass`, `fail`, or `-` when no guard is configured |
 | `status` | Vocabulary below |
 | `description` | One line: what changed or what was found |

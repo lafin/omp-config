@@ -75,7 +75,7 @@ Cap at 10 modules. If more than 10, group by top-level directory; if a group has
 ### Safety
 
 - **Secrets (two layers):** (1) the generation prompt instructs "summarize config, never include verbatim values from .env or credentials or strings matching key, secret, token, password; extract env var *names*, not *values*"; (2) after generation, run `grep -rlE '(AKIA[0-9A-Z]{16}|sk-[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{36}|password\s*[:=]\s*\S+|mongodb(\+srv)?://\S+|postgres(ql)?://\S+)' wiki/` and warn (non-blocking) in the report.
-- **Name collision:** before overwriting a page, check for `generated_by: autoresearch` frontmatter; if absent (user-created), skip with a warning. `--force` overrides.
+- **Name collision:** before overwriting a page, check for `generated_by: autoresearch` frontmatter; if absent (user-created), skip with a warning. `--force` does not override this: list the user-created pages and overwrite one only after the user confirms it.
 
 ### Finish wiki
 

@@ -11,7 +11,7 @@ A regression is a **green→red transition ONLY**. The gate orchestrates the pro
 - `--select auto|full|affected` — test selection (default `auto`). `auto` uses the detected affected-test mapper if available, else the FULL suite. Never a silent subset.
 - `--samples N` — SCORE samples per side (default 7). `--noise-band %` — performance tolerance (default 5%).
 - `--matrix` — opt-in matrix axis (OFF by default). `--max-runs N` — ceiling on total runs (default 200).
-- `--baseline-cache` (default on) — reuse `baseline/<full-sha>/` by SHA. `Baseline: <prebuilt-ref>` bypasses capture.
+- `--baseline-cache` (default on) — reuse the baseline worktree by SHA. `Baseline: <prebuilt-ref>` bypasses capture.
 - `--probe` (default), `--probe deep`, `--no-probe`.
 - `--predict --reason --debug --fix --fix-cycles N --evals --evals-interval N --chain <targets>` and `--<sub>` shorthand.
 - `Repeats:` — repeat-axis count for `--select` and repeat sweeps. (`Iterations:` keeps its loop meaning and is not used for this axis.)
@@ -39,7 +39,7 @@ Establish the baseline green-set per dimension, then tag each unit. Match by **t
 
 ## Baseline capture
 
-`git worktree add --detach <full-sha>` (a detached SHA avoids "branch already checked out" when Base equals HEAD) creates `baseline/<full-sha>/`; `--baseline-cache` reuses it by SHA. Then, per worktree: `git submodule update --init` and dependency install (the lockfile is SHA-pinned, so the cache stays sound). Per-dimension **setup tiers**: api-contract = file-diff, no build; functional, integration-e2e, and data-migration = full environment. On completion or crash: `git worktree remove` and `git worktree prune`. Warn on concurrent index-lock contention. `Baseline: <prebuilt-ref>` bypasses capture.
+`git worktree add --detach <dir outside the project>/<full-sha> <full-sha>` (a detached SHA avoids "branch already checked out" when Base equals HEAD; outside the project, the candidate's test discovery cannot collect the baseline's tests); `--baseline-cache` reuses it by SHA, so keep the directory stable across runs. Then, per worktree: `git submodule update --init` and dependency install (the lockfile is SHA-pinned, so the cache stays sound). Per-dimension **setup tiers**: api-contract = file-diff, no build; functional, integration-e2e, and data-migration = full environment. On crash, or on completion without `--baseline-cache`: `git worktree remove <path>` and `git worktree prune`. Warn on concurrent index-lock contention. `Baseline: <prebuilt-ref>` bypasses capture.
 
 ## Dimension registry
 
@@ -83,7 +83,7 @@ On a confirmed HARD regression, engage automatically. Bisect (reuse `skill://aut
 
 ## Output
 
-`autoresearch/regression-<YYMMDD>-<HHMM>/` containing `regression-results.tsv`, `stability-report.md`, `dimensions/<dim>.md`, `baseline/`, `evals-summary.md` (with `--evals`), and `handoff.json`.
+`autoresearch/regression-<YYMMDD>-<HHMM>/` containing `regression-results.tsv`, `stability-report.md`, `dimensions/<dim>.md`, `evals-summary.md` (with `--evals`), and `handoff.json`.
 
 ### TSV schema (regression keeps its own 15-column layout)
 

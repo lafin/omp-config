@@ -68,7 +68,7 @@ Recommend a bounded default and mention the `Iterations: unlimited` option.
 Output a ready-to-run config block:
 
 ```
-/autoresearch
+/skill:autoresearch
 Goal: {derived goal}
 Scope: {derived globs}
 Metric: {derived metric}
@@ -80,8 +80,10 @@ Min-delta: {proposed value or omit}
 Cases: {path or omit}
 ```
 
+Below the block, list the known-bad change, known positive, held-out set id, inspected cases, failure and inconclusive results, pinned inputs with versions, eligibility filters, and placebo, for the loop's `plan.md`.
+
 Ask the user: run this config now, or adjust?
 
 ## Chain handoff
 
-With `--chain`: write `handoff.json` with `source: "plan"`, `status: "COMPLETE"`, `config` = the derived config block, then invoke the next target with it (contracts: Chain handoff). `plan` writes no active marker.
+With `--chain`: write `handoff.json` with `source: "plan"`, `status: "COMPLETE"`, `config` = the derived config block and the items listed below it, then invoke the next target with it (contracts: Chain handoff). `plan` writes no active marker.

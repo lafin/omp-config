@@ -8,7 +8,7 @@ Fix one root cause at a time until no errors remain: tests, types, lint, build. 
 - `Scope:` or `--scope` — file globs that may be modified.
 - `Guard:` or `--guard` — safety command that must always pass.
 - `Iterations:` or `--iterations` — default 20, or `unlimited`.
-- `--from-debug` — read `handoff.json` from the previous `debug` run (scope and findings).
+- `--from-debug` — read `handoff.json` from the previous `debug` run (scope and findings; see Setup).
 - `--category` — filter: test, type, lint, build.
 - `--evals`, `--evals-interval N`, `--chain`.
 
@@ -23,7 +23,7 @@ If Target and Scope are both missing:
    3. Scope: which files may be modified? Suggested globs from error locations, plus all.
    4. Launch: fix until zero, fix with a limit, cancel.
 
-If all are provided, skip setup. With `--from-debug`, read `handoff.json` for scope and findings.
+If all are provided, skip setup. When chained from `debug`, `security`, or `regression` (or with `--from-debug`), read that `handoff.json` for scope and findings: each finding is one error, and Target runs the findings' repro commands. For a finding without one, write a failing check first.
 
 ## Preconditions
 
@@ -49,7 +49,7 @@ Apply the contracts block: git repo, clean tree, no lock files, no detached HEAD
    - `keep (reworked)` — the fix needed adjustment; the second attempt worked.
    - `discard` — error count same or higher; `git revert HEAD --no-edit`.
    - `crash` — Target or Guard failed to run; revert.
-   - `hook-blocked` — a git hook blocked the commit.
+   - `hook-blocked` — a git hook blocked the commit. Undo only your own change: `git restore --staged --worktree -- <files you changed>` for files that had no uncommitted edits before it, reverse your edit by hand in files that did, and delete files you added.
    - `metric-error` — Target output not parseable; revert.
 8. **Log.** Append the row (`error_type`, `error_fixed`, commit or `-`, error count as `metric`, delta, guard, status, description).
 9. **Eval checkpoint.** Stats line `Errors: {start} → {end} ({delta}) | Kept: {n}/{total} | Trend: {up/flat/down}`.

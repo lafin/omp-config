@@ -6,8 +6,8 @@ Five expert personas analyze and debate a proposed change before it is built. No
 
 - `Scope:` or `--scope` — file globs to analyze.
 - `Goal:` or `--goal` — focus area for analysis.
-- `Depth:` or `--depth` — shallow (3 personas, 1 round), standard (5, 2), deep (8, 3).
-- `--personas N` — override persona count (3-8).
+- `Depth:` or `--depth` — shallow (3 personas, 1 round), standard (5, 2), deep (5, 3).
+- `--personas N` — override persona count (3-5).
 - `--rounds N` — override debate rounds (1-3).
 - `--adversarial` — use the hostile reviewer personas instead of the default set.
 - `--budget N` — maximum findings across all personas (default 40).
@@ -23,7 +23,7 @@ Ask the user once, batching:
 
 1. Scope: which files to analyze? Suggested globs plus the entire codebase.
 2. Goal: what should personas focus on? Code quality, security, performance, architecture, all.
-3. Depth: shallow (3 personas, 1 round), standard (5, 2; recommended), deep (8, 3).
+3. Depth: shallow (3 personas, 1 round), standard (5, 2; recommended), deep (5, 3).
 4. Chain: after analysis, chain to debug, security, fix, ship, scenario, or no chain.
 
 If all are provided, skip setup.
