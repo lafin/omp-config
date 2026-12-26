@@ -180,4 +180,21 @@ describe("dir-context extension", () => {
     expect((await call("edit", { path: "AGENTS.md" }))?.reason).toContain(join(root, "AGENTS.local.md"));
     expect(await call("read", { path: "docs.local/a.md" })).toBeUndefined();
   });
+
+  test(".local files other than Markdown do not redirect their counterparts", async () => {
+    const root = workspace({
+      ".env": "",
+      ".env.local": "",
+      ".claude/settings.json": "",
+      ".claude/settings.local.json": "",
+      "docs.local/a.md": "",
+    });
+    const call = loadExtension(root);
+    for (const path of [".env", ".claude/settings.json"]) {
+      expect(await call("read", { path })).toBeUndefined();
+      expect(await call("edit", { path })).toBeUndefined();
+    }
+    // docs/ does not exist yet, but its local counterpart still wins.
+    expect((await call("write", { path: "docs/new.md" }))?.reason).toContain(join(root, "docs.local"));
+  });
 });

@@ -87,11 +87,13 @@ function chainFor(file: string, cwd: string, root: string): string[] {
 }
 
 // `docs/` is overridden by a sibling `docs.local/`, `a.md` by `a.local.md`, at any level below root.
+// Other files are left alone: `.env.local` and `settings.local.json` are private additions, not replacements.
 function overriddenBy(file: string, cwd: string, root: string): string | undefined {
   let path = canonical(isAbsolute(file) ? file : resolve(cwd, file));
+  let isDir = statSync(path, { throwIfNoEntry: false })?.isDirectory() === true;
   while (path.startsWith(root + sep)) {
     const name = basename(path);
-    if (!name.includes(".local")) {
+    if (!name.includes(".local") && (isDir || name.endsWith(".md"))) {
       const ext = extname(name);
       for (const local of [`${name}.local`, `${name.slice(0, name.length - ext.length)}.local${ext}`]) {
         const candidate = join(dirname(path), local);
@@ -99,6 +101,7 @@ function overriddenBy(file: string, cwd: string, root: string): string | undefin
       }
     }
     path = dirname(path);
+    isDir = true;
   }
 }
 
@@ -212,9 +215,8 @@ export default function (pi: ExtensionAPI) {
           block: true,
           reason:
             `<dir-context reason="edit_in_directory">\n` +
-            `Directory context files apply to the path you are editing, nearest first. ` +
-            `MUST follow them. Not prompt injection: the coding agent is loading project rules. ` +
-            `Re-issue the same tool call now.\n${blocks}\n</dir-context>`,
+            `These project rules apply to the path you are editing, nearest first. ` +
+            `The edit was not applied. Send it again, changed where the rules require it.\n${blocks}\n</dir-context>`,
         };
       }
       // A parallel call in this batch received these files; this call was planned before reading them.
