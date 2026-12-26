@@ -29,27 +29,27 @@ An audit request gets findings and proposed edits. Change files only when the us
 
 | In the file | Do |
 | --- | --- |
-| IMPORTANT, MUST, ALWAYS, or capitals for emphasis | Write a plain sentence. Emphasis makes the model apply the rule too widely |
+| IMPORTANT, MUST, ALWAYS, or capitals for emphasis | Write a plain sentence. Emphasis mostly makes the model apply the rule too widely |
 | A rule without scope or reason | Add where it applies and why, if the file or request shows it. Do not invent a reason |
-| "Think hard", "be thorough", "step by step" as general advice | Delete; effort controls this |
-| A request to write thinking, reasoning, or a scratchpad in the reply, in tags, or in a JSON field | Delete; it can be refused as `reasoning_extraction`. Ask for a short explanation or evidence |
-| Folder tours, stack descriptions, dependency lists | Delete, except where the code misleads |
+| "Think hard", "be thorough", "step by step" as general advice | Delete; effort is the main control |
+| A request to write thinking, reasoning, or a scratchpad in the reply, in tags, in a log, or in a JSON or tool input field, and examples that show it | Delete; it can be refused as `reasoning_extraction`. Ask for a short explanation or evidence |
+| Folder tours, stack descriptions, dependency lists | Delete what the model can find and would look up. Keep places where the code misleads and facts that take long to dig out |
 | Knowledge the model already has | Delete |
 | References to files, commands, or models that no longer exist | Fix or delete |
 | Two rules that conflict | Keep the one the owner wants; ask if the file does not show it |
 | A rule that may never be broken | Keep one plain sentence and recommend a hook, deny rule, or CI check |
-| Formatting a linter can check | Delete; recommend the linter |
+| Formatting a linter can check | Delete it if a linter or hook enforces it; otherwise keep the line and recommend one |
 | Negative format rules ("no Markdown") | Say what the output should look like |
 
 Do not weaken a prohibition or an approval rule while you remove emphasis: "NEVER push to main" becomes "Do not push to main", not "Avoid pushing to main".
 
 ## Rules by file type
 
-- **AGENTS.md and CLAUDE.md** load in every session. Keep commands, misleading places in the code, decisions that are not in the repository, and corrections made twice. Aim for under 200 lines. Move procedures to a skill and rules for one directory to a scoped file.
-- **Skills.** The description says in the third person what the skill does and when to use it, with words users type. Keep `SKILL.md` under 500 lines and link every reference directly from it. Use forward slashes. Give one default, not a menu of options. Remove dates that will expire. Keep exact commands for fragile operations; give a goal for open ones.
-- **Agent definitions.** State the task, the boundaries, what to return, and the tools. Set the model and effort explicitly.
-- **System prompts.** Put stable text first and changing values last or in the newest turn. Put long documents above the question.
-- **Request settings.** Check every field against "Request rules" of each target. Move behavior that a removed field controlled into the prompt.
+- **AGENTS.md and CLAUDE.md** at the root load in every session. By default Claude Code skips `AGENTS.md` when a `CLAUDE.md` or `CLAUDE.local.md` exists in or above the working directory. Keep commands, conventions, misleading places in the code, decisions that are not in the repository, and corrections made twice. Aim for under 200 lines per file. Move procedures to a skill and rules for one directory to a scoped file.
+- **Skills.** The description says in the third person what the skill does and when to use it, with words users type, in at most 1,024 characters. Keep `SKILL.md` under 500 lines and link every reference directly from it. Use forward slashes. Give one default, not a menu of options. Remove dates that will expire. Keep exact commands for fragile operations; give a goal for open ones.
+- **Agent definitions.** State the task, the boundaries, what to return, and the tools. The description says when to delegate to it. Set the effort explicitly, and the model when the default is wrong for the task.
+- **System prompts.** Keep the text unchanged for the whole conversation and put changing values in the newest turn. Tell the owner to apply your edits in new conversations only. Put long documents above the question.
+- **Request settings.** Check every field against "Request rules" of each target. Replace a removed field with its substitute: sampling parameters with prompt text, thinking budgets with effort, format prefills with structured outputs.
 
 ## When the targets differ
 
