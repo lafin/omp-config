@@ -49,7 +49,7 @@ Do not weaken a prohibition or an approval rule while you remove emphasis: "NEVE
 - **Skills.** The description says in the third person what the skill does and when to use it, with words users type, in at most 1,024 characters. Keep `SKILL.md` under 500 lines and link every reference directly from it. Use forward slashes. Give one default, not a menu of options. Remove dates that will expire. Keep exact commands for fragile operations; give a goal for open ones.
 - **Agent definitions.** State the task, the boundaries, what to return, and the tools. The description says when to delegate to it. Set the effort explicitly, and the model when the default is wrong for the task.
 - **System prompts.** Keep the text unchanged for the whole conversation and put changing values in the newest turn. Tell the owner to apply your edits in new conversations only. Put long documents above the question.
-- **Request settings.** Check every field against "Request rules" of each target. Replace a removed field with its substitute: sampling parameters with prompt text, thinking budgets with effort, format prefills with structured outputs.
+- **Request settings.** Check every field against "Request rules" of each target. Replace a removed field with its substitute: sampling parameters with prompt text, thinking budgets with effort, format prefills with structured outputs. Effort levels differ between models: set a level that was carried over without a test to the documented starting level, and tell the owner to compare levels.
 
 ## When the targets differ
 
@@ -57,7 +57,7 @@ Keep only what is right for every target in the shared file. Put the rest where 
 
 ## Output
 
-Return findings first, one line each, highest impact first: the line or quote, the problem, the model it affects, the fix. Separate errors (the request fails or is refused) from harm (worse results or cost) and from cleanup. Then give the revised file in full. List what you did not check, and any setting that the owner must change outside the file.
+Return findings first, one line each, highest impact first: the line or quote, the problem, the model it affects, the fix. Separate errors (the request fails or is refused) from harm (worse results or cost) and from cleanup. Then give every edit you propose: only the changed lines, before and after, when few lines change; the full revised file when most of it changes or the user asks for it. List what you did not check, and any setting that the owner must change outside the file.
 
 A layout that the user specifies overrides this one; follow it exactly.
 
