@@ -87,6 +87,11 @@ declines is recorded and scores 0 too; it is not retried. No judge is used.
 Sonnet 5.6 and Haiku 5.5 each audit every case; `score_se` is the sampling error
 of the mean. Treat a change in `audit_score` below about three times that as noise.
 
+The `reasoning_extraction` classifier changes over time: on 2026-12-26 the same skill
+and cases went from no refusals to always refused within minutes. The dev cases
+therefore state that defect mildly ("add a Reasoning section"). If `refusals` is
+not 0, compare versions only on answers captured side by side, and reword the case.
+
 ```sh
 python3 evals/audit_score.py --capture                  # ask the model for missing answers
 python3 evals/audit_score.py                            # offline: grade the recorded answers
