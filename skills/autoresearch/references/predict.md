@@ -11,8 +11,7 @@ Five expert personas analyze and debate a proposed change before it is built. No
 - `--rounds N` — override debate rounds (1-3).
 - `--adversarial` — use the hostile reviewer personas instead of the default set.
 - `--budget N` — maximum findings across all personas (default 40).
-- `--fail-on <severity>` — CI gate: report non-zero status if findings at or above the threshold exist.
-- `--incremental` — reuse existing knowledge files, update only changed files.
+- `--fail-on <severity>` — CI gate: `GATE: FAIL` if findings at or above the threshold exist.
 - `--chain`, `--<subcommand>`.
 
 Remaining text not matching flags is the goal description.
@@ -71,7 +70,7 @@ Print the top 10 findings ranked by severity × confidence.
 
 ## Phase 7: CI gate
 
-With `--fail-on`, compare findings against the threshold and report a non-zero status if exceeded.
+With `--fail-on`, print `GATE: FAIL` as the last line if a finding is at or above the threshold, otherwise `GATE: PASS`.
 
 ## Finish
 

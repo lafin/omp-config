@@ -88,7 +88,7 @@ Create `autoresearch/ship-<YYMMDD>-<HHMM>/` and write:
 
 ## Rollback
 
-With `--rollback`: identify the last ship action from the most recent ship log, reverse it (revert the PR, unpublish, roll back the deployment), and verify the rollback succeeded.
+With `--rollback`: identify the last ship action from the most recent ship log, show it with its target, and reverse it after the user confirms (revert the PR, unpublish, roll back the deployment). Then verify the rollback succeeded.
 
 ## Finish
 

@@ -72,7 +72,7 @@ Performance, latency, throughput, runtime, CPU, memory, allocations, binary size
 5. **Guard** (if configured). Run Guard. A failure reverts the change regardless of the metric.
 6. **Decide.**
    - `keep` — metric improved, coverage held, the gain is `robust` (with `Cases:`), and guard passed; the commit stays. Move the incumbent worktree and tag to it.
-   - `discard` — metric worsened or did not improve; `git revert HEAD --no-edit`.
+   - `discard` — metric worsened or did not improve, or Guard failed; `git revert HEAD --no-edit`.
    - `inconclusive` — metric improved by no more than `Min-delta` (within noise); `git revert HEAD --no-edit`. Counts as no `keep` for fork-and-flush and plateau.
    - `coverage-loss` — fewer cases scored than the incumbent; `git revert HEAD --no-edit`.
    - `fragile` — the gain rests on one group; `git revert HEAD --no-edit`. Log the group in the description.

@@ -46,4 +46,4 @@ Branch Metric is Units remaining (lower), Verify is the pinned predicate. When `
 
 ## Cost and opt-out
 
-Branch iterations count toward N. A round costs K × the branch budget: 8 iterations at the default N = 25; the Advisor is one short call. If a round exceeds the iterations left, lower K (flushing alone recovers about half the gain), then skip the round. Also skip rounds, and say so in the summary, for mechanical sweeps with no ideas to get stuck on (parameter grids, a fixed list of known fixes); `--no-fork` does this from the start.
+Branch iterations count toward N. A round costs K × the branch budget: 8 iterations at the default N = 25; the Advisor is one short call. If a round exceeds the iterations left, lower K (flushing alone recovers about a quarter of the gain), then skip the round. Also skip rounds, and say so in the summary, for mechanical sweeps with no ideas to get stuck on (parameter grids, a fixed list of known fixes); `--no-fork` does this from the start.

@@ -14,7 +14,7 @@ Research the ideal customer's challenges, discover improvements, rank them, and 
 - `Iterations:` or `--iterations` — default 15, or `unlimited`.
 - `--evals`, `--evals-interval N`.
 
-If an upstream `handoff.json` exists in the working directory, read it and map the source findings to default seed categories (override with `--seeds`):
+If a chained command passed a `handoff.json` path, read it and map the source findings to default seed categories (override with `--seeds`):
 
 - `probe` → ICP challenges, UX & experience
 - `predict` → Competitor gaps, Revenue & growth

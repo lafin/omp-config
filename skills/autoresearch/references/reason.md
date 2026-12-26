@@ -12,7 +12,6 @@ Refine an answer, proposal, design, or claim through generate → critique → c
 - `Rounds:` — round bound (default 8), or `unlimited`. `Iterations:` is accepted as an alias.
 - `--judge-personas` — custom judge persona overrides.
 - `--no-synthesis` — skip synthesis; pure debate only.
-- `--temperature` — generation temperature hint.
 - `--evals`, `--evals-interval N`, `--chain`, `--<subcommand>`.
 
 Remaining text not matching flags is the task description.

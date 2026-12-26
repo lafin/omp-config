@@ -12,7 +12,7 @@ The loop never rewards finding count. Coverage of mapped boundaries is the metri
 - `Iterations:` or `--iterations` — default 15, or `unlimited`.
 - `--diff` — only boundaries whose files changed since the last audit (`handoff.json` of the previous `security` run).
 - `--fix` — after the audit, fix `HIGH` findings (chains to `fix`).
-- `--fail-on <high|medium>` — report non-zero status if findings at or above the threshold exist (CI gate).
+- `--fail-on <high|medium>` — CI gate: `GATE: FAIL` if findings at or above the threshold exist.
 - `--evals`, `--evals-interval N`, `--chain`, `--<subcommand>`.
 
 ## Setup (if required context is missing)
@@ -39,7 +39,7 @@ Create `autoresearch/security-<YYMMDD>-<HHMM>/`; write `boundaries.md` (the orde
 
 1. Write `findings.md`: findings ranked `HIGH`, `MEDIUM`, `LOW`, each in the `security-review` output format, and the boundaries checked clean.
 2. With `--fix`, chain to `fix` with the `HIGH` findings; each fix adds the regression check `security-review` step 7 requires.
-3. With `--fail-on`, compare findings against the threshold and report a non-zero status if exceeded.
+3. With `--fail-on`, print `GATE: FAIL` as the last line if a finding is at or above the threshold, otherwise `GATE: PASS`.
 
 ## Summary
 
@@ -47,4 +47,4 @@ Print: boundaries checked / mapped, findings by severity, unchecked boundaries.
 
 ## Finish
 
-Write `handoff.json`: `source: "security"`, `findings` = all findings with severity, `file_line`, exploit path; `config` = scope, focus, depth, boundaries checked and unchecked. Delete the active marker, then follow `--chain` (contracts).
+Write `handoff.json`: `source: "security"`, `findings` = all findings with severity, `file_line`, exploit path; `config` = scope, focus, depth, audited commit SHA, boundaries checked and unchecked. Delete the active marker, then follow `--chain` (contracts).

@@ -47,7 +47,7 @@ Apply the contracts block: git repo, clean tree, no lock files, no detached HEAD
    - `keep` — error count decreased, denominator held, AND guard passes.
    - `coverage-loss` — the denominator fell (tests deleted, skipped, or no longer collected); revert.
    - `keep (reworked)` — the fix needed adjustment; the second attempt worked.
-   - `discard` — error count same or higher; `git revert HEAD --no-edit`.
+   - `discard` — error count same or higher, or Guard failed; `git revert HEAD --no-edit`.
    - `crash` — Target or Guard failed to run; revert.
    - `hook-blocked` — a git hook blocked the commit. Undo only your own change: `git restore --staged --worktree -- <files you changed>` for files that had no uncommitted edits before it, reverse your edit by hand in files that did, and delete files you added.
    - `metric-error` — Target output not parseable; revert.

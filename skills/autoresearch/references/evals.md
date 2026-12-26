@@ -6,7 +6,6 @@ Analyze a results TSV: trends, plateaus, regressions, recommendations. Read-only
 
 - Positional path to a specific results TSV.
 - `--format` — `text` (default, console), `json`, `md` (markdown file).
-- `--compare <path>` — placeholder, not implemented.
 
 ## Input discovery
 
@@ -41,7 +40,6 @@ Activate analysis based on the columns present in the header:
 | `candidate_label` and `judge_verdict` | Convergence speed, oscillation count |
 | `error_type` | Error category distribution, fix rate per category |
 | `classification` | New versus extension versus duplicate ratio, saturation curve |
-| `convergence_count` | Convergence trajectory |
 
 Unknown columns: report their presence but skip analysis (forward compatible with new subcommands). Accept fuzzy column names (`metric_value`, `error_count` → `metric`; `guard-metric` → `guard_metric`). Status values from any family in the contracts are valid, plus legacy `baseline`, `keep`, `keep (reworked)`, `discard`, `crash`, `no-op`, `hook-blocked`, `metric-error`.
 

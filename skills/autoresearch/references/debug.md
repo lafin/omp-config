@@ -50,7 +50,7 @@ If all are provided, skip setup.
 4. **Classify.**
    - `confirmed` — hypothesis correct, and `repro` holds a command or input that fails on the current code because of this cause. Evidence without a failing repro is `inconclusive`.
    - `duplicate` — a confirmed bug whose root cause (same `file_line` and same fault) is already confirmed; logged, `metric` unchanged. Several symptoms of one cause are one finding, never several.
-   - `disproven` — hypothesis wrong, evidence against it. A test that finds no fault disproves only if it fails once the hypothesized fault is injected (positive control); a test that cannot catch the fault makes the row `inconclusive`.
+   - `disproven` — hypothesis wrong, evidence against it. A test that finds no fault disproves only if it fails once the hypothesized fault is injected (positive control); a test that cannot catch the fault makes the row `inconclusive`. Inject the fault in a throwaway worktree, or undo it right after the test.
    - `inconclusive` — cannot be proven or disproven; needs a different approach.
 5. **Log.** Append the TSV row.
 6. **Eval checkpoint.** With `--evals` at `iteration % interval == 0`; stats line `Findings: {confirmed} confirmed | Trend: {up/flat/down}`; plateau means no new confirmed finding for 3 or more checkpoints.
