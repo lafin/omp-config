@@ -22,7 +22,9 @@ Checked 2026-12-26 against the pages under Sources. Built for demanding reasonin
 - When thinking blocks are sent back, `system`, `tools`, and earlier messages must be unchanged. Append new instructions in the newest turn.
 - Computer use: `computer_toolset_20260801`; the older `computer_20251124` works only on Amazon Bedrock.
 - At most 20 strict tools. An advisor must be Fable 5.2 or Mythos 5.2.
-- Permitted fallbacks: `claude-fable-5-1`, `claude-opus-5`, `claude-opus-4-8`. Handle `stop_reason: "refusal"`.
+- `fallbacks`: `"default"` (beta; the refusal category picks the model) or a list from `claude-fable-5-1`, `claude-opus-5`, `claude-opus-4-8`. Handle `stop_reason: "refusal"`.
+
+Not an error, but handle it: text between tool calls arrives in `thinking` blocks, which are empty at the default `display: "omitted"`. To show progress, send `thinking: {"type": "adaptive", "display": "updates"}` (beta) or `"summarized"`.
 
 ## Effort
 
@@ -48,7 +50,7 @@ Checked 2026-12-26 against the pages under Sources. Built for demanding reasonin
 
 - **Stops with work left** (more common at `low` and `medium`): "Avoid stopping while you still owe work the user asked for. Diagnose ordinary obstacles such as errors, timeouts, and failing tools, and work through them. Leave deliberate blockers alone and report them. This does not override confirmation for risky or destructive actions." Costs about 30% more output.
 - **Duplicates existing code**, and the agent may restructure: "You are the owner and long-term maintainer of this codebase, and its design is up to you." Costs 70 to 80% more output and brings unrequested changes. Leave it out where the user wants minimal diffs; a scope rule does not cancel it.
-- **Silent during long turns** with a person watching: "Before you start, say in a line what you're about to do", plus "Every few tool calls, give the user a one-line update on where things stand." Also check `thinking.display: "updates"`.
+- **Silent during long turns** with a person watching: "Before you start, say in a line what you're about to do", plus "Every few tool calls, give the user a one-line update on where things stand." Also set `thinking.display` as described under Request rules.
 - **Final reports are hard to follow**: ask for a self-contained report for a reader who has not seen the tool calls, key points first, no invented abbreviations.
 
 ## Do not flag

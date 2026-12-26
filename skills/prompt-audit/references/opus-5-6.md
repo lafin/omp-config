@@ -23,9 +23,9 @@ Checked 2026-12-26 against the pages under Sources. Built for long-running agent
 - Computer use: `computer_toolset_20260801` on every platform.
 - Schemas: standard JSON Schema keywords only, so no `nullable`. Up to 256 strict tools.
 - MCP connector server names: ASCII letters, digits, hyphens, underscores.
-- Permitted fallbacks: `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`.
+- `fallbacks`: `"default"` (beta; the refusal category picks the model) or a list from `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`.
 
-Not errors, but handle them: `stop_reason` can be `refusal` or `schema_enforcement_failed`; old tool results are cleared without a warning to the model.
+Not errors, but handle them: `stop_reason` can be `refusal` or `schema_enforcement_failed`; old tool results are cleared without a warning to the model. Longer progress updates arrive in `thinking` blocks that are empty by default; to show them, send `thinking: {"type": "adaptive", "display": "updates"}` with the `thinking-display-updates-2026-08-18` beta.
 
 ## Effort and token limits
 

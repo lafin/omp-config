@@ -22,9 +22,9 @@ Checked 2026-12-26 against the pages under Sources. Built for well-scoped coding
 - Computer use: `computer_toolset_20260801`.
 - Schemas: standard JSON Schema keywords only, so no `nullable`. Up to 256 strict tools.
 - MCP connector server names: ASCII letters, digits, hyphens, underscores.
-- The advisor cannot be Sonnet 5.5. Permitted fallbacks: `claude-sonnet-5-5`, `claude-sonnet-5`.
+- The advisor cannot be Sonnet 5.5. `fallbacks`: `"default"` (beta; the refusal category picks the model) or a list from `claude-sonnet-5-5`, `claude-sonnet-5`.
 
-Not errors, but handle them: a response can start with `thinking` blocks, so select blocks by type; `stop_reason` can be `refusal` or `schema_enforcement_failed`; old tool results are cleared without a warning to the model.
+Not errors, but handle them: a response can start with `thinking` blocks, so select blocks by type; `stop_reason` can be `refusal` or `schema_enforcement_failed`; old tool results are cleared without a warning to the model. Longer progress updates arrive in `thinking` blocks that are empty by default; to show them, send `thinking: {"type": "adaptive", "display": "updates"}` with the `thinking-display-updates-2026-08-18` beta.
 
 ## Effort
 

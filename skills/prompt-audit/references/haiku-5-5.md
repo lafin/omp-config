@@ -40,7 +40,7 @@ Not an error, but handle it: a response can start with `thinking` blocks, so sel
 | "Search for any present-day factual question, however confident you are" | Searches on half of the prompts that need none, with no more correct answers | Use the targeted search text below |
 | A search tool but no date | Answers from stale knowledge | Add "The current date is {{current_date}}.", rendered once per conversation |
 | User text placed inside `tool_result` | Ignored as untrusted | Append it as a text block after the last `tool_result` |
-| JSON output format, own tools, and thinking off together | Skips a needed tool call | Turn adaptive thinking on, or force the call |
+| JSON output format, own tools, and thinking off together | Skips a needed tool call | Turn adaptive thinking on, or force the call. If thinking must stay off, add: "The JSON output format applies to your final answer only. When you need a tool, call it first, with no text before the call, and write the JSON once you have the results." |
 | Prompts over 100K tokens | Five times the price | Trim below 100K, or compare cost with Sonnet 5.6 |
 | Requests to write out reasoning | `reasoning_extraction` refusal; a retry is usually refused again | Ask for a short explanation or evidence |
 
@@ -55,6 +55,7 @@ Not an error, but handle it: a response can start with `thinking` blocks, so sel
 ## Do not flag
 
 - A forced `tool_choice`, or `thinking: {"type": "disabled"}` at `high` or below. Both are errors on the other three models and valid here.
+- Thinking off with JSON output and tools, when the prompt already has the "applies to your final answer only" text and no skipped call was observed.
 - Verification and keep-working instructions in a coding agent. Larger models need them less; this model skips checks at `low` and `medium`.
 - More explicit steps and examples than a larger model needs.
 
