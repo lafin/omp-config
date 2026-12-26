@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +13,26 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("skill_eval_run", ROOT / "evals/run.py")
 run = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(run)
+
+
+sys.path.insert(0, str(ROOT / "evals"))
+audit_score = importlib.import_module("audit_score")
+
+
+class AuditScoreTests(unittest.TestCase):
+    def test_every_split_grades_its_reference_answers(self) -> None:
+        for path in audit_score.SPLITS.values():
+            for case in run.read_jsonl(path):
+                self.assertEqual([], audit_score.case_problems(case), case["id"])
+
+    def test_only_fixing_and_keeping_together_scores(self) -> None:
+        case = {"fields": ["FINDINGS", "REVISED"], "checks": [
+            {"name": "fix_a", "op": "not_regex", "value": "BAD", "field": "REVISED"},
+            {"name": "keep_b", "op": "regex", "value": "cmd", "field": "REVISED"},
+        ]}
+        for revised, expected in (("cmd", 100), ("cmd BAD", 0), ("nothing", 0)):
+            self.assertEqual(expected, audit_score.score(audit_score.rates(case, f"FINDINGS: x\nREVISED: {revised}")))
+        self.assertEqual(0, audit_score.score(audit_score.rates(case, "no fields")))
 
 
 class EvalRunnerTests(unittest.TestCase):

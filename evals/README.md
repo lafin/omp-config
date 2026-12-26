@@ -42,7 +42,8 @@ column, plus routing when a description changed. The cache is ignored by Git;
 delete `evals/.cache` to sample again, for example after a model update.
 
 Only `SKILL.md` is loaded, and tools are off. Changes to `references/` or
-`scripts/` are not measured.
+`scripts/` are not measured. Skills in `WITH_REFERENCES` (`run.py`) are the
+exception: they load `references/` and get the `read` tool.
 
 ## The judge
 
@@ -74,6 +75,31 @@ goes unnoticed. Read some of the answers the judge accepts.
 Check only what the prompt asks for, not house terms or formats. Add a case when a
 skill fails in real use. Replace a case that passes without
 the skill rather than adding another beside it.
+
+## Prompt audit score
+
+`audit_score.py` measures how good an audit by `prompt-audit` is, not only
+whether it is perfect. Each case holds one file with seeded defects. `fix_*`
+checks pass when a defect is gone, and `keep_*` checks pass when protected content
+is still there. The score is the harmonic mean of the two rates, so an
+unchanged or an empty file scores 0. A request that the safety classifier
+declines is recorded and scores 0 too; it is not retried. No judge is used.
+Sonnet 5.6 and Haiku 5.5 each audit every case; `score_se` is the sampling error
+of the mean. Treat a change in `audit_score` below about three times that as noise.
+
+```sh
+python3 evals/audit_score.py --capture                  # ask the model for missing answers
+python3 evals/audit_score.py                            # offline: grade the recorded answers
+python3 evals/audit_score.py --capture --split holdout  # before accepting a finished skill
+python3 evals/audit_score.py --check                    # offline: validate the cases
+```
+
+Tune on `cases/prompt-audit.jsonl` only. `cases/_prompt-audit-holdout.jsonl` was
+written by an agent that did not see the skill or the dev cases, and its results
+print only as totals. Do not read it while tuning; replace a case once it has
+been read. `autoresearch.sh` runs the offline dev score.
+
+Exit codes: 0 scored, 1 invalid cases, 2 answers are missing or failed to run.
 
 ## Leancode modes
 

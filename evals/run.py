@@ -24,6 +24,8 @@ CASES = ROOT / "evals/cases"
 CACHE = ROOT / "evals/.cache"
 MODEL = "kessel/kessel-claude-home/claude-sonnet-5-6"
 JUDGE = "kessel/kessel-claude-home/claude-opus-5-6"
+# Skills whose references hold rules the cases test: loaded with references/ and the read tool.
+WITH_REFERENCES = {"prompt-audit"}
 BEHAVIOR_PROMPT = (
     "You are a coding assistant. Answer the case directly. Emit exactly the requested "
     "newline-separated fields with no preamble or suffix. ABSTRACTION means a new "
@@ -56,6 +58,22 @@ def skill_names() -> list[str]:
     return sorted(path.parent.name for path in ROOT.glob("skills/*/SKILL.md"))
 
 
+def load_skill(name: str, ref: str | None = None) -> tuple:
+    """(name, SKILL.md text), plus {file name: text} of references/ for WITH_REFERENCES; at a git revision if given."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+    def read(path: str) -> str:
+        return git("show", f"{ref}:{path}") if ref else (ROOT / path).read_text(encoding="utf-8")
+
+    skill = (name, read(f"skills/{name}/SKILL.md"))
+    if name not in WITH_REFERENCES:
+        return skill
+    folder = f"skills/{name}/references/"
+    paths = git("ls-tree", "--name-only", ref, folder).split() if ref else [f"{folder}{p.name}" for p in (ROOT / folder).glob("*.md")]
+    return *skill, {Path(path).name: read(path) for path in sorted(paths)}
+
+
 def description(skill_text: str) -> str:
     match = re.search(r"^description:\s*>?-?\s*(.*?)(?=^\S)", skill_text, re.M | re.S)
     return " ".join(match[1].split()).strip("\"'") if match else ""
@@ -84,10 +102,14 @@ def failed_checks(case: dict, response: str) -> list[str]:
     ]
 
 
-def capture(model: str, thinking: str, system: str, prompt: str, skill: tuple[str, str] | None, attempt: int) -> tuple[Path, str]:
-    """Return (cache file, response). Only complete answers from the requested model are cached."""
+def cache_file(model: str, thinking: str, system: str, prompt: str, skill: tuple | None, attempt: int) -> Path:
     key = hashlib.sha256(json.dumps([model, thinking, system, prompt, skill, attempt]).encode()).hexdigest()[:20]
-    cached = CACHE / f"{key}.json"
+    return CACHE / f"{key}.json"
+
+
+def capture(model: str, thinking: str, system: str, prompt: str, skill: tuple | None, attempt: int) -> tuple[Path, str]:
+    """Return (cache file, response). Only complete answers from the requested model are cached."""
+    cached = cache_file(model, thinking, system, prompt, skill, attempt)
     if cached.exists():
         return cached, json.loads(cached.read_text(encoding="utf-8"))["response"]
     with tempfile.TemporaryDirectory() as cwd:
@@ -97,10 +119,15 @@ def capture(model: str, thinking: str, system: str, prompt: str, skill: tuple[st
         ]
         message = prompt
         if skill:
-            name, text = skill
+            name, text, *references = skill
             path = Path(cwd, name)
             path.mkdir()
             (path / "SKILL.md").write_text(text, encoding="utf-8")
+            if references:
+                (path / "references").mkdir()
+                for file, content in references[0].items():
+                    (path / "references" / file).write_text(content, encoding="utf-8")
+                command.append("--tools=read")
             command.append(f"--skill={path}")
             message = f"/skill:{name} {prompt}"
         started = time.monotonic()
@@ -208,19 +235,19 @@ def main() -> int:
 
     jobs = []  # (skill, condition, case, system prompt, prompt, skill to load)
     for name in selected:
-        versions = {"off": None, "on": (name, texts[name])}
+        versions = {"off": None, "on": load_skill(name)}
         if args.ref:
-            old = subprocess.run(["git", "show", f"{args.ref}:skills/{name}/SKILL.md"], cwd=ROOT, capture_output=True, text=True)
-            if old.returncode:
-                parser.error(old.stderr.strip())
-            versions["ref"] = (name, old.stdout)
+            try:
+                versions["ref"] = load_skill(name, args.ref)
+            except subprocess.CalledProcessError as error:
+                parser.error(error.stderr.strip())
         for case in read_jsonl(CASES / f"{name}.jsonl"):
             jobs += [(name, condition, case, BEHAVIOR_PROMPT, case["prompt"], skill) for condition, skill in versions.items()]
     for case in read_jsonl(CASES / "_routing.jsonl"):
         if case["skill"] in selected:
             jobs.append((case["skill"], "route", case, ROUTING_PROMPT, f"Request: {case['prompt']}\n\nSkills:\n{catalog}", None))
 
-    def attempt_case(case: dict, system: str, prompt: str, skill: tuple[str, str] | None, attempt: int) -> tuple[Path, list[str], int]:
+    def attempt_case(case: dict, system: str, prompt: str, skill: tuple | None, attempt: int) -> tuple[Path, list[str], int]:
         path, response = capture(args.model, args.thinking, system, prompt, skill, attempt)
         failed = failed_checks(case, response)
         remaining = judge(args.judge, case, response, failed)

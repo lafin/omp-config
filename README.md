@@ -105,6 +105,7 @@ script contracts, stable example output, and the evaluation runner. See [CONTRIB
 - `tool-design` — design agent tool descriptions, schemas, responses, and errors.
 - `harness-engineering` — design autonomous agent loops: locked surfaces, logs, rollback, and approvals.
 - `evaluation` — build agent evaluations, regression suites, and quality gates.
+- `prompt-audit` — audit prompts, skills, agent definitions, and AGENTS.md files for Claude Fable 5.2, Opus 5.6, Sonnet 5.6, and Haiku 5.5.
 
 ## Writing
 

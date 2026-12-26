@@ -21,6 +21,8 @@ A concept may appear under any heading, table, checklist, or concise paragraph. 
 
 Write the procedure, not the workaround. If a step cannot be justified without naming a model, a model version, or one host's private tool name, it does not belong in a skill; record it as an issue. Describe the capability ("run the focused test command"), not one runtime's mechanism. In prose and reference examples, use placeholders such as `JUDGE_MODEL` instead of vendor model IDs. An executable mock or template may default to a current model ID that matches its upstream.
 
+Exception: `prompt-audit` exists to compare files with the documented behavior of named models. It keeps those facts in one reference per model, each with its sources and the date they were checked.
+
 ## Routing description
 
 The frontmatter `description` is catalog metadata. It must be non-empty, no longer than 1,024 characters, and answer three questions:
