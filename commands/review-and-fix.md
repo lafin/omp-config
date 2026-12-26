@@ -101,8 +101,6 @@ Require each review task to return structured data with these fields:
 - `reviewed_paths`: paths inspected for the assigned topic;
 - `unreviewed_paths`: paths that need more evidence, with a reason.
 
-Use `schemaMode: strict` and a task-specific `outputSchema` when the runtime supports it.
-
 If a reviewer reports an unreviewed in-scope path, reassign that path before the review is complete.
 
 ## Evidence and deduplication
@@ -161,7 +159,7 @@ Stop with one status:
 - `CLEAN`: The current review state has no findings.
 - `LOW_ONLY`: The current review state has only `LOW` findings.
 - `LIMIT_REACHED`: `--max` repair iterations completed and `HIGH` or `MEDIUM` findings remain.
-- `BLOCKED`: A required fix or verification step needs information or access that tools cannot obtain.
+- `BLOCKED`: A required review, fix, or verification step needs information or access that tools cannot obtain.
 - `USAGE`: The invocation is invalid.
 
 `LOW` findings never start another iteration. Report them as optional work.
@@ -192,4 +190,4 @@ Remaining: HIGH <n>, MEDIUM <n>, LOW <n>
 Verification: <commands and results, or N/A with reason>
 ```
 
-List remaining findings after the record. Keep each finding to one line with ID, severity, path, line, and title.
+List remaining findings after the record. Keep each finding to one line with ID, severity, path, line, and title. Then list each in-scope path that could not be reviewed, with the reason.

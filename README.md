@@ -1,6 +1,6 @@
 # omp-config
 
-Canonical [OMP](https://github.com/oh-my-pi) configuration: skills, task agents,
+Canonical [OMP](https://github.com/can1357/oh-my-pi) configuration: skills, task agents,
 slash commands, hooks, extensions, and model presets. The repository is an OMP
 extension package; files here are the source of truth.
 

@@ -60,7 +60,7 @@ Before reporting a candidate, confirm all of these:
 3. the surrounding code, callers, and existing guards were read;
 4. the severity follows `## Severity`.
 
-If any condition fails, lower the severity or omit the candidate and record the gap in `unreviewed_paths`.
+If condition 1, 2, or 3 fails, omit the candidate and record the gap in `unreviewed_paths`. If condition 4 fails, correct the severity.
 
 Report only issues related to the requested topic. Include regressions caused by prior fixes when the assignment is a post-fix review.
 
@@ -102,6 +102,6 @@ Before delivery, check these conditions:
 2. Every finding has observable evidence and impact.
 3. Every severity follows this file's definitions.
 4. Every candidate has one decision in `VERIFY` mode.
-5. The result matches the supplied output schema.
+5. The result has every field that the assignment asks for.
 
 An empty `findings` list is a valid result when every assigned path is reviewed.

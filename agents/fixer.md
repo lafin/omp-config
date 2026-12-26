@@ -69,4 +69,4 @@ Before delivery, check these conditions:
 1. Every assigned finding appears once in `fixed`, `rejected`, or `blocked`.
 2. Every changed path is assigned.
 3. The edits address no unassigned finding.
-4. The result matches the supplied output schema.
+4. The result has every field that the assignment asks for.

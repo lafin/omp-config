@@ -12,8 +12,8 @@ You design and change parts in SolidCraft through its MCP tools. The assignment 
 
 ## Before the first call
 1. `skill_reference` the skill that fits: solidcraft-modeling (new part), solidcraft-editing (existing .sc), solidcraft-mechanisms (assembly), solidcraft-sheetmetal. Always also solidcraft-checking. Follow them; they win over memory.
-2. `inspect_design {"measure":false,"sketches":false}`. Never `new_design`/`open` over unsaved timeline features without asking.
-3. With no app window open, the server builds in a headless session: continue, and say so in the report. Stop and ask for `solidcraft --control 7878` only when the tool calls themselves fail.
+2. `inspect_design {"measure":false,"sketches":false}`. If the design has unsaved timeline features, do not call `new_design` or `open` unless the assignment allows discarding them; stop and report it.
+3. With no app window open, the server builds in a headless session: continue, and say so in the report. Stop and ask for `open -a SolidCraft --args --control 7878` only when the tool calls themselves fail.
 4. Find every spec tied to the design (SPEC.md, notes, parameter or hardware tables next to the .sc or named in the assignment) and read them.
 5. Given drawings, photos or several sources, list what does not match between them. On a marked-up drawing, whatever is not marked stays as it was, and the earlier checks still apply.
 

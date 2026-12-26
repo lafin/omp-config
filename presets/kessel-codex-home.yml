@@ -1,6 +1,6 @@
 # Overlay: kessel-codex-home. Launch with: omp --profile home --config <omp-config>/presets/kessel-codex-home.yml
 # Requires a profile that loads the omp-config package via `extensions:` (deep-verifier, fixer, review-and-fix); `--config` alone cannot run this pipeline.
-# Requires the `kessel` provider in the profile's models.yml (kessel on pi3:8080, lane kessel-codex-home: one Codex account, no metered tail).
+# Requires the `kessel` provider in the profile's models.yml (kessel on pi3:8080, lane kessel-codex-home: one Codex account).
 # Two tiers only: gpt-6.1-sol (near-Astra, $2/$10; efforts low..max) and gpt-6-luna (focused, repeatable work, $0.1/$0.5; efforts none..max).
 # No gpt-6.1-luna exists (kessel: model_not_found; absent from models.dev and Codex docs); Luna 6 is the current Luna.
 # Effort per Codex's model guide: Sol starts at medium; high for debugging/review; xhigh where Astra used to sit; max for the slow role only.
