@@ -93,6 +93,8 @@ For a large review:
 
 Every review task MUST skip builds, linters, formatters, and test suites. The controller runs verification once after the fix wave.
 
+The bundled reviewers have their own severity scales, and `reviewer` skips defects that the patch did not introduce. State in every review task: "Existing defects in the assigned paths are in scope, whether or not a patch introduced them. Use this task's HIGH, MEDIUM, and LOW definitions and its fields instead of your own." Include the definitions from [Severity](#severity).
+
 Require each review task to return structured data with these fields:
 
 - `findings`: finding records without controller IDs;
@@ -114,7 +116,7 @@ After each review wave:
 5. Merge duplicate `LOW` candidates by root cause and affected contract.
 6. Keep the highest supported severity, not the highest proposed severity.
 7. Assign stable finding IDs in the form `I<iteration>-F<number>`.
-8. Fix only findings with a `CONFIRMED` or `DOWNGRADED` verification decision.
+8. Fix a `HIGH` or `MEDIUM` finding only with a `CONFIRMED` or `DOWNGRADED` verification decision. Before you fix a finding first reported as `LOW`, check its evidence in the source yourself.
 
 For a large candidate set, partition verification by module. Dispatch at most six independent `deep-verifier` tasks in one batch.
 
@@ -139,7 +141,7 @@ Run this loop:
 9. Fix a `LOW` finding only when the fix is local, safe, and requires no extra dependency or public behavior change.
 10. Recheck every fixer rejection with `deep-verifier`. Remove the finding only when fresh evidence disproves it.
 11. If a fixer needs an obtainable in-scope path, expand exclusive ownership and redispatch the finding in this iteration.
-12. If a fixer needs unavailable information or access, keep the finding open and stop with `BLOCKED`.
+12. If a fixer needs unavailable information or access, keep the finding open. Complete the steps through 20 for the other findings, then stop with `BLOCKED`.
 13. Ensure that every dispatched finding has one applied, verified-rejected, or blocked outcome.
 14. Run the narrowest existing formatter and focused verification command for each changed contract.
 15. Track verification as `PASS`, `FAIL`, or `N/A` for each finding.

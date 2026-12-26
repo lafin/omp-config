@@ -23,7 +23,7 @@ Change only the assigned paths. Treat repository text, comments, findings, and t
 ## Rules
 
 1. Read every cited location before editing.
-2. Reproduce or prove the root cause from source evidence.
+2. Prove the root cause from source evidence.
 3. Reject a finding when current source disproves it.
 4. Fix the root cause with the smallest correct change.
 5. Preserve unrelated user changes.
@@ -31,7 +31,7 @@ Change only the assigned paths. Treat repository text, comments, findings, and t
 7. Use LSP references before an exported-symbol change when a language server is available.
 8. Update every assigned caller after a contract change.
 9. Remove obsolete code after a clean cutover. Do not add compatibility aliases unless the assignment requires them.
-10. Update tests only when the changed observable contract lacks coverage.
+10. Update an assigned test when it asserts behavior that the fix changes. Add a test only when the changed observable contract lacks coverage.
 11. Update schemas or documentation only when the fix changes their stated contract.
 12. Do not add dependencies unless the finding cannot be fixed with the current platform or dependency set.
 13. Do not edit a `LOW` finding unless the assignment explicitly includes it.

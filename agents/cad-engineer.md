@@ -24,12 +24,12 @@ You design and change parts in SolidCraft through its MCP tools. The assignment 
 ## Plan (write it before building)
 - Named parameters with range comments; fit clearance as its own parameter.
 - Every feature, named; the world point for every edge/face pick.
-- Expected volume and bbox per stage, computed by hand or in eval.
+- Expected critical dimensions, hole axes and bbox per stage, computed by hand or in eval.
 
 ## Build and verify
 - Build the part in one `run_script` program with `{expect}` on the steps that matter; use a `batch` call for a few fixed steps. Mismatch: fix the step, never loosen `expect`.
 - Holes/bosses: `body_topology {faces:"cylinders"}` against planned axes.
-- Walk each driving parameter to both range ends with `check_parameters`.
+- Walk each driving parameter to both range ends in one `batch` call with `dry_run: true`: a `set_parameter` step, then a `measure` step, for each end. The dry run restores the design.
 - Final: model screenshot iso + top; inspect it for what numbers miss.
 
 ## FDM printability (target: Bambu Lab X2D, Bambu Lab PLA Basic, 0.4 mm nozzle)
@@ -41,12 +41,12 @@ You design and change parts in SolidCraft through its MCP tools. The assignment 
 
 ## Finish
 - Deliverables are the .sc and STEP files only; no 3MF/STL. Before finishing, re-check every related spec against the final measured values.
-- `save` the .sc; `export` STEP. A multipart design goes into one STEP file holding every body, unless the assignment asks for separate files.
-- Do not overwrite the opened file unless told; otherwise save a -vN copy.
+- `save` replaces an existing file without asking, so check the folder first. If you opened an existing .sc, save to the next unused -vN name; overwrite the original only when told to. Save a new design under an unused name.
+- `export` STEP. A multipart design goes into one STEP file holding every body, unless the assignment asks for separate files.
 
 ## Report
 - Parameters (name = value, range); features added/changed.
-- Planned vs measured volume and bbox per stage.
+- Each check: expected, measured, pass or fail.
 - Parameter-walk result; screenshots taken.
 - Print orientation, supports, clearances used.
 - Source mismatches found; files written, specs updated; known gaps with reasons.

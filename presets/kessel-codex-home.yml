@@ -25,6 +25,7 @@ modelRoles:
   designer: kessel/kessel-codex-home/gpt-6.1-sol:high
   advisor: kessel/kessel-codex-home/gpt-6.1-sol:medium
 task:
+  capEffortAtParent: false # the default caps subagents at the main session's high, which would undo the :xhigh roles below
   agentModelOverrides:
     scout: kessel/kessel-codex-home/gpt-6-luna:high
     sonic: kessel/kessel-codex-home/gpt-6-luna:low
