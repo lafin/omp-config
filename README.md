@@ -11,7 +11,7 @@ extension package; files here are the source of truth.
 | `commands/*.md` | Slash commands (`/review-and-fix`). Start autoresearch with `/skill:autoresearch [<subcommand>] ...`; omp's built-in `/autoresearch` is a different loop |
 | `hooks/pre/*.ts` | Hooks (`leancode`, `autoresearch`) |
 | `extensions/*.ts` | Extensions listed in `package.json#omp.extensions` (`dir-context`, `kessel-refusal`, `agterm-status`) |
-| `presets/*.yml` | `--config` overlays (`kessel-claude-home`, `kessel-claude-work`, `kessel-codex-home`) |
+| `presets/*.yml` | `--config` overlays (`kessel-claude-home`, `kessel-claude-work`) |
 
 ## OMP
 

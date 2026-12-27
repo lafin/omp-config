@@ -94,8 +94,8 @@ describe("Kessel refusal response signals", () => {
 
   test("category is a word, not a provider name or a category whitelist", () => {
     const ext = loadExtension();
-    ext.response({ "x-kessel-refusal-redirect": "category=policy_2; model=openai/gpt-6.1:high" });
-    expect(ext.notices[0][0]).toContain("safety refusal (policy_2); configured target: openai/gpt-6.1:high.");
+    ext.response({ "x-kessel-refusal-redirect": "category=policy_2; model=other/model-1:high" });
+    expect(ext.notices[0][0]).toContain("safety refusal (policy_2); configured target: other/model-1:high.");
     expect(ext.notices[0][0]).not.toContain("Claude");
   });
 

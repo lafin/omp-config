@@ -181,8 +181,8 @@ third-party-data checks in `ship`.
 `.agents/skills/autoresearch/` unchanged since the pin above. Adopted:
 "record previously viewed data as exploratory" (`seen.txt`,
 `split-check --seen`) and "a control that breaks the proposed link" (loop
-mechanism control with a placebo variant). Declined: the upstream OpenAI
-agent interface file (another harness's metadata).
+mechanism control with a placebo variant). Declined: the upstream agent
+interface file (another harness's metadata).
 
 2026-12-20 fourth pass (repository-original, same pin): "what can each whale
 have heard by prediction time" generalized to lookahead leakage (inputs must

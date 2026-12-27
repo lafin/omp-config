@@ -63,7 +63,7 @@ For long agent tasks, prefer the provider's server-side compaction. Use tool-res
 Maximize prefix cache hits by structuring prompts so that stable content occupies the prefix and dynamic content appears at the end. KV-cache stores Key and Value tensors computed during inference; when consecutive requests share an identical prefix, the cached tensors are reused, saving both cost and latency.
 
 Apply this ordering in every prompt:
-1. Tool definitions (Anthropic and OpenAI render tools before the system prompt)
+1. Tool definitions (Anthropic renders tools before the system prompt)
 2. System prompt (most stable — never changes within a session)
 3. Frequently reused templates and few-shot examples
 4. Conversation history (grows but shares prefix with prior turns)
@@ -71,9 +71,9 @@ Apply this ordering in every prompt:
 
 Design prompts for cache stability: remove timestamps, session counters, and request IDs from the system prompt. Move dynamic metadata into the newest user message, where it does not break the prefix. Even a single whitespace change in the prefix invalidates the entire cached block downstream of that change. The same rule prices any compaction or masking edit applied to earlier history: its cost is the text that follows it, so batch such edits and prefer them near the end of the context.
 
-Provider cache rules (Anthropic <https://platform.claude.com/docs/en/build-with-claude/prompt-caching>, OpenAI <https://developers.openai.com/api/docs/guides/prompt-caching>, Gemini <https://ai.google.dev/gemini-api/docs/caching>):
+Provider cache rules (Anthropic <https://platform.claude.com/docs/en/build-with-claude/prompt-caching>, Gemini <https://ai.google.dev/gemini-api/docs/caching>):
 - Changing tool definitions invalidates the cache for everything after them.
-- To limit tools, keep the definitions unchanged and use the provider's mechanism: OpenAI `allowed_tools`; on Anthropic models that support it, a `tool_removal` block in an appended system message (beta). Anthropic `tool_choice` cannot select a subset. Also reject disallowed calls in the harness.
+- To limit tools, keep the definitions unchanged and use the provider's mechanism: on Anthropic models that support it, a `tool_removal` block in an appended system message (beta). Anthropic `tool_choice` cannot select a subset. Also reject disallowed calls in the harness.
 - The cache TTL sets the idle budget between agent turns; a turn that starts after expiry rebuilds the prefix. If commands or human replies often pause longer than the default TTL, select the provider's longer TTL if it offers one.
 - Each provider has a minimum cacheable prefix length; shorter prefixes are not cached.
 

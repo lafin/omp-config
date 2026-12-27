@@ -53,7 +53,7 @@ For open-ended research-to-skill work, replace the scalar metric with locked rub
 
 ### Locked-Surface Mechanics
 
-Make locked surfaces mechanical, not just stated in the prompt ([Anthropic, Nov 2025](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents); [OpenAI, Feb 2026](https://openai.com/index/harness-engineering/)):
+Make locked surfaces mechanical, not just stated in the prompt ([Anthropic, Nov 2025](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)):
 
 - **Pass-flag feature list**: a structured file of required features where the agent may only flip each `passes` field; removing or editing entries is forbidden.
 - **`init.sh` smoke test**: one script that starts the environment and runs a basic end-to-end check at the start of every session, before new work.
@@ -184,7 +184,7 @@ An agent optimizes `train.py`, but `prepare.py` owns data loading and evaluation
 
 **Example 2: Locked rubric**
 
-An agent evaluates a new Anthropic or OpenAI engineering post, but the source curation rubric is locked for the run. If the source passes, the agent drafts a skill proposal. It cannot lower the rubric threshold to admit the source.
+An agent evaluates a new Anthropic engineering post, but the source curation rubric is locked for the run. If the source passes, the agent drafts a skill proposal. It cannot lower the rubric threshold to admit the source.
 
 **Example 3: Auto-PR without auto-merge**
 
@@ -229,7 +229,6 @@ External resources (accessed 2026-10-06):
 - Karpathy `autoresearch` (<https://github.com/karpathy/autoresearch>) - Constrained autonomous experiment loop with locked evaluation
 - Prime Intellect, "Autonomous AI research for nanogpt speedrun" (May 14, 2026; <https://www.primeintellect.ai/auto-nanogpt>) - Durable scratchpads, handoffs, monitoring, a novelty-gated run that did not beat its baseline, and agents that stopped despite autonomy instructions
 - Anthropic, "Effective harnesses for long-running agents" (Nov 26, 2025; <https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents>) - Pass-flag feature list, `init.sh`, initializer/coder split
-- OpenAI, "Harness engineering: leveraging Codex in an agent-first world" (Feb 11, 2026; <https://openai.com/index/harness-engineering/>) - Custom linters whose messages carry remediation instructions
 - AlphaEvolve (May 2025; <https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/>) and FunSearch (Nature, Dec 2023; <https://www.nature.com/articles/s41586-023-06924-6>) - LLM-generated candidates paired with systematic evaluators
 - HELM (<https://crfm.stanford.edu/helm/>) and LM Evaluation Harness (<https://github.com/EleutherAI/lm-evaluation-harness>) - Transparent, reproducible evaluation infrastructure
 

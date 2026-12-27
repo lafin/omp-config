@@ -111,7 +111,7 @@ Limit tool collections to the smallest set with non-overlapping purposes, becaus
 
 Pinned to MCP specification revision [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools); recheck when the revision changes.
 
-- **Server authors** choose names of 1-128 characters from `A-Z a-z 0-9 _ - .`, case-sensitive and unique within the server. Use underscores for namespaces (`billing_get_invoice`). MCP permits dots, but the Anthropic and OpenAI APIs do not, and OpenAI limits names to 64 characters. No spaces, colons, or slashes.
+- **Server authors** choose names of 1-128 characters from `A-Z a-z 0-9 _ - .`, case-sensitive and unique within the server. Use underscores for namespaces (`billing_get_invoice`). MCP permits dots, but the Anthropic API does not. No spaces, colons, or slashes.
 - **Hosts and clients** disambiguate across servers, for example by prefixing a server identifier. The server `name` is not guaranteed unique, so do not rely on it.
 - **Prompts** refer to a tool by the exact name the host exposes to the model, not by an invented `Server:tool` string.
 

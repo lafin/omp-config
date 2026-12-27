@@ -88,15 +88,7 @@ class ScriptContractTests(unittest.TestCase):
                 )
 
     def test_example_demos_run_without_credentials(self) -> None:
-        env = os.environ.copy()
-        for name in (
-            "ANTHROPIC_API_KEY",
-            "AWS_ACCESS_KEY_ID",
-            "AWS_SECRET_ACCESS_KEY",
-            "GOOGLE_API_KEY",
-            "OPENAI_API_KEY",
-        ):
-            env.pop(name, None)
+        env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY") and not k.startswith("AWS_")}
 
         for path in SCRIPT_PATHS:
             with self.subTest(script=path.relative_to(ROOT)), tempfile.TemporaryDirectory() as cwd:
