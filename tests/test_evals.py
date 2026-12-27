@@ -5,7 +5,9 @@ import json
 import os
 import sys
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -53,6 +55,35 @@ class EvalRunnerTests(unittest.TestCase):
                     return run.capture("p/m", "off", "s", "q", None, 0)[1]
                 finally:
                     self.cached = len(list(Path(directory).glob("*.json")))
+
+    def test_simultaneous_writes_never_expose_a_partial_cache_file(self) -> None:
+        message = {"role": "assistant", "stopReason": "stop", "provider": "p", "model": "m", "content": [{"type": "text", "text": "answer"}]}
+        done = mock.Mock(stdout=json.dumps({"type": "message_end", "message": message}, separators=(",", ":")), stderr="")
+        both_halfway = threading.Barrier(2, timeout=10)
+
+        def slow_write(path: Path, text: str, encoding: str) -> None:
+            with path.open("w", encoding=encoding) as file:
+                file.write(text[: len(text) // 2])
+                file.flush()
+                both_halfway.wait()
+                for cached in path.parent.glob("*.json"):
+                    json.loads(cached.read_text(encoding=encoding))
+                both_halfway.wait()
+                file.write(text[len(text) // 2 :])
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(run, "CACHE", Path(directory)),
+            mock.patch.object(run.subprocess, "run", return_value=done),
+            mock.patch.object(Path, "write_text", slow_write),
+            ThreadPoolExecutor(2) as pool,
+        ):
+            jobs = [pool.submit(run.capture, "p/m", "off", "s", "q", None, 0) for _ in range(2)]
+            for job in jobs:
+                cached, response = job.result()
+                self.assertEqual("answer", response)
+                self.assertEqual("answer", json.loads(cached.read_text(encoding="utf-8"))["response"])
+            self.assertEqual([cached], list(Path(directory).iterdir()))
 
     def test_fields_may_span_lines_or_share_one(self) -> None:
         for text in ("A: 1\nB: 2", "A: 1 B: 2", "\nA:\n1\n\nB: 2\n"):
