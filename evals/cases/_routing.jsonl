@@ -30,3 +30,5 @@
 {"id": "routing-holdout-ui-craft--api-and-interface-design-a", "skill": "ui-craft", "prompt": "Our dark-mode dashboard cards look flat and the hover animation janks on Safari; review the CSS details and fix them."}
 {"id": "prompt-audit-routing-1", "skill": "prompt-audit", "prompt": "Our CLAUDE.md was written for older models and is full of MUST and IMPORTANT. Check it against Opus 5.6 and tell me what to remove or reword."}
 {"id": "prompt-audit-routing-2", "skill": "prompt-audit", "prompt": "Go through this subagent's system prompt before we switch it to Haiku 5.5 and fix the instructions that will not work well on that model."}
+{"id": "makerworld-marketing-routing-1", "skill": "makerworld-marketing", "prompt": "I am about to publish my cable organizer on MakerWorld. Check what similar models are called and give me a title, tags and a description that people will find."}
+{"id": "makerworld-marketing-routing-2", "skill": "makerworld-marketing", "prompt": "My 3D model has been on MakerWorld for a month and has 2 downloads. Find out why and what to change on the page."}

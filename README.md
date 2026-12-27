@@ -124,6 +124,10 @@ script contracts, stable example output, and the evaluation runner. See [CONTRIB
 - `rust` — write and review Rust: ownership, typed errors, bounds, async cancellation, determinism, lints, and dependencies.
 - `sqlite` — write and review SQLite access: connection settings, locking, transactions, schema, migrations, error codes, and backups.
 
+## 3D printing
+
+- `makerworld-marketing` — research MakerWorld keywords and competitors, then write a model's title, tags, description, and photo brief.
+
 ## Iteration loops
 
 - `autoresearch` — run bounded modify → verify → keep/revert loops toward a mechanical metric, plus the plan, debug, fix, security, ship, scenario, predict, learn, reason, probe, evals, improve, and regression subcommands.

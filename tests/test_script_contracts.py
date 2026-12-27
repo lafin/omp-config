@@ -13,6 +13,7 @@ SCRIPT_PATHS = sorted(ROOT.glob("skills/*/scripts/*.py"))
 PRODUCTION_PATHS = {
     Path("skills/autoresearch/scripts/orchestrate.py"),
     Path("skills/autoresearch/scripts/score_regression.py"),
+    Path("skills/makerworld-marketing/scripts/market.py"),
 }
 BOUNDARY_TERMS = {
     Path("skills/evaluation/scripts/evaluator.py"): (
@@ -122,6 +123,22 @@ class ScriptBehaviorTests(unittest.TestCase):
         self.assertEqual(0.0, result["dimension_scores"]["factual_accuracy"]["score"])
         self.assertGreaterEqual(result["overall_score"], 0.7)
         self.assertFalse(result["passed"])
+
+    def test_market_summary_counts_only_matching_models(self) -> None:
+        market = import_script(ROOT / "skills/makerworld-marketing/scripts/market.py")
+        now = market.dt.datetime(2026, 12, 27, tzinfo=market.dt.timezone.utc)
+        hits = [
+            {"title": "Brio Train Bridge", "tags": None, "downloadCount": 1000, "createTime": "2026-09-18T00:00:00Z"},
+            {"title": "Ramp", "tags": ["TRAIN", "brio"], "downloadCount": 10, "createTime": "2026-12-27T00:00:00Z"},
+            {"title": "Train whistle", "tags": ["loud"], "downloadCount": 9999, "createTime": "2024-01-01T00:00:00Z"},
+        ]
+        self.assertEqual(
+            {"match": 2, "median_dl": 505, "median_dl_per_day": 10.0, "new_90d": 1},
+            market.summary("brio train", hits, now),
+        )
+        self.assertEqual(0, market.summary("gridfinity", hits, now)["median_dl"])
+        self.assertTrue(market.matches("car", {"title": "Toy Cars", "tags": None}))
+        self.assertFalse(market.matches("car", {"title": "Card Carrier", "tags": ["cartridge"]}))
 
     def test_tool_result_is_categorized_as_tool_output(self) -> None:
         compaction = import_script(ROOT / "skills/context-optimization/scripts/compaction.py")
