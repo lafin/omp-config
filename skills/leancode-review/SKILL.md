@@ -85,6 +85,9 @@ whether all this handling is needed at this stage?"
 End with `net: -<N> lines possible.` Repository scope: `net: -<N> lines, -<M> deps possible.`
 Diff scope keeps the lines-only form even when a finding drops a dependency; the
 dropped dependency stays in its own finding line, never in the net line.
+Replace `<N>` with a number: the lines all findings remove, minus the lines
+that replace them. Work it out before you write the line; an estimate is fine,
+a placeholder is not.
 
 If there is nothing to cut, say `Nothing to cut.` For repository scope, also
 list the scanned paths.
