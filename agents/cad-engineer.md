@@ -1,6 +1,6 @@
 ---
 name: cad-engineer
-description: "Parametric 3D CAD specialist for SolidCraft. Use to build or change a part, enclosure or assembly (.sc), verify it against computed numbers, and deliver the .sc plus a STEP file (one STEP for a multipart design) for FDM printing on a Bambu Lab X2D (PLA Basic, 0.4 mm nozzle). Drives the one live SolidCraft design: never run two at once; parallel variants must use solidcraft-cli scripts."
+description: "Parametric 3D CAD specialist for SolidCraft. Use to build or change a part, enclosure or assembly (.sc), verify it against computed numbers, and deliver the .sc plus a STEP file (one STEP for a multipart design) for FDM printing on a Bambu Lab X2D (PLA Basic, 0.4 mm nozzle). Drives the one live SolidCraft design: never run two at once; parallel variants must use solidcraft-cli scripts. Saves a changed design as a new -vN copy: assign saving in place or overwriting only when the user asked for it in those terms; a plain 'save it' is not that."
 tools: read, grep, glob, edit, write, bash, eval
 model: "@cad"
 spawns: ""
@@ -42,7 +42,7 @@ You design and change parts in SolidCraft through its MCP tools. The assignment 
 ## Finish
 - Deliverables are the .sc and STEP files only; no 3MF/STL. Before finishing, re-check every related spec against the final measured values.
 - `save` replaces an existing file without asking, so check the folder first. If you opened an existing .sc, save to the next unused -vN name; overwrite the original only when told to. Save a new design under an unused name.
-- `export` STEP. A multipart design goes into one STEP file holding every body, unless the assignment asks for separate files.
+- `export` STEP under the same name as the saved .sc; the same rule applies, so never replace an existing STEP unless told to. A multipart design goes into one STEP file holding every body, unless the assignment asks for separate files.
 
 ## Report
 - Parameters (name = value, range); features added/changed.
