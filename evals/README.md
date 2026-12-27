@@ -102,7 +102,7 @@ python3 evals/audit_score.py --check                    # offline: validate the 
 Tune on `cases/prompt-audit.jsonl` only. `cases/_prompt-audit-holdout.jsonl` was
 written by an agent that did not see the skill or the dev cases, and its results
 print only as totals. Do not read it while tuning; replace a case once it has
-been read. `autoresearch.sh` runs the offline dev score.
+been read.
 
 Exit codes: 0 scored, 1 invalid cases, 2 answers are missing or failed to run.
 
