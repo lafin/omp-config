@@ -128,6 +128,27 @@ describe("dir-context extension", () => {
     expect(loadedPaths(result)).toEqual([join(root, "pkg/AGENTS.md")]);
   });
 
+  test("edit script headers name every edited file, and escaped rows name none", async () => {
+    const root = workspace({ "a/AGENTS.md": "a rules", "b/AGENTS.md": "b rules", "c/AGENTS.md": "c rules" });
+    const input = [
+      "@@:open a/x.ts",
+      "@@:find",
+      "old",
+      "@@:rep",
+      "\\@@:open c/x.ts",
+      `@@:open ${join(root, "b/y.ts")}`,
+      "@@:find",
+      "old",
+      "@@:rep",
+      "new",
+    ].join("\n");
+    const call = loadExtension(root);
+    expect(loadedPaths(await call("edit", { input }))).toEqual([join(root, "a/AGENTS.md"), join(root, "b/AGENTS.md")]);
+    call.turn();
+    expect(await call("edit", { input })).toBeUndefined();
+    expect(loadedPaths(await call("edit", { input: "[c/x.ts#A1B2]\n" }))).toEqual([join(root, "c/AGENTS.md")]);
+  });
+
   test("an unreadable context file blocks the write instead of allowing it", async () => {
     const root = workspace({ "AGENTS.md": "rules" });
     chmodSync(join(root, "AGENTS.md"), 0);

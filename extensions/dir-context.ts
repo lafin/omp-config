@@ -27,6 +27,8 @@ const READ_TOOLS: Record<string, true> = { read: true, grep: true, glob: true };
 const SHELL_TOOLS: Record<string, true> = { bash: true, eval: true };
 // `[path/to/file.ts#A1B2]` section headers used by the hashline edit format.
 const HASHLINE = /^\[([^\]\n]+?)#[0-9A-Fa-f]{4}\]\s*$/gm;
+// `@@:open path/to/file.ts` file headers; a literal source row is escaped as `\@@:open` and does not match.
+const OPEN_HEADER = /^@@:open[ \t]+(.+?)[ \t]*$/gm;
 
 const run = promisify(execFile);
 
@@ -40,7 +42,9 @@ function targetPaths(input: Record<string, unknown>): string[] {
     for (const v of input.paths) if (typeof v === "string") out.push(v);
   }
   if (typeof input.input === "string") {
-    for (const m of input.input.matchAll(HASHLINE)) out.push(m[1]);
+    for (const header of [HASHLINE, OPEN_HEADER]) {
+      for (const m of input.input.matchAll(header)) out.push(m[1]);
+    }
   }
   // grep/glob take `;`-joined lists and globs; read takes `:range` and `?query` selectors.
   return out
