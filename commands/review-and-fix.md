@@ -1,5 +1,5 @@
 ---
-description: Review a topic, fix verified HIGH and MEDIUM findings, and repeat until only LOW findings remain.
+description: Review a topic, fix verified HIGH and MEDIUM findings, and repeat until a fresh full review finds only LOW findings.
 ---
 
 # /review-and-fix
@@ -17,7 +17,7 @@ Examples:
 Parse only `$ARGUMENTS`.
 
 - `<topic>` is required. Treat all non-flag text as one topic.
-- `--max=N` sets the maximum repair iterations. The default is `2`.
+- `--max=N` sets the maximum repair iterations. The default is `3`.
 - `N` MUST be an integer from `1` through `20`.
 - Reject an unknown flag, a conflicting repeated flag, or an empty topic.
 - On rejection, show the invocation syntax and stop without changing files.
@@ -40,7 +40,7 @@ Every finding MUST use one severity:
 - `MEDIUM`: A supported path has a reproducible defect or material risk. The impact is bounded or a workaround exists.
 - `LOW`: The issue is minor hardening, maintainability, usability, or an unlikely edge case. The fix is optional.
 
-Do not assign severity from fix effort. Do not report style preferences without an observable consequence.
+Severity depends on impact only. A large fix, or a fix that needs changes in several modules, is never a reason for a lower severity. Do not report style preferences without an observable consequence.
 
 A finding MUST contain:
 
@@ -76,20 +76,27 @@ The controller owns scope, iteration state, finding IDs, deduplication, reports,
 
 First measure the resolved scope. Count review lines as changed lines for a diff scope and total lines for a snapshot scope. A review is small when it has at most 5 files and at most 500 review lines. It is large when it has more than 20 files or more than 3000 review lines.
 
-For a small review, the controller does the review, candidate verification, and fixes itself, including the steps below that name `deep-verifier` or `fixer`. After a fix, dispatch one fresh matching reviewer for the post-fix review.
+For a small review, the controller does the review, candidate verification, and fixes itself, including the steps below that name `deep-verifier` or `fixer`. After a fix, dispatch one fresh matching reviewer for the full scope. That review is both the post-fix review and the closing review.
 
-For a medium review, dispatch the minimum matching reviewer set.
+One review pass misses defects that a second independent pass finds. For a medium or large review, run two independent passes over the full scope before the first fix:
+
+- **Module pass**: each shard is a group of files with one module or contract.
+- **Flow pass**: each shard is an end-to-end behavior that crosses modules. Examples are a request from client to storage, startup and shutdown, recovery after a failure or configuration change, and install and rollback. The reviewer follows the behavior through every module, including its error paths.
+
+For a medium review, one reviewer per pass is enough.
 
 For a large review:
 
-1. Dispatch one `scout` to return paths, module boundaries, contracts, and a shard plan.
-2. Group files by module and contract. Do not shard only by equal line counts.
-3. Target at most 15 files or 2500 review lines per shard.
-4. Dispatch at most six independent review shards in one `task` batch.
+1. Dispatch one `scout` to return paths, module boundaries, contracts, the main end-to-end flows, and a shard plan for each pass.
+2. Do not shard only by equal line counts.
+3. Target at most 15 files or 2500 review lines per module shard. Limit a flow shard to the code on its path.
+4. Dispatch both passes in one `task` batch, with at most six shards per pass.
 5. Dispatch more waves only after the current wave reaches its barrier.
 6. Send agents paths, the topic, scope rules, and the diff base. Use `NONE` as the diff base for a snapshot scope. Do not paste source files or full diffs into prompts.
-7. Do not assign one file to multiple reviewers unless two topic specialists are necessary.
-8. Keep accepted results for unchanged shards. Re-review only dirty shards and their direct contract closure.
+7. Within one pass, do not assign one file to multiple module shards unless two topic specialists are necessary.
+8. In a post-fix review, keep accepted results for unchanged shards. Re-review only dirty shards and their direct contract closure.
+
+Do not tell a reviewer to skip a known defect. When findings are open, list them in the task with this text: "These defects are known. Report one again when you find a worse trigger, another affected place, or evidence for a different severity."
 
 Every review task MUST skip builds, linters, formatters, and test suites. The controller runs verification once after the fix wave.
 
@@ -108,13 +115,15 @@ If a reviewer reports an unreviewed in-scope path, reassign that path before the
 After each review wave:
 
 1. Assign each raw candidate a temporary ID in the form `C<iteration>-<shard>-<number>`.
-2. Send every proposed `HIGH` and `MEDIUM` candidate to `deep-verifier` in `VERIFY` mode.
+2. Send every proposed `HIGH` and `MEDIUM` candidate to `deep-verifier` in `VERIFY` mode. Also send a `LOW` candidate when its stated impact fits the `MEDIUM` definition, or when it breaks the same rule as a `HIGH` or `MEDIUM` candidate.
 3. Reject, downgrade, or confirm each candidate from fresh evidence.
-4. When more than one candidate remains, send confirmed and downgraded candidates to `deep-verifier` in `DEDUPLICATE` mode.
-5. Merge duplicate `LOW` candidates by root cause and affected contract.
-6. Keep the highest supported severity, not the highest proposed severity.
-7. Assign stable finding IDs in the form `I<iteration>-F<number>`.
-8. Fix a `HIGH` or `MEDIUM` finding only with a `CONFIRMED` or `DOWNGRADED` verification decision. Before you fix a finding first reported as `LOW`, check its evidence in the source yourself.
+4. For each confirmed or downgraded candidate, require the broken invariant and its `sites`: every place and trigger in the repository that breaks the invariant, not only the reported one. Rate the severity over all sites together.
+5. Check the reason for each downgrade. Restore the severity when the reason is the size of the fix, a fix needed in another module, or a plan to track the rest separately.
+6. When more than one candidate remains, send confirmed and downgraded candidates to `deep-verifier` in `DEDUPLICATE` mode.
+7. Merge duplicate `LOW` candidates by root cause and affected contract.
+8. Keep the highest supported severity, not the highest proposed severity.
+9. Assign stable finding IDs in the form `I<iteration>-F<number>`. One invariant with all its sites is one finding.
+10. Fix a `HIGH` or `MEDIUM` finding only with a `CONFIRMED` or `DOWNGRADED` verification decision. Before you fix a finding first reported as `LOW`, check its evidence in the source yourself.
 
 For a large candidate set, partition verification by module. Dispatch at most six independent `deep-verifier` tasks in one batch.
 
@@ -122,9 +131,9 @@ A changed path invalidates only findings and clean-review evidence that depend o
 
 ## Repair loop
 
-An iteration uses one confirmed review state, one fix wave, one verification step, and one post-fix review.
+An iteration uses one confirmed review state, one fix wave, one verification step, one post-fix review, and, when no `HIGH` or `MEDIUM` finding remains, one closing review.
 
-Build the initial confirmed review state before the first iteration. A later iteration MUST reuse the prior post-fix review state.
+Build the initial confirmed review state before the first iteration. A later iteration MUST reuse the review state at the end of the prior iteration.
 
 Run this loop:
 
@@ -132,21 +141,21 @@ Run this loop:
 2. If no `HIGH` or `MEDIUM` finding remains, report the iteration and stop.
 3. Group confirmed `HIGH` and `MEDIUM` findings by file ownership and dependency order.
 4. Dispatch `fixer` agents for disjoint path groups in one `task` batch.
-5. Serialize fixes that touch the same file or public contract.
-6. A fixer MUST address the root cause and preserve unrelated user changes.
+5. Serialize fixes that touch the same file or public contract. When the sites of one finding are in several modules, give all of them to one fixer, or serialize the fixers.
+6. A fixer MUST address the root cause at every listed site and preserve unrelated user changes. A finding with an open site stays open.
 7. A fixer MUST update affected callers, tests, schemas, and documentation when the contract requires it.
 8. A fixer MUST NOT run project-wide validation while sibling fixers are active.
 9. Fix a `LOW` finding only when the fix is local, safe, and requires no extra dependency or public behavior change.
 10. Recheck every fixer rejection with `deep-verifier`. Remove the finding only when fresh evidence disproves it.
 11. If a fixer needs an obtainable in-scope path, expand exclusive ownership and redispatch the finding in this iteration.
-12. If a fixer needs unavailable information or access, keep the finding open. Complete the steps through 20 for the other findings, then stop with `BLOCKED`.
+12. If a fixer needs unavailable information or access, keep the finding open. Complete steps 13 through 18 for the other findings, report the iteration, then stop with `BLOCKED`.
 13. Ensure that every dispatched finding has one applied, verified-rejected, or blocked outcome.
-14. Run the narrowest existing formatter and focused verification command for each changed contract.
-15. Track verification as `PASS`, `FAIL`, or `N/A` for each finding.
+14. Run the narrowest existing formatter and focused verification command for each changed contract. For a `HIGH` or `MEDIUM` finding, that includes a check of each listed trigger that fails without the fix. When the project cannot test a trigger, record the reason.
+15. Track verification as `PASS`, `FAIL`, or `N/A` for each finding. A finding with an unchecked trigger and no reason is not `PASS`.
 16. Keep an original finding open until its verification is `PASS` or justified `N/A`.
-17. Re-review every changed path and its direct contract closure with the matching review specialist.
-18. Merge the post-fix results with unchanged clean-shard evidence and unchanged open findings.
-19. Count a finding as fixed only when verification passed or is justified `N/A`, and post-fix review no longer reproduces it.
+17. Re-review every changed path and its direct contract closure with the matching review specialist. Give the reviewer each fixed invariant and its sites, and ask for a trigger or place that still breaks it. Verify new candidates as in [Evidence and deduplication](#evidence-and-deduplication).
+18. Merge the post-fix results with unchanged clean-shard evidence and unchanged open findings. Count a finding as fixed only when verification passed or is justified `N/A`, and post-fix review no longer reproduces it.
+19. If no `HIGH` or `MEDIUM` finding remains, run the closing review: one pass over the full resolved scope with fresh reviewers and shards that differ from the earlier passes. Different shards change how the scope is divided, not the topic or the scope. Verify its candidates and add them to the review state.
 20. Report the iteration.
 21. If `HIGH` or `MEDIUM` findings remain and the iteration count is below `--max`, start the next iteration from this review state.
 
@@ -158,13 +167,13 @@ Stop with one status:
 
 - `CLEAN`: The current review state has no findings.
 - `LOW_ONLY`: The current review state has only `LOW` findings.
-- `LIMIT_REACHED`: `--max` repair iterations completed and `HIGH` or `MEDIUM` findings remain.
+- `LIMIT_REACHED`: `--max` repair iterations completed and `HIGH` or `MEDIUM` findings remain, including findings from the last closing review.
 - `BLOCKED`: A required review, fix, or verification step needs information or access that tools cannot obtain.
 - `USAGE`: The invocation is invalid.
 
 `LOW` findings never start another iteration. Report them as optional work.
 
-Do not claim `CLEAN` or `LOW_ONLY` from agent consensus alone. The resolved scope MUST have complete topic coverage. Every path changed by a fixer MUST have post-fix review coverage.
+Do not claim `CLEAN` or `LOW_ONLY` from agent consensus alone. The resolved scope MUST have complete topic coverage. Every path changed by a fixer MUST have post-fix review coverage. After any fix, the last closing review MUST have found no verified `HIGH` or `MEDIUM` finding.
 
 ## Iteration report
 
@@ -187,6 +196,7 @@ Scope: <brief resolved scope>
 Iterations: <used>/<max>
 Fixed: HIGH <n>, MEDIUM <n>, LOW <n>
 Remaining: HIGH <n>, MEDIUM <n>, LOW <n>
+Closing review: <new HIGH <n>, MEDIUM <n>, LOW <n>, or NOT RUN with reason>
 Verification: <commands and results, or N/A with reason>
 ```
 
